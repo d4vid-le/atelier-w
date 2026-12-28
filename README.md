@@ -31,6 +31,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 3 (rollout + control) is in — one-step accuracy is treacherous.** The quadratic write that won Experiment 2 one-step (`B` 0.0442) **explodes under its own rollout** (latent MSE h4 6.42, h8 7.7e26, then NaN) and CEM planning with it gets **0.07** success on B, worse than the unadapted frozen model (0.60). The bounded **tanh2048 write** rolls out stably to the planning horizon (h1 0.033 / h2 0.095 / h4 0.380 vs frozen 0.080 / 0.325 / 1.008) and lifts B goal-reaching success **0.60 → 0.74** with A untouched (0.69, keyed); 12-epoch SGD ties on B (0.76) but drops A control to **0.43**. Beyond h≈8 the write rolls out worse than frozen (h8 1.87 vs 1.61; h16 7.4 vs 1.76) — it is a **short-horizon, zero-epoch, no-forget adapter**, not a long-horizon world model.
 
+**Experiment 4 has made the write rollout-coherent.** A scalar **shrinkage γ** chosen on validation rollouts (γ = 0.5/0.75, no epochs) turns the bounded tanh write's B rollouts from h8 1.873 / h16 7.402 into **0.958 / 1.357** — now better than frozen at every horizon (1.605 / 1.760) while one-step stays 0.039. The **anchored tanh write** (B+A residuals, λ = 3) matches it on B (0.970 / 1.351) and improves A too (one-step 0.0228 vs 0.0274; h8 0.903 vs 1.224). At CEM horizon H = 4 the anchored write reaches **0.86 goal success on B** (joint oracle 0.86, frozen 0.60, 12-epoch SGD 0.76) with A at 0.69 — zero epochs, one pass, 271 KB.
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -121,9 +123,12 @@ Atelier W — The Written Hand/
 │   ├── written_dynamics_probe.py          ← feature-capacity probe for Experiment 2 (seed 0)
 │   ├── written_control.py                 ← Experiment 3 (3 seeds; rollouts + CEM control)
 │   ├── written_control_probe.py           ← rollout-stability probe (quad clipping / tanh / control, seed 0)
+│   ├── written_coherence.py               ← Experiment 4 (3 seeds; shrinkage + anchored writes, H=4/8 control)
+│   ├── written_coherence_probe.py         ← coherence probe (gamma / clamp / anchored / DAgger, seed 0)
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
-│   └── make_figure_control.py             ← Experiment 3 figure
+│   ├── make_figure_control.py             ← Experiment 3 figure
+│   └── make_figure_coherence.py           ← Experiment 4 figure
 └── results/
     ├── written_hand_report.json           ← per-seed records, aggregates, paired diffs, bytes
     ├── written_hand_summary.csv
@@ -140,7 +145,11 @@ Atelier W — The Written Hand/
     ├── written_control_report.json
     ├── written_control_summary.csv
     ├── run_control_3seeds.log
-    └── fig_written_control.png
+    ├── fig_written_control.png
+    ├── written_coherence_report.json
+    ├── written_coherence_summary.csv
+    ├── run_coherence_3seeds.log
+    └── fig_written_coherence.png
 ```
 
 ### Run it
@@ -292,6 +301,68 @@ Outputs: `results/written_control_report.json`, `results/written_control_summary
 
 ---
 
+## Experiment 4 — Making the write rollout-coherent
+
+*Script:* `experiments/written_coherence.py` · 3 seeds · ~5 min on MPS · probe: `experiments/written_coherence_probe.py`.
+Experiment 3 left the hard question: the bounded tanh write helped at h ≤ 4 and then rolled out *worse* than frozen (h8 1.87 vs 1.61, h16 7.4 vs 1.76), while the quadratic write exploded. Can a closed-form write be made rollout-coherent without epochs?
+
+### Method
+
+- Start from the bounded **tanh2048 write** (ridge on one-step residuals, λ on one-step validation) and the **anchored tanh write** (one ridge fit on B + A residuals, λ ∈ {0.3…1000} chosen on one-step validation → λ = 3 for all seeds).
+- **Rollout-selected shrinkage:** pick a scalar γ ∈ {0.25, 0.5, 0.75, 1.0} minimizing open-loop rollout MSE on **B validation episodes** (60 episodes; mean over h = 4, 8, 12), then read `z = P_A(…) + γ φ(u) M`. Still closed form, one pass, zero epochs. Selected γ: tanh = {0.5, 0.75, 0.5}; anchored = {1.0, 1.0, 1.0}.
+- Probe (seed 0): correction scaling γ, latent-range clamping, anchored λ sweep, and a **DAgger-style iterative closed-form refit** (fit on true transitions + on-model rollout states labelled with the true next latent, 4 iterations) were all compared; shrinkage and anchoring won (DAgger: h8 1.27–1.39, h16 ≈ 2.0; clipped quadratic still explodes by h12).
+
+### Results — regime B (shifted dynamics), 3 seeds
+
+**Open-loop rollout latent MSE** (one-step test MSE in the last column):
+
+| Arm | h=1 | h=2 | h=4 | h=8 | h=12 | h=16 | one-step B |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| frozen_A | 0.080 | 0.325 | 1.008 | 1.605 | 1.716 | 1.760 | 0.1107 |
+| written_tanh (γ = 1) | 0.033 | 0.095 | 0.380 | 1.873 | 3.123 | 7.402 | 0.0478 |
+| **written_tanh_shrunk (γ\*)** | 0.039 | 0.131 | 0.410 | **0.958** | **1.197** | **1.357** | 0.0537 |
+| **written_anchored_shrunk** | 0.042 | 0.150 | 0.470 | 0.970 | 1.235 | 1.351 | 0.0505 |
+| naive_B_1pass | 0.066 | 0.233 | 0.727 | 1.256 | 1.285 | 1.466 | 0.0832 |
+| naive_B (12 ep) | 0.016 | 0.053 | 0.216 | 0.569 | 0.735 | 0.895 | 0.0319 |
+| joint_unkeyed | 0.031 | 0.123 | 0.399 | 0.772 | 0.906 | 0.925 | 0.0368 |
+| joint_oracle | 0.016 | 0.057 | 0.208 | 0.453 | 0.611 | 0.701 | 0.0248 |
+
+**Regime A (old dynamics) rollouts:** frozen_A = written_tanh = written_tanh_shrunk = (0.012, 0.050, 0.335, 1.224, 1.368, 1.657); **written_anchored_shrunk** = (0.012, 0.054, **0.245**, **0.903**, 1.433, 1.615) — anchored improves A at h4/h8 and A one-step (0.0228 vs 0.0274). joint_oracle A = (0.008, 0.034, 0.168, 0.538, 0.881, 1.168).
+
+**CEM goal-reaching success** (14 episodes/regime, 14 steps, same budget S = 48, 5 iters, cost via ridge probe):
+
+| Model used by CEM | H = 4: A | H = 4: B | H = 8: A | H = 8: B |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.69 ± 0.11 | 0.60 ± 0.17 | 0.26 ± 0.15 | 0.33 ± 0.08 |
+| written_tanh (γ = 1) | 0.69 ± 0.11 | 0.74 ± 0.18 | 0.26 ± 0.15 | 0.12 ± 0.08 |
+| written_tanh_shrunk | 0.69 ± 0.11 | 0.74 ± 0.11 | 0.26 ± 0.15 | 0.38 ± 0.11 |
+| **written_anchored_shrunk** | **0.69 ± 0.18** | **0.86 ± 0.07** | **0.40 ± 0.15** | 0.31 ± 0.22 |
+| naive_B (12 ep) | 0.43 ± 0.26 | 0.76 ± 0.11 | 0.40 ± 0.11 | 0.38 ± 0.17 |
+| joint_oracle | 0.69 ± 0.18 | 0.86 ± 0.07 | 0.57 ± 0.14 | 0.36 ± 0.07 |
+| true_sim | 1.00 | 1.00 | 1.00 | 1.00 |
+
+![Experiment 4 figure](results/fig_written_coherence.png)
+
+### What it says
+
+1. **Rollout-selected shrinkage makes the write coherent.** With γ = 0.5–0.75 (validation rollouts only), the tanh write's B rollout MSE drops from 1.873 / 3.123 / 7.402 to **0.958 / 1.197 / 1.357** at h8/12/16 — better than frozen (1.605 / 1.716 / 1.760) at **every** horizon, while one-step B stays 0.0537 (frozen 0.1107). It now matches one-pass SGD on h8–16 (1.256 / 1.285 / 1.466) and no longer self-destructs. Still behind 12-epoch SGD (0.569 / 0.735 / 0.895) and the oracle.
+2. **Anchoring adds A.** One ridge fit on B + A residuals (λ = 3, γ = 1, no shrink needed) matches the shrunk write on B (0.970 / 1.351) and improves the old regime: A one-step 0.0228 (frozen 0.0274), h4 0.245 (frozen 0.335), h8 0.903 (frozen 1.224). It is the best written model overall.
+3. **Control: the anchored write now matches the joint oracle at H = 4.** B goal success **0.86** (frozen 0.60; naive 12-epoch 0.76 but its A is 0.43 vs 0.69 here), A stays 0.69. This is with one closed-form pass, zero epochs, 271 KB.
+4. **H = 8 control is under-powered** (same small CEM budget as H = 4): everything except true_sim is low; un-shrunk tanh collapses to 0.12 on B (planner exploits the unstable model), shrinkage restores 0.38 (= frozen 0.33, naive 0.38), anchored 0.31 B / 0.40 A. Only claimable: shrinkage prevents the catastrophic longer-horizon drop.
+5. **Caveats.** Toy puck world, 3 seeds, γ chosen on 60 B validation episodes; H = 8 CEM budget too small for a clean longer-horizon test; shrinkage slightly raises one-step B (0.0537 vs 0.0478); long-horizon rollouts still behind naive_B and the oracle; no visual shift or pixel-space world model yet.
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_coherence.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/written_coherence_probe.py
+../atelier/.venv/bin/python experiments/make_figure_coherence.py
+```
+
+Outputs: `results/written_coherence_report.json`, `results/written_coherence_summary.csv`, `results/fig_written_coherence.png`, `results/run_coherence_3seeds.log`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -302,11 +373,11 @@ Outputs: `results/written_control_report.json`, `results/written_control_summary
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is a real positive one-step (Exp 2) and now **short-horizon control positive** (Exp 3: tanh-written, A/B control 0.69 / 0.74 vs frozen 0.69 / 0.60; quadratic write −60% one-step but explodes in rollouts).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), and now **rollout-coherent** with validation-selected shrinkage + anchoring (Exp 4: B rollouts h8 0.958 / h16 1.357; anchored H=4 control B 0.86, A 0.69).
 
 1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain "gap avoided".
-2. **Make written dynamics survive long horizons.** Why does the tanh write degrade beyond h≈4 (1.87 vs 1.61 at h8, 7.4 vs 1.76 at h16)? Try contractive/bounded writes, multi-step written targets (fit the residual along the rollout), anchor-damped corrections (λ·write, trust region), and a small recurrent belief/context. This is the next hard question: *can a write be made rollout-coherent?*
-3. **Sequential regimes A→B→C and revisit A** — memory per regime (keyed quadratic/tanh writes), online key from surprise (already 96% on A↔B), many cycles; then a **longer CEM horizon** (H = 8) to test whether the short-horizon win survives.
+2. **Longer-horizon control with a real CEM budget** (H = 8–12, more samples/iters) — H = 8 in Exp 4 was under-powered; does the rollout-coherent write beat frozen and match naive_B on A and B?
+3. **Sequential regimes A→B→C and revisit A** — per-regime keyed writes + online key from surprise (96% on A↔B), many cycles; does the anchored write plus surprise key hold under drift and return?
 4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
 5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 

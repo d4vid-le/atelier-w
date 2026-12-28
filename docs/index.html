@@ -210,6 +210,8 @@
     12-epoch SGD 0.0661 / 0.0319.<br>
     Exp 3 (rollout + CEM control): tanh-written reaches <span style="color:#8ef0aa">0.74</span> goal success on B vs 0.60 frozen
     (A untouched 0.69); the quadratic write explodes in rollouts (h8 NaN) and control 0.07.<br>
+    Exp 4 (rollout-coherent): γ-shrunk tanh write h8 0.958 / h16 1.357 (frozen 1.605 / 1.760) · anchored write control B
+    <span style="color:#8ef0aa">0.86</span> at H=4 (A 0.69, frozen 0.60).<br>
     Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
   </div>
 
@@ -543,27 +545,103 @@
     </div>
   </section>
 
+  <!-- ============================================================= coherence -->
+  <section class="band" id="coherence">
+    <div class="wrap">
+      <div class="kicker">08 · Experiment 4 — rollout-coherent writes</div>
+      <h2 class="big">Shrink the write on validation rollouts — and it stops exploding.</h2>
+      <p class="sub">
+        Experiment 3's hard question: the bounded tanh write helped up to h≈4 and then rolled out worse than frozen
+        (h8 1.87, h16 7.40), while the quadratic write exploded. Fix tested here: a scalar <b>shrinkage γ</b> chosen on
+        validation rollouts (γ ∈ {0.25, 0.5, 0.75, 1}, mean MSE over h = 4, 8, 12), plus an <b>anchored tanh write</b>
+        fitted on B + A residuals (λ = 3). Read <code>z = P<sub>A</sub>(…) + γ φ(u) M</code> — still closed form,
+        one pass, zero epochs, 271 KB. Selected γ: 0.5 / 0.75 / 0.5 (tanh), 1.0 (anchored).
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>A · open-loop rollout on shifted dynamics B — latent MSE at horizon h (3 seeds; lower is better)</caption>
+          <thead><tr><th>Arm</th><th class="num">h=1</th><th class="num">h=2</th><th class="num">h=4</th><th class="num">h=8</th><th class="num">h=12</th><th class="num">h=16</th><th class="num">one-step B</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.080</td><td class="num">0.325</td><td class="num">1.008</td><td class="num">1.605</td><td class="num">1.716</td><td class="num">1.760</td><td class="num">0.1107</td></tr>
+            <tr><td class="name">written_tanh (γ = 1)</td><td class="num">0.033</td><td class="num">0.095</td><td class="num">0.380</td><td class="num bad">1.873</td><td class="num bad">3.123</td><td class="num bad">7.402</td><td class="num">0.0478</td></tr>
+            <tr class="hi"><td class="name">written_tanh_shrunk (γ*)</td><td class="num">0.039</td><td class="num">0.131</td><td class="num">0.410</td><td class="num good">0.958</td><td class="num good">1.197</td><td class="num good">1.357</td><td class="num">0.0537</td></tr>
+            <tr class="hi"><td class="name">written_anchored_shrunk</td><td class="num">0.042</td><td class="num">0.150</td><td class="num">0.470</td><td class="num good">0.970</td><td class="num">1.235</td><td class="num good">1.351</td><td class="num">0.0505</td></tr>
+            <tr><td class="name">naive_B_1pass</td><td class="num">0.066</td><td class="num">0.233</td><td class="num">0.727</td><td class="num">1.256</td><td class="num">1.285</td><td class="num">1.466</td><td class="num">0.0832</td></tr>
+            <tr><td class="name">naive_B (12 epochs)</td><td class="num">0.016</td><td class="num">0.053</td><td class="num">0.216</td><td class="num">0.569</td><td class="num">0.735</td><td class="num">0.895</td><td class="num">0.0319</td></tr>
+            <tr><td class="name">joint_unkeyed</td><td class="num">0.031</td><td class="num">0.123</td><td class="num">0.399</td><td class="num">0.772</td><td class="num">0.906</td><td class="num">0.925</td><td class="num">0.0368</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.016</td><td class="num">0.057</td><td class="num">0.208</td><td class="num">0.453</td><td class="num">0.611</td><td class="num">0.701</td><td class="num">0.0248</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:4px;font-size:12.5px">
+        Regime A rollouts: frozen / tanh / tanh_shrunk = (0.012, 0.050, 0.335, 1.224, 1.368, 1.657);
+        anchored = (0.012, 0.054, <b>0.245</b>, <b>0.903</b>, 1.433, 1.615) and A one-step 0.0228 vs 0.0274 — anchoring helps the old regime too.
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>B · CEM goal-reaching success (14 episodes/regime × 3 seeds; same budget S=48, 5 iters; horizon H = 4 and H = 8)</caption>
+          <thead><tr><th>Model used by CEM</th><th class="num">H=4 · A</th><th class="num">H=4 · B</th><th class="num">H=8 · A</th><th class="num">H=8 · B</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.69</td><td class="num">0.60</td><td class="num">0.26</td><td class="num">0.33</td></tr>
+            <tr><td class="name">written_tanh (γ = 1)</td><td class="num">0.69</td><td class="num">0.74</td><td class="num">0.26</td><td class="num bad">0.12</td></tr>
+            <tr><td class="name">written_tanh_shrunk</td><td class="num">0.69</td><td class="num">0.74</td><td class="num">0.26</td><td class="num">0.38</td></tr>
+            <tr class="hi"><td class="name">written_anchored_shrunk</td><td class="num">0.69</td><td class="num good">0.86</td><td class="num">0.40</td><td class="num">0.31</td></tr>
+            <tr><td class="name">naive_B (12 epochs)</td><td class="num bad">0.43</td><td class="num">0.76</td><td class="num">0.40</td><td class="num">0.38</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.69</td><td class="num good">0.86</td><td class="num">0.57</td><td class="num">0.36</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_coherence.png" alt="Experiment 4: rollouts on B vs horizon, and CEM control at H=4 and H=8">
+        <figcaption><b>Experiment 4 — rollout-coherent writes (3 seeds).</b> Left: γ-shrunk and anchored writes beat frozen at every horizon
+        (h8 0.958 / 0.970 vs 1.605; h16 1.357 / 1.351 vs 1.760), while un-shrunk γ=1 drifts up to 7.4. Middle: at H=4 the anchored
+        write reaches 0.86 on B (joint oracle 0.86, frozen 0.60) with A at 0.69. Right: H=8 with the same small CEM budget is
+        under-powered; un-shrunk tanh collapses to 0.12, shrinkage restores 0.38.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-cyan"><h3>1 · Shrinkage makes the write coherent</h3>
+          <p>γ chosen on validation rollouts (never test) cuts B rollout MSE from 1.873 / 3.123 / 7.402 to
+          <b>0.958 / 1.197 / 1.357</b> at h8/12/16 — better than frozen (1.605 / 1.716 / 1.760) at every horizon, one-step
+          0.0537 vs frozen 0.1107. It now matches one-pass SGD h8–16 (1.256 / 1.285 / 1.466); 12-epoch SGD
+          (0.569 / 0.735 / 0.895) and the oracle (0.453 / 0.611 / 0.701) remain ahead.</p></div>
+        <div class="card tone-amber"><h3>2 · Anchoring adds the old regime</h3>
+          <p>One ridge fit on B + A residuals (λ = 3, γ = 1) matches the shrunk write on B (0.970 / 1.351) and improves A:
+          one-step 0.0228 vs 0.0274, h4 0.245 vs 0.335, h8 0.903 vs 1.224. Best written model overall.</p></div>
+        <div class="card tone-green"><h3>3 · Control: anchored matches the oracle at H = 4</h3>
+          <p>B goal success <b>0.86</b> (frozen 0.60; 12-epoch SGD 0.76 but A drops to 0.43 vs 0.69 here), A stays 0.69 —
+          one closed-form pass, zero epochs, 271 KB. At H = 8 the small CEM budget (same as H = 4) leaves everything weak;
+          only claim: shrinkage stops the catastrophic drop from γ = 1 (0.12 → 0.38 on B).</p></div>
+        <div class="card"><h3>4 · Caveats</h3>
+          <p>Toy puck world, 3 seeds, γ on 60 B validation episodes; H = 8 CEM budget too small for a clean longer-horizon
+          test; shrinkage slightly raises one-step B (0.0537 vs 0.0478); long-horizon still behind naive_B / oracle;
+          no visual shift or pixel-space world model yet. Probe: clamping and DAgger-style iterative refits helped less
+          (h8 1.27–1.39, h16 ≈ 2.0).</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="next">
     <div class="wrap">
-      <div class="kicker">08 · Where the branch goes next</div>
-      <h2 class="big">Can a write be made rollout-coherent?</h2>
+      <div class="kicker">09 · Where the branch goes next</div>
+      <h2 class="big">Longer horizons with a real budget — then the vision world and the action rung.</h2>
       <ol class="next">
         <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
           all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
-        <li><b>Make written dynamics survive long horizons.</b> The tanh write degrades beyond h ≈ 4 (h8 1.87 vs 1.61;
-          h16 7.4 vs 1.76). Try contractive/bounded writes, multi-step written targets (fit the residual along the
-          rollout), anchor-damped corrections, and a small recurrent belief/context.</li>
-        <li><b>Sequential regimes A→B→C and revisit A</b> — memory per regime (keyed quadratic/tanh writes), online key
-          from surprise (96% on A↔B), many cycles; then longer CEM horizons (H = 8) to see if the short-horizon win survives.</li>
+        <li><b>Longer-horizon control with a real CEM budget</b> (H = 8–12, more samples/iters) — H = 8 in Experiment 4
+          was under-powered; does the rollout-coherent write beat frozen and match naive_B on A and B?</li>
+        <li><b>Sequential regimes A→B→C and revisit A</b> — per-regime keyed writes + online key from surprise (96% on A↔B),
+          many cycles; does the anchored write plus surprise key hold under drift and return?</li>
         <li><b>Pixel-space vision world model</b> (moving-plate / LeWM / 360°-JEPA + SADL) and a <b>visual nuisance shift</b>
           — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).</li>
         <li><b>Then the action rung (U4).</b> An INTACT-style intent→action law over an archived goal latent; CEM as verifier only.</li>
       </ol>
       <p class="sub" style="margin-top:22px;font-size:13px">
-        Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>experiments/written_dynamics.py</code> (Exp 2) ·
-        <code>experiments/written_control.py</code> (Exp 3) + probes · results in
-        <code>results/written_hand_report.json</code>, <code>results/written_dynamics_report.json</code>,
-        <code>results/written_control_report.json</code>.
+        Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>written_dynamics.py</code> (Exp 2) ·
+        <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) + probes · results in
+        <code>results/written_*_report.json</code>.
       </p>
     </div>
   </section>
