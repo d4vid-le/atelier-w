@@ -1,0 +1,22 @@
+[pacs] photo: 1337 train / 333 test  art_painting: 1638 train / 410 test  cartoon: 1875 train / 469 test  sketch: 3143 train / 786 test
+[pacs] plates resized to 64x64 RGB
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+/Users/dblab/Development/just-shooting-the-shits/atelier/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+slow hand only: 0.0126 0.0118
+write ALL incl photo  lam=   300 old=0.0135 all=0.0124 {'photo': 0.0103, 'art_painting': 0.0139, 'cartoon': 0.0163, 'sketch': 0.0094}
+write ALL incl photo  lam=  1000 old=0.0133 all=0.0123 {'photo': 0.0101, 'art_painting': 0.0138, 'cartoon': 0.0161, 'sketch': 0.0094}
+write ALL incl photo  lam=  3000 old=0.0132 all=0.0122 {'photo': 0.01, 'art_painting': 0.0136, 'cartoon': 0.0159, 'sketch': 0.0094}
+write ALL incl photo  lam= 10000 old=0.0130 all=0.0121 {'photo': 0.0099, 'art_painting': 0.0135, 'cartoon': 0.0157, 'sketch': 0.0095}
+rooms + photo zero-anchor w=1.0 lam=   300 old=0.0134 all=0.0124 {'photo': 0.0102, 'art_painting': 0.0138, 'cartoon': 0.0162, 'sketch': 0.0094}
+rooms + photo zero-anchor w=4.0 lam=   300 old=0.0131 all=0.0121 {'photo': 0.0099, 'art_painting': 0.0135, 'cartoon': 0.0158, 'sketch': 0.0094}
+rooms + photo zero-anchor w=1.0 lam=  1000 old=0.0133 all=0.0123 {'photo': 0.0101, 'art_painting': 0.0137, 'cartoon': 0.016, 'sketch': 0.0094}
+rooms + photo zero-anchor w=4.0 lam=  1000 old=0.0130 all=0.0121 {'photo': 0.0098, 'art_painting': 0.0135, 'cartoon': 0.0157, 'sketch': 0.0094}
+rooms + photo zero-anchor w=1.0 lam=  3000 old=0.0132 all=0.0122 {'photo': 0.01, 'art_painting': 0.0136, 'cartoon': 0.0159, 'sketch': 0.0094}
+rooms + photo zero-anchor w=4.0 lam=  3000 old=0.0130 all=0.0121 {'photo': 0.0098, 'art_painting': 0.0134, 'cartoon': 0.0156, 'sketch': 0.0095}
+rooms + photo zero-anchor w=1.0 lam= 10000 old=0.0130 all=0.0121 {'photo': 0.0099, 'art_painting': 0.0135, 'cartoon': 0.0157, 'sketch': 0.0095}
+rooms + photo zero-anchor w=4.0 lam= 10000 old=0.0129 all=0.0120 {'photo': 0.0097, 'art_painting': 0.0134, 'cartoon': 0.0155, 'sketch': 0.0095}

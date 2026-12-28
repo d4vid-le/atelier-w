@@ -1,0 +1,15 @@
+[pacs] photo: 1337 train / 333 test  art_painting: 1638 train / 410 test  cartoon: 1875 train / 469 test  sketch: 3143 train / 786 test
+[pacs] plates resized to 64x64 RGB
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+/Users/dblab/Development/just-shooting-the-shits/atelier/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+kNN residual · all rooms stored · k=1  old=0.0178 all=0.0169  photo:0.0141 art_p:0.0178 carto:0.0217 sketc:0.0141
+kNN residual · all rooms stored · k=8  old=0.0134 all=0.0125  photo:0.0101 art_p:0.0138 carto:0.0162 sketc:0.0097
+kNN residual · all rooms stored · k=32 old=0.0130 all=0.0121  photo:0.0098 art_p:0.0135 carto:0.0158 sketc:0.0095
+kNN residual · all rooms stored · k=128 old=0.0130 all=0.0121  photo:0.0097 art_p:0.0134 carto:0.0158 sketc:0.0097
+memory of all room pairs: 13.63 MB (e + r, float32)
+slow hand only (no write) old/all: please compare 0.0126 / 0.0118 seed 0

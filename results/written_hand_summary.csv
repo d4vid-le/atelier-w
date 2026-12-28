@@ -1,0 +1,15 @@
+arm,memory_bytes,old_mean,old_std,all_mean,all_std,note
+when_learned,,0.012454,0.000054,0.011271,0.000051,floor: each room's error right after it was learned (naive history)
+naive,,0.015762,0.000758,0.013752,0.000561,"SGD Hand, 15 epochs/room, no replay"
+slow_hand_only,,0.012768,0.000104,0.012002,0.000110,Academy Hand alone (Eye+Hand frozen after photo; M=0)
+joint_oracle,,0.012245,0.000111,0.011081,0.000105,upper bound: one Hand trained jointly on all four cultures
+mixup_320,593510.4,0.013277,0.000107,0.011934,0.000104,"Step 9 anchor: k-means medoids (K=320) + mixup replay + SGD, 15 epochs/room"
+kcenter_80_mixup,163840.0,0.014032,0.000187,0.012570,0.000158,Step 11 anchor: k-center coverage (K=80) + mixup replay + SGD
+written_linear,263168,0.013446,0.000082,0.012452,0.000067,ours: frozen Eye+Slow Hand; one closed-form cumulative-ridge write per room (D=257)
+written_linear_rank8,16416,0.013070,0.000071,0.012201,0.000082,ours: rank-8 truncated M
+written_linear_rank16,32832,0.013136,0.000079,0.012257,0.000094,ours: rank-16 truncated M
+written_linear_rank32,65664,0.013231,0.000077,0.012327,0.000087,ours: rank-32 truncated M
+written_linear_rank64,131328,0.013327,0.000072,0.012396,0.000079,ours: rank-64 truncated M
+written_kernel,1311744,0.013320,0.000089,0.012363,0.000078,"ours: 1024 random tanh features (D=1281), closed-form write"
+written_direct,263168,0.022814,0.000160,0.019850,0.000138,ablation: no slow Hand; M maps phi(e) -> L directly
+written_linear_reversed,,0.013446,0.000082,0.012452,0.000067,ablation: rooms reversed; final sufficient statistics identical

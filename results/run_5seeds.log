@@ -1,0 +1,69 @@
+[pacs] photo: 1337 train / 333 test  art_painting: 1638 train / 410 test  cartoon: 1875 train / 469 test  sketch: 3143 train / 786 test
+[pacs] plates resized to 64x64 RGB
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+/Users/dblab/Development/just-shooting-the-shits/atelier/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+[written_hand] teacher latents ready in 3.5s (device=mps)
+[written_hand] seed 0
+  [seed 0] naive old=0.0150 floor old=0.0124
+  [seed 0] mixup_320 old=0.0132 kcenter_80 old=0.0137
+  [seed 0] written_linear old=0.0133 rank32=0.0131 kernel=0.0132 direct=0.0228 reversed=0.0133 total=24.3s
+[written_hand] seed 1
+  [seed 1] naive old=0.0162 floor old=0.0125
+  [seed 1] mixup_320 old=0.0133 kcenter_80 old=0.0142
+  [seed 1] written_linear old=0.0135 rank32=0.0133 kernel=0.0134 direct=0.0226 reversed=0.0135 total=24.3s
+[written_hand] seed 2
+  [seed 2] naive old=0.0151 floor old=0.0125
+  [seed 2] mixup_320 old=0.0134 kcenter_80 old=0.0141
+  [seed 2] written_linear old=0.0135 rank32=0.0133 kernel=0.0134 direct=0.0230 reversed=0.0135 total=23.5s
+[written_hand] seed 3
+  [seed 3] naive old=0.0168 floor old=0.0124
+  [seed 3] mixup_320 old=0.0134 kcenter_80 old=0.0141
+  [seed 3] written_linear old=0.0134 rank32=0.0132 kernel=0.0133 direct=0.0230 reversed=0.0134 total=20.6s
+[written_hand] seed 4
+  [seed 4] naive old=0.0158 floor old=0.0124
+  [seed 4] mixup_320 old=0.0131 kcenter_80 old=0.0140
+  [seed 4] written_linear old=0.0135 rank32=0.0132 kernel=0.0133 direct=0.0227 reversed=0.0135 total=20.0s
+
+================ Atelier W — Experiment 1: The Written Hand ================
+arm                                  old MSE           all MSE   gap avoided
+when_learned                  0.0125 ± 0.0001     0.0113 ± 0.0001          nan%
+naive                         0.0158 ± 0.0008     0.0138 ± 0.0006          0.0%
+slow_hand_only                0.0128 ± 0.0001     0.0120 ± 0.0001         90.6%
+joint_oracle                  0.0122 ± 0.0001     0.0111 ± 0.0001          nan%
+mixup_320                     0.0133 ± 0.0001     0.0119 ± 0.0001         74.2%
+kcenter_80_mixup              0.0140 ± 0.0002     0.0126 ± 0.0002         50.8%
+written_linear                0.0134 ± 0.0001     0.0125 ± 0.0001         68.9%
+written_linear_rank8          0.0131 ± 0.0001     0.0122 ± 0.0001         80.8%
+written_linear_rank16         0.0131 ± 0.0001     0.0123 ± 0.0001         78.8%
+written_linear_rank32         0.0132 ± 0.0001     0.0123 ± 0.0001         75.8%
+written_linear_rank64         0.0133 ± 0.0001     0.0124 ± 0.0001         72.7%
+written_kernel                0.0133 ± 0.0001     0.0124 ± 0.0001         72.8%
+written_direct                0.0228 ± 0.0002     0.0199 ± 0.0001       -227.7%
+written_linear_reversed       0.0134 ± 0.0001     0.0125 ± 0.0001         68.9%
+
+bytes (fp32, inference state M; write-time sufficient stats A,B in parentheses):
+  written_linear   M 263 KB (A+B 527 KB)
+  written_kernel   M 1312 KB (A+B 7876 KB)
+  written low-rank M: 8: 16.4 KB, 16: 32.8 KB, 32: 65.7 KB, 64: 131.3 KB
+  mixup_320        594 KB;  kcenter_80 164 KB
+  recompile diff 9.45e-15; order-invariance diff 9.94e-16
+
+paired vs mixup_320 (negative = written better):
+  naive                    +0.00249 ± 0.00074  better in 0/5
+  slow_hand_only           -0.00051 ± 0.00014  better in 5/5
+  kcenter_80_mixup         +0.00076 ± 0.00016  better in 0/5
+  written_linear           +0.00017 ± 0.00012  better in 0/5
+  written_linear_rank8     -0.00021 ± 0.00011  better in 5/5
+  written_linear_rank16    -0.00014 ± 0.00012  better in 4/5
+  written_linear_rank32    -0.00005 ± 0.00012  better in 3/5
+  written_linear_rank64    +0.00005 ± 0.00011  better in 2/5
+  written_kernel           +0.00004 ± 0.00009  better in 2/5
+  written_direct           +0.00954 ± 0.00013  better in 0/5
+  written_linear_reversed  +0.00017 ± 0.00012  better in 0/5
+
+result: /Users/dblab/Development/just-shooting-the-shits/Atelier W — The Written Hand/results/written_hand_report.json

@@ -1,0 +1,234 @@
+# Atelier W — The Written Hand
+
+**A parallel branch of ATELIER — beginning where the Studio ends.**
+*The record is the ground truth; the model is a reading of it; learning is a write; seeing is predicting and correcting; making is how we inspect.*
+
+> **Mainline (the Studio):** [`atelier`](https://github.com/d4vid-le/atelier) · [3D page](https://d4vid-le.github.io/atelier/) · `../atelier/` locally — v1.x→v2.x: appearances, memory, record, demo.
+> **Atelier W (this branch):** consequences, writes, action. No shared version numbers. The Studio footer now links here; this page links back.
+
+<p align="center">
+  <img src="docs/assets/screenshot.png" alt="Atelier W — The Written Hand: the 3D desk with Plate, Eye, Slow Hand S, Residual, Written Hand M, Record and Canvas" width="900">
+  <br><sub><em><code>docs/index.html</code> — the Written Hand desk. Press ① Academy, ② Write a room (one pass), ③ Render, ④ Recompile from the record.</em></sub>
+</p>
+
+---
+
+## Status — Experiment 1 is in: **the bet failed, and a stronger objection surfaced**
+
+The first experiment asked whether room learning after the Academy can be **a closed-form write** instead of gradient descent + replay. On the Studio's 64×64 frozen-canvas PACS benchmark, 5 seeds:
+
+- **The Written Hand works mechanically, exactly.** One pass over each room, zero epochs, zero replay; the incremental write equals a batch ridge fit from the record (max |ΔM| = **9.4e-15**), and room order does not change the final `M` (**9.9e-16**). It beats naive SGD (0.0158 → 0.0134) and, truncated to rank 8 (**16 KB** of `M`), edges the 0.59 MB mixup-prototype + SGD arm in **5/5 seeds** (0.0131 vs 0.0133).
+- **But it loses to doing nothing.** The frozen Academy Hand — Eye + Slow Hand `S`, **no room training, no writes, M = 0** — scores **0.0128 ± 0.0001** on old domains and **0.0120 ± 0.0001** on all four, better than every written arm and better than the 0.59 MB and 0.16 MB replay arms. The Studio's `when_learned` floor (0.0125) is only **0.0003** below it; the joint oracle (0.0122) only **0.0006** below it.
+- **Mechanistically the residual is not linearly writable.** With λ chosen on a held-out train split (λ = 3000), the write explains only ~7% of residual variance (val residual MSE 0.1658 → 0.1546) and the best solution is dominated by shrinkage toward zero; richer feature bases (Eye penultimate 8192→512, Hand penultimate 4096→1024, 8×8 RGB pixels) all collapse to the slow hand as λ rises and never beat it. The newest culture stays unlearned: sketch 0.0096 vs 0.0079 for mixup-SGD / 0.0077 for the floor.
+
+**So the thesis's "learning = memory write" does not survive contact with this benchmark as a global linear write.** It survives as a mechanism statement (exact, recompilable, order-free, 16 KB) and fails as a learning result.
+
+**The more consequential finding is about the benchmark itself.** The Studio's retention metric ("gap avoided" vs the `when_learned` floor) was missing a **do-nothing baseline**. On old-domain MSE, the best policy in its own harness is to freeze the Hand after the Academy (`slow_hand_only`: 90.6% of the gap "avoided" with zero training); every room-training arm with a small memory is *worse* than that. Room training's genuine headroom on this benchmark is tiny and lives mostly on the newest room / all-domain mean (slow hand 0.0120 → oracle 0.0111 all-domain). Details and numbers below.
+
+![Experiment 1 figure](results/fig_written_hand.png)
+
+**Experiment 2 (Written Dynamics) is in too — a small real positive.** On a tiny 32×32 puck world with a true dynamics shift (damping 0.90→0.65, action gain 0.18→0.45), the frozen Academy model scores 0.0274 on old dynamics A and 0.1107 on B (3 seeds; next-latent MSE). A **keyed closed-form write** (random tanh features of `[z_t−1, z_t, a_t]`, one pass, zero epochs, 74 KB) cuts B to **0.0758 (−31%)** with A untouched at **0.0274**; the 8.6 KB linear write gets 0.0919. One-pass SGD on B gets 0.0832 but drags A to 0.0348; 12-epoch SGD gets 0.0319 but forgets A (0.0661). Unkeyed writes hurt A (kernel: 0.0415) because a dynamics shift changes the transition law itself — without a key the same `(z, a)` needs different outputs. So dynamics residuals are partly writable where static aesthetic residuals were not, but the write is modest and needs a regime key.
+
+---
+
+## Experiment 1 — The Written Hand
+
+*Script:* `experiments/written_hand.py` · 5 seeds (0–4), ~20 s/seed on MPS · data: PACS 64×64 · Studio: frozen TAESD canvas + EyeCanvas (170,212, frozen after Academy) + Slow Hand S (74,436, frozen at the Academy state for all written arms).
+
+### What was tested
+
+After the Academy (photo, 20 epochs, latent distillation from the frozen TAESD encoder), **freeze the Eye and the Slow Hand S**. Rooms arrive one-way: `art_painting → cartoon → sketch`; no revisit, no room labels used in the loss. For each plate, **once**:
+
+```
+e  = Eye(x)                        256-d
+L  = TAESD_encoder(x)              teacher latent
+r  = L − S(e)                      residual the slow skill misses
+φ(e) = [(e − μ)/σ ; 1]             μ, σ from the Academy photo split (D = 257)
+A += φ φᵀ ;  B += φ rᵀ             cumulative sufficient statistics
+M  = solve(A + λ I, B)             the write  (closed form, no epochs)
+z  = S(e) + M φ(e)                 the read   → frozen canvas → x̂
+```
+
+- **λ = 3000** (linear) / **10000** (kernel) chosen by `--pilot-lambda` on a 90/10 train-split validation residual MSE (never on test).
+- Kernel variant: `φ = [e_std ; tanh(e_std R + b) ; 1]` with `R ∈ R^{256×1024}` random, D = 1281.
+- Low-rank variants: SVD truncation of the final `M` (r = 8/16/32/64).
+- Direct ablation: `z = M φ(e)` with no slow `S`.
+- Order check: rooms reversed.
+- **Reproduced Studio anchors** (same seeds, same code paths): `when_learned`, `naive`, `joint_oracle`, `mixup_320` (Step 9: 0.0133), `kcenter_80_mixup` (Step 11: 0.0140) — all match the Studio's published numbers.
+
+### Results (mean ± std over 5 seeds, closed-book pixel MSE; lower is better)
+
+| Arm | What it is | Old domains (photo, art, cartoon) | All 4 domains | Gap avoided vs naive/floor | Inference state |
+|---|---|---:|---:|---:|---:|
+| **slow_hand_only** | **Academy Hand alone, no room training, M = 0** | **0.0128 ± 0.0001** | **0.0120 ± 0.0001** | **90.6% ± 1.8%** | 0 B written |
+| when_learned (floor) | each room right after naive learning | 0.0125 ± 0.0001 | 0.0113 ± 0.0001 | — | — |
+| joint_oracle | one Hand trained jointly on all 4 | **0.0122 ± 0.0001** | **0.0111 ± 0.0001** | — | — |
+| naive | SGD Hand, 15 epochs/room, no replay | 0.0158 ± 0.0008 | 0.0138 ± 0.0006 | 0.0% | — |
+| mixup_320 (Step 9) | k-means K=320 + mixup replay + SGD | 0.0133 ± 0.0001 | 0.0119 ± 0.0001 | 74.2% ± 5.9% | 594 KB |
+| kcenter_80_mixup (Step 11) | k-center K=80 + mixup replay + SGD | 0.0140 ± 0.0002 | 0.0126 ± 0.0002 | 50.8% ± 8.8% | 164 KB |
+| written_linear | ours: closed-form write of `M` on the residual (D=257) | 0.0134 ± 0.0001 | 0.0125 ± 0.0001 | 68.9% ± 6.1% | 263 KB |
+| **written_linear_rank8** | ours: rank-8 truncation of `M` | **0.0131 ± 0.0001** | **0.0122 ± 0.0001** | **80.8% ± 2.8%** | **16.4 KB** |
+| written_linear_rank16 | rank-16 truncation | 0.0131 ± 0.0001 | 0.0123 ± 0.0001 | 78.8% ± 3.3% | 32.8 KB |
+| written_linear_rank32 | rank-32 truncation | 0.0132 ± 0.0001 | 0.0123 ± 0.0001 | 75.8% ± 4.0% | 65.7 KB |
+| written_linear_rank64 | rank-64 truncation | 0.0133 ± 0.0001 | 0.0124 ± 0.0001 | 72.7% ± 4.7% | 131.3 KB |
+| written_kernel | 1024 random tanh features, D=1281 | 0.0133 ± 0.0001 | 0.0124 ± 0.0001 | 72.8% ± 5.5% | 1.31 MB |
+| written_direct | ablation: no slow Hand (`M φ(e) → L`) | 0.0228 ± 0.0002 | 0.0199 ± 0.0001 | −227.7% ± 77.4% | 263 KB |
+| written_linear_reversed | rooms in reverse order; same final `M` | 0.0134 ± 0.0001 | 0.0125 ± 0.0001 | 68.9% ± 6.1% | 263 KB |
+
+*Reference, Studio-reported (not re-run here): full raw-archive interleaved replay (SGD, 15 epochs/room) = 0.0124 old / 0.0112 all. That is the only Studio arm that beats the slow hand, and it beats it by 0.0004 old / 0.0008 all.*
+
+**Write-time state:** `A` (257×257) + `B` (257×256) = 527 KB fp32 for the linear write (kernel: 7.9 MB) — the sufficient statistics needed to keep writing online. Inference only needs `M`.
+
+**Per-domain final (written_linear_rank8 vs anchors):** photo 0.0098 (slow 0.0096, mixup 0.0102, oracle 0.0094); art 0.0135 (0.0132, 0.0138, 0.0129); cartoon 0.0159 (0.0155, 0.0158, 0.0144); sketch 0.0096 (0.0097, 0.0079, 0.0076).
+
+### What the numbers say
+
+1. **The write is exact as a write, and empty as a learner.**
+   - recompile check: batch ridge on the stream `(Φ, R)` equals the cumulative write `M` — max |ΔM| **9.4e-15**.
+   - order invariance: reversing the rooms gives the same final `M` — **9.9e-16**. The fit is a property of the record, not of the order — as the thesis wanted.
+   - But the best validation residual MSE is 0.1546 vs **0.1658 for predicting zero residual** (~7% explained). The best ridge solution is dominated by shrinkage. Truncating `M` to rank 8 helps (16 KB beats 263 KB): only a few directions carry signal; the rest is noise the ridge cannot separate.
+   - The newest room is not learned: sketch 0.0096 vs 0.0079 for mixup-SGD and 0.0077 floor — the write barely moves the needle where learning would matter.
+
+2. **Richer bases do not rescue it** (`experiments/written_bases_probe.py`, seed 0, `results/written_bases_probe.log`): Eye penultimate (8192→512 random projection), Slow-Hand penultimate (4096→1024), and 8×8 RGB pixels all converge to the slow hand as λ grows (best old ≈ 0.0128–0.0131 vs slow-hand 0.0126 on seed 0); none beats doing nothing. The residual mapping `e → L − S(e)` is not linear in any of these frozen bases.
+
+   - **A local kNN residual table does not rescue it either** (`experiments/written_knn_probe.py`, `results/written_knn_probe.log`): storing all 6,656 room pairs (13.6 MB) and reading `z = S(e) + weighted mean r` over the k nearest stored Eye latents gives **0.0130 old / 0.0121 all at k = 32–128** — still worse than the slow hand (0.0126 / 0.0118) and leaving sketch at 0.0095 vs 0.0079 for mixup-SGD.
+   - **Anchoring the write does not rescue it** (`experiments/written_anchor_probe.py`, `results/written_anchor_probe.log`): including the Academy (photo) pairs in the fit, or zero-anchoring photo, recovers to 0.0129–0.0132 old on seed 0 — approaches the slow hand but never beats it; sketch stays 0.0094–0.0095.
+
+3. **The do-nothing baseline is the real headline.** `slow_hand_only` (frozen after Academy) gets **0.0128 old / 0.0120 all** with zero room training, zero memory. That beats every memory-frugal room-training arm (mixup_320 0.0133, kcenter_80 0.0140, all written arms). The `when_learned` floor is only 0.0003 better; the oracle only 0.0006 better. So the Studio's old-domain "gap avoided" (naive − arm)/(naive − floor) is computed against a floor that is itself barely above doing nothing: an arm can claim 80% "gap avoided" and still lose to freezing after the Academy. On all-four domains the same story, slightly milder: slow hand 0.0120 vs mixup_320 0.0119 (tie) vs oracle 0.0111.
+
+4. **What this does not settle.**
+   - It does not settle closed-form writes *per se* — only the global-linear-on-static-Eye implementation. Residuals of *dynamics* (predicting next latent under new physics/conventions) may be smoother than the aesthetic residual across PACS cultures; that is the next experiment (U2/U3).
+   - It does not settle localized writes: per-cluster keyed linear maps, RBF/attention keys, or modern-Hopfield memories could fit a nonlinear residual with the same closed-form one-pass property. A global `M` must be zero on the Academy distribution and active on rooms; a local write need not.
+   - It does not test 128×128 (d=1024; low-rank M would be needed anyway).
+   - And it changes the *Studio's* interpretation: the memory-accounting line (Steps 7–11) optimizes retention against a floor only 0.0003 above doing nothing; the honest scoreboard should add `slow_hand_only` and report all-domain / newest-domain MSE too.
+
+### Files
+
+```
+Atelier W — The Written Hand/
+├── README.md                              ← this file
+├── docs/
+│   ├── index.html                         ← the 3D page (Written Hand studio)
+│   └── vendor/                            ← three.js r170 + OrbitControls (copied from the Studio)
+├── experiments/
+│   ├── written_hand.py                    ← Experiment 1 (5 seeds; all arms)
+│   ├── written_bases_probe.py             ← richer feature bases probe (seed 0)
+│   ├── written_knn_probe.py               ← local kNN residual write probe (seed 0)
+│   ├── written_anchor_probe.py            ← photo-in-write / zero-anchor probe (seed 0)
+│   ├── written_dynamics.py                ← Experiment 2 (3 seeds; puck world, dynamics shift)
+│   ├── make_figure.py                     ← Experiment 1 figure
+│   └── make_figure_dynamics.py            ← Experiment 2 figure
+└── results/
+    ├── written_hand_report.json           ← per-seed records, aggregates, paired diffs, bytes
+    ├── written_hand_summary.csv
+    ├── written_bases_probe.log
+    ├── written_knn_probe.log
+    ├── written_anchor_probe.log
+    ├── run_5seeds.log
+    ├── fig_written_hand.png
+    ├── written_dynamics_report.json
+    ├── written_dynamics_summary.csv
+    ├── run_dynamics_3seeds.log
+    └── fig_written_dynamics.png
+```
+
+### Run it
+
+From this folder, using the Studio's environment:
+
+```bash
+# choose lambda on a train-only validation split (seed 0)
+PYTHONPATH=../atelier/src ../atelier/.venv/bin/python experiments/written_hand.py --pilot-lambda
+
+# the full 5-seed experiment (~2 min on MPS)
+PYTHONPATH=../atelier/src ../atelier/.venv/bin/python experiments/written_hand.py --seeds 0 1 2 3 4
+
+# richer-basis probe and figure
+PYTHONPATH=../atelier/src ../atelier/.venv/bin/python experiments/written_bases_probe.py
+../atelier/.venv/bin/python experiments/make_figure.py
+
+# the page (serve from the repo root, or use the GitHub Pages site)
+python3 -m http.server 8000
+# → http://127.0.0.1:8000/Atelier%20W%20%E2%80%94%20The%20Written%20Hand/docs/index.html
+```
+
+### Data / reproducibility notes
+
+- Data: PACS (as bundled by the Studio at `../atelier/data/pacs/train.parquet`); teacher latents from frozen TAESD (`madebyollin/taesd`); seeds 0–4; all Studio anchors were re-run here in the same process and match the Studio's published numbers (e.g. `mixup_320` 0.0133, `kcenter_80` 0.0140).
+- λ was selected only on a 90/10 split of the training data (never test); the test sets are the Studio's held-out PACS test plates.
+- All written arms share the identical frozen Eye and Slow Hand (the Academy state) — verified by resetting to `base_state` before the written section.
+
+---
+
+## Experiment 2 — Written Dynamics (U2/U3 bootstrap)
+
+*Script:* `experiments/written_dynamics.py` · 3 seeds · ~2 min on MPS. The question: **does a closed-form write adapt a small world model's *dynamics* after a dynamics shift, where static-frame residual writes failed?**
+
+### The toy world and the model
+
+- State `s = [x, y, vx, vy]` in the unit square; action `a ∈ [−1,1]²`; 32×32 greyscale images (a soft puck blob). Episode length 24; 240 train / 60 val / 80 test episodes per regime.
+- Dynamics: `v' = damp·v + gain·a ; s' = s + dt·v'` (dt = 0.12) with wall bounce.
+  **A (Academy):** damp 0.90, gain 0.18. **B (shift):** damp 0.65, gain 0.45. Same visual appearance — only the law changes.
+- Model (LeWM-style, tiny): encoder `E` (3 convs → 32-d `z`) + predictor `P(z_{t−1}, z_t, a_t) → z_{t+1}` (MLP 128). Academy loss: next-embedding MSE + SIGReg (λ = 0.09). `E` is frozen for all adaptation arms; `z` has eff. rank 25.6/32 and a linear probe recovers `(x, y)` with R² ≈ 0.95 on both regimes (velocity is not single-frame readable — it comes from the two-frame history).
+
+### Results — next-latent MSE (mean ± std, 3 seeds; lower is better)
+
+| Arm | A-test — old dynamics (retention) | B-test — shifted dynamics (adaptation) | Notes |
+|---|---:|---:|---|
+| frozen_A — no adaptation | **0.0274 ± 0.0004** | 0.1107 ± 0.0089 | the Academy model on the new law |
+| naive SGD · B, 1 pass | 0.0348 ± 0.0017 | 0.0832 ± 0.0053 | same data budget as the write |
+| naive SGD · B, 12 epochs | 0.0661 ± 0.0042 | **0.0319 ± 0.0018** | adapts fully, forgets A (2.4×) |
+| written linear · unkeyed | 0.0322 ± 0.0007 | 0.0919 ± 0.0074 | 67×32 M, 8.6 KB |
+| written linear · anchored (A+B residuals) | 0.0258 ± 0.0002 | 0.0938 ± 0.0075 | A protected, B slightly worse |
+| written linear · **keyed** | 0.0274 ± 0.0004 | 0.0919 ± 0.0074 | A exactly untouched |
+| written kernel · unkeyed | 0.0415 ± 0.0017 | 0.0758 ± 0.0072 | 512 tanh features, 74 KB |
+| **written kernel · keyed** | **0.0274 ± 0.0004** | **0.0758 ± 0.0072** | **−31% on B, zero cost on A** |
+| joint SGD · A+B, 60 epochs, unkeyed | 0.0248 ± 0.0009 | 0.0368 ± 0.0021 | long training infers regime from history statistics |
+| joint oracle · A+B, 60 epochs, regime key | **0.0169 ± 0.0006** | **0.0248 ± 0.0024** | upper bound with explicit context |
+
+![Experiment 2 figure](results/fig_written_dynamics.png)
+
+### What it says
+
+1. **Dynamics residuals are partly writable in closed form.** The keyed kernel write (one pass, zero epochs, 74 KB) cuts the shifted-dynamics error by 31% (0.1107 → 0.0758) with the old-dynamics error untouched (0.0274). The linear write gets 17%. Compare one-pass SGD (B 0.0832, A 0.0348): the keyed write is slightly better on B and strictly better on A. Full 12-epoch SGD reaches B 0.0319 but forgets A to 0.0661. **This is the first positive result for a closed-form write in this project — and it is modest.**
+2. **A dynamics shift is a change of law, so a one-pass write needs a key.** Unkeyed writes degrade A (kernel unkeyed A 0.0415 vs 0.0274) because the same `(z, a)` needs different successors under A and B. Keying by regime (oracle key) leaves A bit-identical; anchoring on A+B residuals (0.0258 / 0.0938) is a partial substitute. **The open problem is getting the key online** — a surprise/regime detector, or a learned slow context vector, is the next missing piece.
+3. **With enough epochs a single unkeyed predictor does fit both regimes** (joint SGD: A 0.0248 / B 0.0368): the two-frame history lets it partially infer which law is in force from action-state statistics. The context-keyed oracle is better on both (0.0169 / 0.0248). So the key is necessary for the *one-pass frozen write*, not for a long-trained nonlinear model.
+4. **Caveats.** Toy 32×32 one-puck world, 3 seeds, predictor-only adaptation (encoder frozen; no visual shift), 512 random features, λ picked on a held-out B split. The written result is 1/3 of the shift; it is not a substitute for full fine-tuning, only a zero-epoch, no-forget first pass.
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_dynamics.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/make_figure_dynamics.py
+```
+
+Outputs: `results/written_dynamics_report.json`, `results/written_dynamics_summary.csv`, `results/fig_written_dynamics.png`, `results/run_dynamics_3seeds.log`.
+
+---
+
+## The bet (as it was stated before the run)
+
+> **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
+>
+> **Verdict: falsified as a learning mechanism on this benchmark** — bar met only against mixup_320 by rank-8 edge (0.0131 vs 0.0133, 16 KB, 5/5) but **not against the do-nothing slow hand (0.0128)**; learning of the newest culture fails (0.0096 vs 0.0079).
+
+---
+
+## What's next for Atelier W
+
+Done since the first pass: static aesthetic residuals resist closed-form writes (Exp 1 + kNN/anchored/bases probes), and a first written-dynamics test is positive-but-modest (Exp 2).
+
+1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain gap. (Otherwise a "win" can be a loss to doing nothing.)
+2. **Get the key online.** The dynamics result shows the write must be addressable by regime/context: unkeyed writes interfere, keyed writes don't. Next: infer the regime key from *prediction error* (surprise / change-point), or carry a slow context vector (GRU/belief) that the write can condition on — and test how fast the key can be acquired after the shift (few frames?).
+3. **Push the written dynamics further.** (a) more feature capacity (2-layer random features, quadratic terms) to close the gap to 0.0319; (b) sequential shifts A→B→C and revisit A; (c) pixel-space vision world model (moving-plate / LeWM / 360°-JEPA with SADL) instead of the frozen 32×32 encoder; (d) multi-step rollout error, not only one-step latent MSE; (e) what happens to the written M under a *visual* shift (it can't fix a changed encoder).
+4. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
+
+---
+
+## Links
+
+- **Studio mainline:** [github.com/d4vid-le/atelier](https://github.com/d4vid-le/atelier) · [3D page](https://d4vid-le.github.io/atelier/) · `../atelier/` locally
+- **Studio evidence cited here:** `results/canvas` (Step 6), `results/lean` (Step 9), `results/gaze` (Step 11) in `../atelier/`.
+- **This page:** [`docs/index.html`](docs/index.html) — live at **https://d4vid-le.github.io/atelier-w/** (serve locally via HTTP; it uses ES modules).
+
+*Atelier W is a research branch; the Studio's MITNC-1.0 license governs the parent project.*

@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATELIER W — The Written Hand</title>
+<meta name="description" content="Atelier W — a parallel branch off Atelier Studio. The record is the ground truth; the model is a reading of it; learning is a write; seeing is predicting and correcting.">
+<style>
+  :root {
+    --bg: #08090c; --bg-2: #0c0f15; --panel: #0f131a;
+    --ink: #ece6da; --muted: #9a9384; --faint: rgba(236, 230, 218, 0.45);
+    --line: rgba(236, 230, 218, 0.13);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --cyan: #6ee7ff; --amber: #ffb454; --green: #8ef0aa; --violet: #b58cff;
+    --coral: #ff6b7a; --cream: #f2e7cf;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+         font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  ::selection { background: rgba(255, 180, 84, 0.28); }
+  a { color: inherit; }
+  code { font-family: var(--mono); font-size: 0.86em; color: #d6cfbf; background: rgba(255,255,255,0.045);
+         border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  /* ------------------------------------------------------------------ hero */
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 680px; overflow: hidden;
+          background: radial-gradient(1100px 720px at 52% 42%, #151c2b 0%, #0b0e15 52%, #07080b 100%);
+          border-bottom: 1px solid var(--line); }
+  .stage { position: absolute; inset: 0; }
+  #scene { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #scene:active { cursor: grabbing; }
+
+  .hero-copy { position: absolute; top: 30px; left: 40px; z-index: 5; max-width: 640px; pointer-events: none; }
+  .eyebrow { font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted);
+             display: flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--amber); display: inline-block; }
+  .hero h1 { margin: 10px 0 6px -3px; font-family: var(--serif); font-weight: 500;
+             font-size: clamp(40px, 5.2vw, 74px); line-height: 0.92; letter-spacing: 0.1em; color: #f4efe4; white-space: nowrap;
+             text-shadow: 0 0 42px rgba(110, 231, 255, 0.14); }
+  .hero h1 em { font-style: normal; color: var(--cyan); }
+  .lede { margin: 14px 0 0; font-family: var(--serif); font-size: clamp(15px, 1.5vw, 19px); line-height: 1.42;
+          color: #cfc7b4; max-width: 430px; }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; pointer-events: auto; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--line);
+          border-radius: 999px; text-decoration: none; font-size: 11.5px; letter-spacing: 0.04em; color: #ded7c7;
+          background: rgba(12, 15, 21, 0.6); backdrop-filter: blur(8px); transition: border-color .2s, transform .2s; }
+  .pill:hover { border-color: rgba(110, 231, 255, 0.55); transform: translateY(-1px); }
+  .pill.ghost { color: var(--muted); }
+
+  .controls { position: absolute; right: 40px; top: 36px; z-index: 6; display: flex; flex-direction: column;
+              align-items: flex-end; gap: 6px; }
+  .btn { cursor: pointer; border: 1px solid var(--line); background: rgba(12, 15, 21, 0.72); color: #e4ddce;
+         padding: 8px 13px; border-radius: 10px; font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.05em;
+         transition: border-color .2s, transform .2s, background .2s; }
+  .btn:hover { border-color: rgba(236, 230, 218, 0.45); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+  .btn[data-tone="cyan"] { color: var(--cyan); }
+  .btn[data-tone="amber"] { color: var(--amber); }
+  .btn[data-tone="green"] { color: var(--green); }
+  .btn[data-tone="cream"] { color: var(--cream); }
+  .btn.active { background: rgba(110, 231, 255, 0.12); border-color: rgba(110, 231, 255, 0.55); }
+
+  .status { position: absolute; left: 40px; bottom: 52px; z-index: 5; max-width: 560px;
+            font-family: var(--mono); font-size: 11px; line-height: 1.65; color: #c9c2b2;
+            background: rgba(8, 10, 14, 0.62); border: 1px solid var(--line); border-radius: 10px;
+            padding: 9px 12px; backdrop-filter: blur(8px); }
+  .status b { color: var(--cyan); font-weight: 600; }
+  .status .neg { color: var(--coral); }
+
+  .edges { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  .edge-label { position: absolute; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 8.6px;
+                letter-spacing: 0.05em; color: #a9c0d6; background: rgba(8, 10, 14, 0.66);
+                border: 1px solid rgba(110, 231, 255, 0.2); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .labels { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+  .node-label { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+                display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 9.5px;
+                letter-spacing: 0.1em; text-transform: uppercase; color: #e4ddce; white-space: nowrap;
+                background: rgba(8, 10, 14, 0.74); border: 1px solid var(--line); border-radius: 999px;
+                padding: 4px 9px 4px 7px; backdrop-filter: blur(6px); user-select: none; transition: border-color .2s; }
+  .node-label:hover { border-color: rgba(236, 230, 218, 0.55); }
+  .node-label i { width: 5px; height: 5px; border-radius: 50%; display: inline-block; flex: none; }
+  .node-label .lock { display: none; font-size: 8.5px; color: var(--green); letter-spacing: 0.06em; }
+  .node-label.locked .lock { display: inline; }
+
+  .info-card { position: absolute; right: 40px; bottom: 40px; z-index: 6; width: 360px; max-width: calc(100vw - 40px);
+               background: rgba(9, 12, 17, 0.86); border: 1px solid var(--line); border-radius: 14px;
+               padding: 15px 17px 14px; backdrop-filter: blur(12px); }
+  .info-card .kicker { display: flex; align-items: center; gap: 8px; font-size: 9.5px; letter-spacing: 0.24em;
+                       text-transform: uppercase; color: var(--muted); }
+  .info-card .kicker b { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  .info-card h2 { margin: 6px 0 6px; font-family: var(--serif); font-weight: 500; font-size: 20px; color: #f0e9db; }
+  .info-card p { margin: 0; font-size: 12.8px; line-height: 1.58; color: #bab2a2; }
+  .hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5;
+          font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(236, 230, 218, 0.38); }
+
+  /* ---------------------------------------------------------------- content */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+  section.band { padding: 86px 0 72px; border-bottom: 1px solid var(--line); }
+  .kicker { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted);
+            display: flex; align-items: center; gap: 10px; }
+  .kicker::before { content: ""; width: 24px; height: 1px; background: var(--amber); display: inline-block; }
+  h2.big { margin: 14px 0 12px; font-family: var(--serif); font-weight: 500;
+           font-size: clamp(28px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.005em; color: #f1ebde; }
+  p.sub { margin: 0 0 26px; max-width: 820px; color: #b8b0a0; font-size: 15.5px; line-height: 1.62; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 26px 0 22px; }
+  .stat { border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; background: var(--bg-2); }
+  .stat .v { font-family: var(--serif); font-size: 30px; line-height: 1; color: #f4efe4; }
+  .stat .l { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .stat.hot .v { color: var(--coral); } .stat.cool .v { color: var(--cyan); } .stat.good .v { color: var(--green); }
+
+  figure.fig { margin: 26px 0 8px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b0e14; }
+  figure.fig img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 16px 12px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  .table-scroll { overflow-x: auto; margin: 22px 0 8px; }
+  table.validation-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.validation-table caption { text-align: left; font-size: 11px; color: var(--muted); letter-spacing: 0.04em;
+                                   padding: 0 0 10px; }
+  table.validation-table th { text-align: left; font-weight: 500; font-size: 10px; letter-spacing: 0.12em;
+                              text-transform: uppercase; color: var(--muted); padding: 8px 10px;
+                              border-bottom: 1px solid var(--line); }
+  table.validation-table td { padding: 9px 10px; border-bottom: 1px solid rgba(236, 230, 218, 0.07); color: #d8d1c2; }
+  table.validation-table td.num, table.validation-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.validation-table td.name { color: #ece6da; }
+  table.validation-table tr.hi td { background: rgba(110, 231, 255, 0.055); }
+  table.validation-table tr.lo td { background: rgba(255, 107, 122, 0.06); }
+  .good { color: var(--green) !important; } .bad { color: var(--coral) !important; } .cyan { color: var(--cyan) !important; }
+
+  pre.formula { margin: 18px 0 8px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px;
+                background: #0b0e14; font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
+                color: #c9c2b2; overflow-x: auto; }
+  pre.formula .m { color: #7e8798; } pre.formula .c { color: var(--cyan); } pre.formula .a { color: var(--amber); }
+  pre.formula .g { color: var(--green); } pre.formula .v { color: var(--violet); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 20px 0 6px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--bg-2); }
+  .card h3 { margin: 0 0 7px; font-family: var(--serif); font-weight: 500; font-size: 19px; color: #f0e9db; }
+  .card p { margin: 0; font-size: 13px; line-height: 1.58; color: #b4ac9c; }
+  .card.tone-cyan { border-left: 2px solid var(--cyan); }
+  .card.tone-amber { border-left: 2px solid var(--amber); }
+  .card.tone-coral { border-left: 2px solid var(--coral); }
+  .card.tone-green { border-left: 2px solid var(--green); }
+
+  ol.next { margin: 16px 0 0; padding: 0 0 0 22px; color: #c4bcab; font-size: 14px; }
+  ol.next li { margin: 0 0 10px; padding-left: 4px; }
+  ol.next b { color: #ece6da; }
+  .note { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: rgba(255, 107, 122, 0.055);
+          font-size: 13px; color: #c9c0ae; line-height: 1.6; margin: 20px 0 0; }
+  .note b { color: #f1eadd; }
+
+  footer.site { padding: 34px 0 44px; font-size: 11.5px; color: var(--muted); }
+  footer.site .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+  footer.site a { color: #d7d0c0; text-decoration: none; border-bottom: 1px solid rgba(236, 230, 218, 0.25); }
+  footer.site a:hover { border-color: var(--amber); color: #fff; }
+  footer.site .brand { font-family: var(--serif); letter-spacing: 0.2em; font-size: 13px; color: #e8e2d4; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .cards { grid-template-columns: 1fr; }
+    .controls { position: static; flex-direction: row; flex-wrap: wrap; margin: 10px 0 0; align-items: center; }
+    .hero-copy { left: 20px; right: 20px; top: 20px; max-width: none; }
+    .hero { height: auto; min-height: 0; padding-bottom: 380px; }
+    .status { left: 20px; right: 20px; bottom: 20px; }
+    .info-card { left: 20px; right: 20px; width: auto; bottom: 100px; }
+    .hint { display: none; }
+    .wrap { padding: 0 22px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="stage"><canvas id="scene" aria-label="Interactive 3D diagram of Atelier W — the Written Hand"></canvas></div>
+
+  <div class="hero-copy">
+    <div class="eyebrow">Atelier W · a parallel branch off Atelier Studio</div>
+    <h1>ATELIER <em>W</em></h1>
+    <p class="lede">The Written Hand.<br>The record is the ground truth. The model is a reading of it.<br>Learning is a write.</p>
+    <div class="hero-links">
+      <a class="pill" href="../../atelier/docs/index.html">← Atelier Studio (mainline)</a>
+      <a class="pill ghost" href="https://d4vid-le.github.io/atelier/" target="_blank" rel="noopener">studio live ↗</a>
+    </div>
+  </div>
+
+  <nav class="controls" aria-label="Written Hand controls">
+    <button class="btn" id="btn-play" data-tone="cyan" type="button">▶ Play the loop</button>
+    <button class="btn" id="btn-academy" data-tone="amber" type="button">① Academy (once)</button>
+    <button class="btn" id="btn-write" data-tone="cyan" type="button" disabled>② Write a room (one pass)</button>
+    <button class="btn" id="btn-render" data-tone="cream" type="button" disabled>③ Render (read)</button>
+    <button class="btn" id="btn-recompile" data-tone="green" type="button" disabled>④ Recompile from record</button>
+    <button class="btn" id="btn-reset" type="button">↺ view</button>
+  </nav>
+
+  <div class="status" id="status">
+    <b>idle</b> · Exp 1 (5 seeds, 64×64 Studio): slow hand only <span class="neg">0.0128</span> ·
+    mixup 320 0.0133 · written rank-8 (16 KB) 0.0131 · naive 0.0158 · <em>the write loses to doing nothing.</em><br>
+    Exp 2 (3 seeds, puck world, dynamics shift A→B): frozen A/B 0.0274 / 0.1107 · keyed written kernel A/B
+    <span style="color:#8ef0aa">0.0274 / 0.0758</span> · 12-epoch SGD 0.0661 / 0.0319.<br>
+    Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
+  </div>
+
+  <div class="edges" id="edges"></div>
+  <div class="labels" id="labels"></div>
+
+  <div class="info-card" id="info-card">
+    <div class="kicker"><b></b><span id="info-kicker">Atelier W · experiment 1</span></div>
+    <h2 id="info-title">The Written Hand</h2>
+    <p id="info-body">Click any node to read what it does. The page shows the branch that begins where the Studio ends:
+    closed-form writes after a frozen Academy — and the negative result it just produced.</p>
+  </div>
+
+  <div class="hint">drag to orbit · scroll to zoom · click a node</div>
+</header>
+
+<main>
+
+  <!-- =============================================================== result -->
+  <section class="band" id="result">
+    <div class="wrap">
+      <div class="kicker">01 · The result first</div>
+      <h2 class="big">The bet failed — and a stronger objection surfaced.</h2>
+      <p class="sub">
+        Experiment 1 asked whether room learning after the Academy can be <b>a closed-form write</b> instead of gradient
+        descent + replay. Five seeds, 64×64 frozen-canvas studio, PACS (photo → art_painting → cartoon → sketch, one-way).
+        The write is exact — and it loses to doing nothing.
+      </p>
+      <div class="stats">
+        <div class="stat good"><div class="v">0.0128</div>
+          <div class="l"><b>Slow Hand only</b> — the Academy hand, frozen, no room training, M = 0. Old-domain MSE.
+          Beats every room-trained closed-form arm and the 0.59 MB mixup arm.</div></div>
+        <div class="stat cool"><div class="v">0.0131</div>
+          <div class="l"><b>Written Hand rank-8</b> — 16 KB of M, one pass, zero epochs, zero replay. Beats mixup_320
+          (0.0133) in 5/5 seeds — but not the slow hand.</div></div>
+        <div class="stat"><div class="v">9.4e−15</div>
+          <div class="l"><b>Recompile</b> — max |ΔM| between the incremental write and a batch ridge fit from the
+          record. Room order changes M by 9.9e−16: the fit is a property of the record, not of the order.</div></div>
+        <div class="stat hot"><div class="v">~7%</div>
+          <div class="l"><b>Residual variance explained</b> by the best linear write (val 0.1658 → 0.1546).
+          The residual is not linearly writable from the Eye latent — nor from richer frozen bases.</div></div>
+      </div>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_hand.png" alt="Experiment 1: old-domain and all-domain MSE for slow hand only, anchors and written-hand arms">
+        <figcaption><b>Experiment 1 — the Written Hand (5 seeds).</b> Lower is better. The frozen Academy hand
+        (“do nothing”, green) beats every closed-form write and every memory-frugal replay arm; the oracle is only
+        0.0006 below it on old domains.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================================================================ wiring -->
+  <section class="band" id="wiring">
+    <div class="wrap">
+      <div class="kicker">02 · How the pieces connect</div>
+      <h2 class="big">One desk, seven arrows. <span class="cyan">▶ Play the loop</span> runs them in order.</h2>
+      <p class="sub">The nodes sit left → right in reading order; the curves are the only ways information moves. The Teacher exists only while writing; the Record is where M can be recompiled from. Press ▶ in the desk above to watch the full interaction: ① Academy locks Eye + Slow Hand, ② each write pass ripples through M, ③ render reads M → Canvas, ④ recompile rebuilds M from the Record.</p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <thead><tr><th>From → To</th><th>Signal</th><th>When</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Plate → Eye</td><td><code>x</code> (64×64 RGB)</td><td>always</td><td>the observation arrives — a PACS plate</td></tr>
+            <tr><td class="name">Eye → Slow Hand S</td><td><code>e = Eye(x)</code> ∈ R²⁵⁶</td><td>always</td><td>the frozen Academy representation</td></tr>
+            <tr><td class="name">Slow Hand S → Residual</td><td><code>ẑ_s = S(e)</code></td><td>always</td><td>the slow skill's guess before the correction</td></tr>
+            <tr><td class="name">Teacher → Residual</td><td><code>L = TE(x)</code></td><td>only while writing</td><td>the frozen TAESD encoder's latent target</td></tr>
+            <tr><td class="name">Residual → Written Hand M</td><td><code>r = L − ẑ_s</code>, <code>φ(e)</code></td><td>write (one pass)</td><td><code>A += φφᵀ ; B += φrᵀ ; M = (A + λI)⁻¹B</code> — the write, zero epochs</td></tr>
+            <tr><td class="name">M → Canvas</td><td><code>z = S(e) + Mφ(e)</code></td><td>read / render</td><td>z is decoded by the frozen TAESD canvas into x̂</td></tr>
+            <tr><td class="name">Record → M</td><td><code>M = (ΦᵀΦ + λI)⁻¹ΦᵀR</code></td><td>recompile</td><td>batch ridge over the record equals the incremental write (9.4e−15)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ the bet -->
+  <section class="band" id="bet">
+    <div class="wrap">
+      <div class="kicker">03 · The bet, as stated before the run</div>
+      <h2 class="big">After the Academy, nothing is trained. Everything is written.</h2>
+      <p class="sub">
+        The Eye and the Slow Hand S are frozen at the Academy state (photo, 20 epochs, latent distillation from the
+        frozen TAESD encoder). A room then arrives as a stream of plates; each plate is seen <b>once</b>. The residual
+        the slow skill misses is folded into a fast matrix M by cumulative ridge — a closed-form associative write.
+      </p>
+<pre class="formula"><span class="m"># per plate, one pass, zero epochs, zero replay</span>
+<span class="a">e</span>  ← Eye(x)                         <span class="m"># 256-d, frozen</span>
+<span class="v">L</span>  ← TAESD_encoder(x)              <span class="m"># teacher latent, frozen</span>
+<span class="m">r</span>  ← <span class="v">L</span> − <span class="a">S</span>(<span class="a">e</span>)                       <span class="m"># the residual the slow skill misses</span>
+φ  ← [ (<span class="a">e</span> − μ) / σ ; 1 ]               <span class="m"># D = 257  (μ, σ from the Academy photo split)</span>
+<span class="c">A</span> += φ φᵀ ;  <span class="c">B</span> += φ rᵀ               <span class="m"># cumulative sufficient statistics (527 KB)</span>
+<span class="c">M</span>  = solve(<span class="c">A</span> + λ I, <span class="c">B</span>)               <span class="m"># the write · closed form · λ = 3000 from validation</span>
+<span class="a">z</span>  = <span class="a">S</span>(<span class="a">e</span>) + <span class="c">M</span> φ                   <span class="m"># the read → frozen canvas → x̂</span></pre>
+      <div class="cards">
+        <div class="card tone-cyan"><h3>The bar (post Step 9/11)</h3>
+          <p>Match or beat <b>0.59 MB mixup prototypes + SGD (0.0133)</b> and <b>0.16 MB k-center + mixup (0.0140)</b>
+          at equal or fewer bytes, 5 seeds, one pass, zero epochs; and beat naive (0.0158). Falsifier: low-rank M
+          (r ≤ 64) cannot match.</p></div>
+        <div class="card tone-amber"><h3>What held</h3>
+          <p>Incremental write == batch ridge from the record (9.4e−15). Reversed room order gives the same M (9.9e−16).
+          Rank-8 M is 16.4 KB and edges mixup_320 by 0.00021 in 5/5 seeds.</p></div>
+        <div class="card tone-coral"><h3>What broke</h3>
+          <p>The slow hand alone scores <b>0.0128 old / 0.0120 all</b> — better than every written arm. The write cannot
+          even learn the newest culture: sketch 0.0096 vs 0.0079 for mixup-SGD, 0.0077 floor.</p></div>
+        <div class="card tone-green"><h3>What it means for the Studio</h3>
+          <p>Its retention gap (naive − floor) is mostly manufactured by training on rooms at all. The floor is only
+          0.0003 above freezing after the Academy. “Gap avoided” needs a <b>do-nothing</b> baseline.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== numbers -->
+  <section class="band" id="numbers">
+    <div class="wrap">
+      <div class="kicker">04 · The numbers</div>
+      <h2 class="big">Five seeds, closed-book pixel MSE, lower is better.</h2>
+      <p class="sub">All anchors re-run here in the same process and match the Studio's published numbers
+        (floor 0.0125, naive 0.0158, oracle 0.0122, mixup_320 0.0133, kcenter_80 0.0140). “Memory” is the inference
+        state: prototypes or M; the slow Hand (74,436 params ≈ 298 KB) is shared by every arm that has one.</p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>Experiment 1 · old domains = photo, art_painting, cartoon · all = + sketch · gap avoided = (naive − arm) / (naive − floor)</caption>
+          <thead><tr><th>Arm</th><th>What it is</th><th class="num">Old domains</th><th class="num">All 4 domains</th><th class="num">Gap avoided</th><th class="num">Memory</th></tr></thead>
+          <tbody>
+            <tr class="hi"><td class="name">slow_hand_only</td><td>Academy Hand alone, no room training, M = 0</td><td class="num"><b>0.0128 ± 0.0001</b></td><td class="num"><b>0.0120 ± 0.0001</b></td><td class="num">90.6% ± 1.8%</td><td class="num">0 B</td></tr>
+            <tr><td class="name">when_learned (floor)</td><td>each room right after naive learning</td><td class="num">0.0125 ± 0.0001</td><td class="num">0.0113 ± 0.0001</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td class="name">joint_oracle</td><td>one Hand trained jointly on all four</td><td class="num">0.0122 ± 0.0001</td><td class="num">0.0111 ± 0.0001</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td class="name">naive</td><td>SGD Hand, 15 epochs/room, no replay</td><td class="num bad">0.0158 ± 0.0008</td><td class="num bad">0.0138 ± 0.0006</td><td class="num">0.0%</td><td class="num">—</td></tr>
+            <tr><td class="name">mixup_320 · Step 9 anchor</td><td>k-means K=320 + mixup replay + SGD</td><td class="num">0.0133 ± 0.0001</td><td class="num">0.0119 ± 0.0001</td><td class="num">74.2% ± 5.9%</td><td class="num">594 KB</td></tr>
+            <tr><td class="name">kcenter_80_mixup · Step 11 anchor</td><td>k-center K=80 + mixup replay + SGD</td><td class="num">0.0140 ± 0.0002</td><td class="num">0.0126 ± 0.0002</td><td class="num">50.8% ± 8.8%</td><td class="num">164 KB</td></tr>
+            <tr><td class="name">written_linear</td><td>closed-form write of M on residual (D=257)</td><td class="num">0.0134 ± 0.0001</td><td class="num">0.0125 ± 0.0001</td><td class="num">68.9% ± 6.1%</td><td class="num">263 KB</td></tr>
+            <tr class="hi"><td class="name">written_linear_rank8</td><td>rank-8 truncation of M — our best</td><td class="num"><b>0.0131 ± 0.0001</b></td><td class="num"><b>0.0122 ± 0.0001</b></td><td class="num"><b>80.8% ± 2.8%</b></td><td class="num"><b>16.4 KB</b></td></tr>
+            <tr><td class="name">written_linear_rank16 / 32 / 64</td><td>intermediate truncations</td><td class="num">0.0131 / 0.0132 / 0.0133</td><td class="num">0.0123 / 0.0123 / 0.0124</td><td class="num">78.8 / 75.8 / 72.7%</td><td class="num">32.8 / 65.7 / 131.3 KB</td></tr>
+            <tr><td class="name">written_kernel</td><td>1024 random tanh features (D=1281)</td><td class="num">0.0133 ± 0.0001</td><td class="num">0.0124 ± 0.0001</td><td class="num">72.8% ± 5.5%</td><td class="num">1.31 MB</td></tr>
+            <tr><td class="name">written_direct</td><td>ablation: no slow Hand (M φ(e) → L)</td><td class="num bad">0.0228 ± 0.0002</td><td class="num bad">0.0199 ± 0.0001</td><td class="num bad">−227.7% ± 77.4%</td><td class="num">263 KB</td></tr>
+            <tr><td class="name">written_linear_reversed</td><td>rooms in reverse order; same final M</td><td class="num">0.0134 ± 0.0001</td><td class="num">0.0125 ± 0.0001</td><td class="num">68.9% ± 6.1%</td><td class="num">263 KB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:14px;font-size:13px">
+        <b>Per-domain final (rank-8 vs anchors):</b> photo 0.0098 (slow 0.0096 · mixup 0.0102 · oracle 0.0094) ·
+        art 0.0135 (0.0132 · 0.0138 · 0.0129) · cartoon 0.0159 (0.0155 · 0.0158 · 0.0144) ·
+        sketch <b>0.0096</b> (0.0097 · 0.0079 · 0.0076). The newest room is where the write fails to learn.
+        <b>Reference (Studio-reported, not re-run here):</b> full raw-archive interleaved replay = 0.0124 old / 0.0112 all —
+        the only Studio arm that beats the slow hand, by 0.0004 / 0.0008. Write-time sufficient statistics: A + B = 527 KB fp32.
+      </p>
+    </div>
+  </section>
+
+  <!-- =============================================================== meaning -->
+  <section class="band" id="meaning">
+    <div class="wrap">
+      <div class="kicker">05 · What the numbers mean</div>
+      <h2 class="big">An exact write. An empty learner. A benchmark that needed a zero.</h2>
+      <div class="cards">
+        <div class="card tone-cyan"><h3>1 · Exact as a write</h3>
+          <p>Recompile: batch ridge over the stream (Φ, R) equals the incremental M to 9.4e−15. Order: reversing the
+          rooms gives the same M to 9.9e−16. One pass, zero epochs, zero replay. As a mechanism for “the fit is a
+          property of the record”, it is airtight.</p></div>
+        <div class="card tone-coral"><h3>2 · Empty as a learner</h3>
+          <p>Best validation residual MSE: 0.1546 vs 0.1658 for predicting zero (~7%). The ridge solution is dominated
+          by shrinkage toward M = 0; rank-8 truncation beats full M because only a few directions carry signal. Richer
+          frozen bases — Eye penultimate (8192→512), Hand penultimate (4096→1024), 8×8 RGB — all collapse to the slow
+          hand as λ grows and never beat it.</p></div>
+        <div class="card tone-green"><h3>3 · The do-nothing baseline</h3>
+          <p><b>slow_hand_only</b> = 0.0128 old / 0.0120 all with zero room training. The floor is 0.0125, the oracle
+          0.0122. Every memory-frugal room-training arm in the Studio's tables is worse than freezing after the
+          Academy; “80% of the gap avoided” can still be a loss to doing nothing. The Studio's oldest metric needs
+          this baseline.</p></div>
+        <div class="card tone-amber"><h3>4 · What is not settled</h3>
+          <p>Not settled: closed-form writes on <b>predictive</b> residuals (next-latent dynamics under shift), on
+          <b>localized</b> keys (per-cluster ridge, RBF/attention keys, modern Hopfield), at 128×128, or as a
+          complement to a slow Hand that keeps training. The static-frame, global-linear version is what failed.</p></div>
+      </div>
+      <div class="note">
+        <b>Read this page next to the Studio.</b> The mainline's Steps 6–11 built a memory-cost frontier for a frozen
+        prior. Atelier W adds the missing zero: a frozen Academy hand is already a strong learner; on old-domain MSE
+        freezing beats every small-memory adaptation. The frontier only becomes meaningful when it is plotted against
+        that point — and when the newest-room / all-domain error is shown beside it.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== next -->
+  <!-- =============================================================== dynamics -->
+  <section class="band" id="dynamics">
+    <div class="wrap">
+      <div class="kicker">06 · Experiment 2 — written dynamics</div>
+      <h2 class="big">Static residuals resist. Dynamics residuals are partly writable — with a key.</h2>
+      <p class="sub">
+        A tiny LeWM-style world model on a 32×32 puck world. Academy dynamics A (damping 0.90, action gain 0.18);
+        shifted dynamics B (0.65, 0.45) — same pixels, different law. Encoder + predictor trained on A with next-latent
+        MSE + SIGReg; encoder frozen; then three ways to cope with B. 3 seeds, next-latent MSE, lower is better.
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>Experiment 2 — A-test (old dynamics, retention) vs B-test (shifted dynamics, adaptation)</caption>
+          <thead><tr><th>Arm</th><th class="num">A-test</th><th class="num">B-test</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num"><b>0.0274 ± 0.0004</b></td><td class="num bad">0.1107 ± 0.0089</td><td>no adaptation — Academy model on the new law</td></tr>
+            <tr><td class="name">naive SGD · 1 pass</td><td class="num">0.0348 ± 0.0017</td><td class="num">0.0832 ± 0.0053</td><td>one epoch on B — same data budget as the write</td></tr>
+            <tr><td class="name">naive SGD · 12 epochs</td><td class="num bad">0.0661 ± 0.0042</td><td class="num"><b>0.0319 ± 0.0018</b></td><td>adapts fully, forgets A (2.4×)</td></tr>
+            <tr><td class="name">written linear · unkeyed</td><td class="num">0.0322 ± 0.0007</td><td class="num">0.0919 ± 0.0074</td><td>67×32 M, 8.6 KB, one pass; hurts A</td></tr>
+            <tr><td class="name">written linear · anchored</td><td class="num">0.0258 ± 0.0002</td><td class="num">0.0938 ± 0.0075</td><td>B + A residuals in one write</td></tr>
+            <tr><td class="name">written linear · keyed</td><td class="num">0.0274 ± 0.0004</td><td class="num">0.0919 ± 0.0074</td><td>regime key: A untouched</td></tr>
+            <tr><td class="name">written kernel · unkeyed</td><td class="num bad">0.0415 ± 0.0017</td><td class="num">0.0758 ± 0.0072</td><td>512 tanh features, 74 KB</td></tr>
+            <tr class="hi"><td class="name">written kernel · keyed</td><td class="num"><b>0.0274 ± 0.0004</b></td><td class="num"><b>0.0758 ± 0.0072</b></td><td><b>−31% on B, zero cost on A — our best write</b></td></tr>
+            <tr><td class="name">joint SGD · A+B, unkeyed</td><td class="num">0.0248 ± 0.0009</td><td class="num">0.0368 ± 0.0021</td><td>60 epochs; history lets it partly infer the regime</td></tr>
+            <tr><td class="name">joint oracle · A+B, key</td><td class="num good">0.0169 ± 0.0006</td><td class="num good">0.0248 ± 0.0024</td><td>upper bound with explicit context</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_dynamics.png" alt="Experiment 2: written dynamics on a puck world — A-test and B-test next-latent MSE by arm">
+        <figcaption><b>Experiment 2 — written dynamics (3 seeds).</b> Blue: old dynamics A (retention). Orange: shifted dynamics B (adaptation).
+        The keyed written kernel is the only write that improves B without touching A; full SGD adapts better but forgets.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-green"><h3>1 · A small positive</h3>
+          <p>Dynamics residuals <em>are</em> partly writable in closed form: a keyed kernel write (one pass, zero epochs,
+          74 KB) cuts the shifted-dynamics error by 31% (0.1107 → 0.0758) and leaves old-dynamics error exactly at
+          0.0274. One-pass SGD is no better on B (0.0832) and drags A to 0.0348. This is the first positive result
+          for a written hand — and it is modest.</p></div>
+        <div class="card tone-coral"><h3>2 · A change of law needs a key</h3>
+          <p>Unkeyed writes degrade A (kernel unkeyed A = 0.0415) because the same <code>(z, a)</code> needs different
+          successors under A and B. Keying by regime leaves A bit-identical; anchoring A+B residuals is a partial
+          substitute. <b>Getting the key online</b> — from surprise or a slow context vector — is the missing piece.</p></div>
+        <div class="card tone-amber"><h3>3 · Long training infers the regime</h3>
+          <p>Joint SGD on A+B for 60 epochs with no key gets A 0.0248 / B 0.0368: two frames of history let the
+          predictor partly infer which law is in force. With a key (oracle) it reaches 0.0169 / 0.0248. So the key is
+          necessary for the <em>one-pass frozen write</em>, not for long-trained nonlinear models.</p></div>
+        <div class="card"><h3>4 · Caveats</h3>
+          <p>Toy 32×32 one-puck world, 3 seeds, predictor-only adaptation (encoder frozen; no visual shift), 512
+          random features, λ on a held-out B split. The write captures ~1/3 of the shift — a no-forget, zero-epoch
+          first pass, not a replacement for fine-tuning.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="next">
+    <div class="wrap">
+      <div class="kicker">07 · Where the branch goes next</div>
+      <h2 class="big">Get the key online — then write the future.</h2>
+      <ol class="next">
+        <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
+          all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
+        <li><b>Get the key online.</b> Exp 2 shows the write must be addressable by regime: unkeyed writes interfere,
+          keyed writes don't. Next: infer the key from prediction error (surprise / change-point), or carry a slow
+          context vector the write can condition on — and measure how many frames it takes to acquire.</li>
+        <li><b>Push the written dynamics.</b> More feature capacity (two-layer random features, interactions) to close
+          the gap to 0.0319; sequential shifts A→B→C and revisit A; a pixel-space vision world model (moving-plate /
+          LeWM / 360°-JEPA + SADL); multi-step rollout error, not only one-step latent MSE.</li>
+        <li><b>Then action (U4).</b> An INTACT-style intent→action law over an archived goal latent; CEM as verifier only.</li>
+      </ol>
+      <p class="sub" style="margin-top:22px;font-size:13px">
+        Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>experiments/written_dynamics.py</code> (Exp 2) ·
+        probes · results in <code>results/written_hand_report.json</code>, <code>results/written_dynamics_report.json</code>.
+        The Studio cites the same anchors in <code>../atelier/results/</code>.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div><span class="brand">ATELIER W</span> &nbsp;·&nbsp; The Written Hand &nbsp;·&nbsp; parallel branch of
+      <a href="../../atelier/docs/index.html">Atelier Studio</a> &nbsp;·&nbsp; experiment 1 (2026-12-28)</div>
+    <div>
+      <a href="../../atelier/docs/index.html">studio page</a> &nbsp;·&nbsp;
+      <a href="https://d4vid-le.github.io/atelier/" target="_blank" rel="noopener">studio live ↗</a> &nbsp;·&nbsp;
+      <a href="https://github.com/d4vid-le/atelier-w/blob/main/README.md" target="_blank" rel="noopener">README ↗</a> &nbsp;·&nbsp;
+      <a href="#top">back to the desk ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ====================================================================== */
+/* renderer / scene / camera                                              */
+/* ====================================================================== */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x080a0f, 0.018);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 160);
+const HOME_POS = new THREE.Vector3(0.0, 7.4, 21.8);
+const HOME_TGT = new THREE.Vector3(0.2, 2.15, -0.6);
+camera.position.copy(HOME_POS);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME_TGT);
+controls.enableDamping = true; controls.dampingFactor = 0.06; controls.enablePan = false;
+controls.minDistance = 8; controls.maxDistance = 34;
+controls.minPolarAngle = Math.PI * 0.14; controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.28;
+controls.update();
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x1b1410, 1.0));
+const key = new THREE.DirectionalLight(0xffe7c8, 2.5); key.position.set(6, 15, 10); scene.add(key);
+const rim = new THREE.DirectionalLight(0x7fa9ff, 1.6); rim.position.set(-11, 7, -8); scene.add(rim);
+scene.add(new THREE.AmbientLight(0x50607a, 0.55));
+const mkPoint = (color, intensity, dist, pos) => { const l = new THREE.PointLight(color, intensity, dist, 1.8); l.position.copy(pos); scene.add(l); return l; };
+mkPoint(0x6ee7ff, 9, 10, new THREE.Vector3(2.6, 3.0, 2.6));
+mkPoint(0xffb454, 8, 8, new THREE.Vector3(-3.0, 2.8, 2.6));
+mkPoint(0xff6b7a, 4, 7, new THREE.Vector3(-0.4, 2.4, 1.8));
+mkPoint(0x8ef0aa, 6, 9, new THREE.Vector3(6.6, 2.4, -3.6));
+mkPoint(0xb58cff, 4, 8, new THREE.Vector3(-3.0, 5.2, -1.0));
+
+/* ====================================================================== */
+/* helpers                                                                 */
+/* ====================================================================== */
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,0.95)'); grad.addColorStop(0.22, 'rgba(255,255,255,0.42)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.09)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const GLOW = glowTexture();
+function addGlow(parent, color, size = 3.2, opacity = 0.45, pos = [0, 0, 0]) {
+  const mat = new THREE.SpriteMaterial({ map: GLOW, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+  const s = new THREE.Sprite(mat); s.scale.setScalar(size); s.position.set(...pos); parent.add(s); return s;
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* procedural plates: abstract colourful "PACS-like" images on a dark ground */
+function makePlateTexture(seed, variant = 0) {
+  const S = 128; const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  let s = (seed * 2654435761) >>> 0;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  g.fillStyle = '#07090f'; g.fillRect(0, 0, S, S);
+  const hue = [28, 195, 140, 265][variant % 4];
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * S, y = rnd() * S, r = 8 + rnd() * 26;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const col = `hsla(${hue + (rnd() - 0.5) * 40}, ${55 + rnd() * 30}%, ${38 + rnd() * 34}%, ${0.25 + rnd() * 0.35})`;
+    gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.strokeStyle = `hsla(${hue + 20}, 70%, 68%, 0.85)`; g.lineWidth = 4; g.lineJoin = 'round'; g.lineCap = 'round';
+  g.beginPath();
+  const cx = S * (0.34 + rnd() * 0.3), cy = S * (0.36 + rnd() * 0.24);
+  g.moveTo(cx - 22, cy + 20); g.lineTo(cx, cy - 24); g.lineTo(cx + 24, cy + 20); g.stroke();
+  g.fillStyle = `hsla(${(hue + 180) % 360}, 70%, 62%, 0.75)`;
+  roundRect(g, S * 0.18, S * 0.68, S * 0.64, 16, 8); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+
+/* ====================================================================== */
+/* stage: floor, arcs, particles                                          */
+/* ====================================================================== */
+const grid = new THREE.GridHelper(30, 30, 0x1b2638, 0x0f1522);
+grid.position.y = -0.02; scene.add(grid);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(9.6, 0.028, 8, 160),
+  new THREE.MeshBasicMaterial({ color: 0x2a415c, transparent: true, opacity: 0.75 }));
+ring.rotation.x = Math.PI / 2; ring.position.set(0.4, 0.01, -0.8); scene.add(ring);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.014, 8, 160),
+  new THREE.MeshBasicMaterial({ color: 0x1d2d42, transparent: true, opacity: 0.7 }));
+ring2.rotation.x = Math.PI / 2; ring2.position.set(0.4, 0.01, -0.8); scene.add(ring2);
+
+/* nodes */
+const N = {
+  plate:    new THREE.Vector3(-7.9, 1.7, 0.0),
+  eye:      new THREE.Vector3(-5.4, 2.1, 0.0),
+  slow:     new THREE.Vector3(-2.9, 2.2, 0.0),
+  teacher:  new THREE.Vector3(-2.9, 5.4, -1.0),
+  residual: new THREE.Vector3(-0.3, 2.0, 0.0),
+  written:  new THREE.Vector3( 2.9, 2.3, 0.0),
+  canvas:   new THREE.Vector3( 6.3, 2.1, 0.0),
+  archive:  new THREE.Vector3( 6.3, 2.1, -5.2),
+};
+
+const pickables = [];
+function pick(obj, id) { obj.userData.node = id; pickables.push(obj); return obj; }
+
+/* -- plate --------------------------------------------------------------- */
+const plateMat = new THREE.MeshBasicMaterial({ map: makePlateTexture(7, 0), toneMapped: false });
+const plate = pick(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), plateMat), 'plate');
+plate.position.copy(N.plate); plate.rotation.y = 0.18; scene.add(plate);
+const plateFrame = new THREE.Mesh(new THREE.BoxGeometry(1.68, 1.68, 0.06),
+  new THREE.MeshStandardMaterial({ color: 0x1a2638, metalness: 0.6, roughness: 0.35, emissive: 0x0d1a2a, emissiveIntensity: 0.6 }));
+plateFrame.position.copy(N.plate).add(new THREE.Vector3(0, 0, -0.05)); plateFrame.rotation.y = 0.18; scene.add(plateFrame);
+addGlow(scene, 0x6ee7ff, 3.6, 0.3, [N.plate.x, N.plate.y, N.plate.z - 0.2]);
+
+/* -- Eye: a glass prism ring --------------------------------------------- */
+const eyeGroup = new THREE.Group(); eyeGroup.position.copy(N.eye); scene.add(eyeGroup);
+const eyeCore = pick(new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1),
+  new THREE.MeshStandardMaterial({ color: 0x0c2230, emissive: 0x6ee7ff, emissiveIntensity: 0.85, metalness: 0.7, roughness: 0.18, transparent: true, opacity: 0.92 })), 'eye');
+eyeGroup.add(eyeCore);
+const eyeRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.045, 12, 64),
+  new THREE.MeshBasicMaterial({ color: 0x6ee7ff, transparent: true, opacity: 0.65 }));
+eyeRing.rotation.x = Math.PI / 2.4; eyeGroup.add(eyeRing);
+addGlow(eyeGroup, 0x6ee7ff, 3.2, 0.42, [0, 0, 0]);
+
+/* -- Slow Hand S: a bronze knot on a pedestal ---------------------------- */
+const slowGroup = new THREE.Group(); slowGroup.position.copy(N.slow); scene.add(slowGroup);
+const slowCore = pick(new THREE.Mesh(new THREE.TorusKnotGeometry(0.48, 0.15, 96, 12, 2, 3),
+  new THREE.MeshStandardMaterial({ color: 0x7a5a2e, emissive: 0xffb454, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.28 })), 'slow');
+slowGroup.add(slowCore);
+const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 0.24, 24),
+  new THREE.MeshStandardMaterial({ color: 0x1a1a1e, metalness: 0.5, roughness: 0.6 }));
+ped.position.y = -1.05; slowGroup.add(ped);
+addGlow(slowGroup, 0xffb454, 3.4, 0.36, [0, 0, 0]);
+
+/* -- Teacher: ghost wireframe cube --------------------------------------- */
+const teacher = pick(new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.25, 1.25),
+  new THREE.MeshBasicMaterial({ color: 0xb58cff, wireframe: true, transparent: true, opacity: 0.65 })), 'teacher');
+teacher.position.copy(N.teacher); teacher.rotation.set(0.3, 0.5, 0.1); scene.add(teacher);
+const teacherShell = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.25, 1.25),
+  new THREE.MeshBasicMaterial({ color: 0x2a1e4a, transparent: true, opacity: 0.18 }));
+teacherShell.position.copy(N.teacher); teacherShell.rotation.copy(teacher.rotation); scene.add(teacherShell);
+addGlow(scene, 0xb58cff, 3.0, 0.25, [N.teacher.x, N.teacher.y, N.teacher.z]);
+
+/* -- residual node: small balance sphere --------------------------------- */
+const residual = pick(new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 24),
+  new THREE.MeshStandardMaterial({ color: 0x3a1d20, emissive: 0xff6b7a, emissiveIntensity: 1.0, roughness: 0.3 })), 'residual');
+residual.position.copy(N.residual); scene.add(residual);
+addGlow(scene, 0xff6b7a, 2.4, 0.35, [N.residual.x, N.residual.y, N.residual.z]);
+
+/* -- Written Hand M: 16 x 16 matrix slab --------------------------------- */
+const M_GRID = 16;
+const mGroup = new THREE.Group(); mGroup.position.copy(N.written); scene.add(mGroup);
+mGroup.rotation.x = -0.12; mGroup.rotation.y = -0.36;
+const mCells = [];
+const cellGeo = new THREE.BoxGeometry(0.168, 0.168, 0.07);
+const seedR = (() => { let s = 4242; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; })();
+for (let r = 0; r < M_GRID; r++) {
+  for (let c = 0; c < M_GRID; c++) {
+    let base = 0.05 + 0.16 * seedR();
+    if (r === c) base += 0.45;                 // diagonal
+    if (r === 3 || c === 11) base += 0.35;     // a few bright rows / columns
+    if (seedR() > 0.9) base += 0.45;
+    const mat = new THREE.MeshStandardMaterial({ color: 0x0c1c27, emissive: 0x6ee7ff, emissiveIntensity: base, metalness: 0.5, roughness: 0.35 });
+    const cell = new THREE.Mesh(cellGeo, mat);
+    cell.position.set((c - (M_GRID - 1) / 2) * 0.21, (r - (M_GRID - 1) / 2) * 0.21, 0);
+    cell.userData.base = base; cell.userData.row = r; cell.userData.col = c;
+    mCells.push(cell); mGroup.add(cell);
+  }
+}
+const mBack = new THREE.Mesh(new THREE.BoxGeometry(M_GRID * 0.21 + 0.24, M_GRID * 0.21 + 0.24, 0.04),
+  new THREE.MeshStandardMaterial({ color: 0x0a1220, metalness: 0.6, roughness: 0.5, transparent: true, opacity: 0.78 }));
+mBack.position.z = -0.07; mGroup.add(mBack);
+// pick target for M: the back plate + an invisible large plane
+const mPick = pick(new THREE.Mesh(new THREE.PlaneGeometry(M_GRID * 0.21 + 0.4, M_GRID * 0.21 + 0.4),
+  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })), 'written');
+mPick.position.z = 0.06; mGroup.add(mPick);
+addGlow(mGroup, 0x6ee7ff, 5.0, 0.24, [0, 0, -0.2]);
+
+/* -- Frozen Canvas: an emissive screen ----------------------------------- */
+const canvasMat = new THREE.MeshBasicMaterial({ map: makePlateTexture(7, 0), toneMapped: false });
+const canvasMesh = pick(new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), canvasMat), 'canvas');
+canvasMesh.position.copy(N.canvas); canvasMesh.rotation.y = -0.2; scene.add(canvasMesh);
+const canvasFrame = new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.78, 0.08),
+  new THREE.MeshStandardMaterial({ color: 0x2a261c, metalness: 0.5, roughness: 0.4, emissive: 0xf2e7cf, emissiveIntensity: 0.12 }));
+canvasFrame.position.copy(N.canvas).add(new THREE.Vector3(0, 0, -0.06)); canvasFrame.rotation.y = -0.2; scene.add(canvasFrame);
+addGlow(scene, 0xf2e7cf, 3.6, 0.26, [N.canvas.x, N.canvas.y, N.canvas.z - 0.2]);
+
+/* -- Archive tower: a stack of plates with hash-chain links -------------- */
+const archiveGroup = new THREE.Group(); archiveGroup.position.copy(N.archive); scene.add(archiveGroup);
+const archMat = new THREE.MeshStandardMaterial({ color: 0x102418, emissive: 0x8ef0aa, emissiveIntensity: 0.32, metalness: 0.4, roughness: 0.5 });
+for (let i = 0; i < 9; i++) {
+  const w = 0.9 - i * 0.035, h = 1.12 - i * 0.035;
+  const t = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), archMat);
+  t.position.set((i % 2 ? 0.06 : -0.05), -0.4 + i * 0.42, -i * 0.16);
+  t.rotation.y = (i % 2 ? 0.12 : -0.1); t.rotation.x = 0.06;
+  archiveGroup.add(t);
+  if (i < 8) {
+    const link = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 6),
+      new THREE.MeshBasicMaterial({ color: 0x8ef0aa, transparent: true, opacity: 0.6 }));
+    link.position.set((i % 2 ? -0.06 : 0.06), -0.2 + i * 0.42, -i * 0.16 - 0.08);
+    archiveGroup.add(link);
+  }
+}
+const archPick = pick(new THREE.Mesh(new THREE.BoxGeometry(1.25, 3.9, 1.6),
+  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })), 'archive');
+archPick.position.set(0, 1.2, -0.6); archiveGroup.add(archPick);
+addGlow(archiveGroup, 0x8ef0aa, 3.8, 0.3, [0, 1.2, -0.4]);
+
+/* -- arcs (bezier curves) + flow particles ------------------------------- */
+const arcMat = new THREE.LineBasicMaterial({ color: 0x40607d, transparent: true, opacity: 0.8 });
+const arcMatHot = new THREE.LineBasicMaterial({ color: 0x46586e, transparent: true, opacity: 0.9 });
+function makeArc(a, b, lift = 1.0, zOff = 0.0) {
+  const p0 = a.clone(), p3 = b.clone();
+  const mid = p0.clone().add(p3).multiplyScalar(0.5); mid.y += lift; mid.z += zOff;
+  const curve = new THREE.CatmullRomCurve3([p0, mid, p3]);
+  const pts = curve.getPoints(48);
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(geo, arcMat); scene.add(line);
+  return curve;
+}
+const arcs = {
+  plate_eye:  makeArc(N.plate, N.eye, 0.45),
+  eye_slow:   makeArc(N.eye, N.slow, 0.35),
+  slow_res:   makeArc(N.slow, N.residual, 0.5),
+  teacher_res: makeArc(N.teacher, N.residual, -0.3, 0.6),
+  res_M:      makeArc(N.residual, N.written, 0.6),
+  M_canvas:   makeArc(N.written, N.canvas, 0.5),
+  slow_canvas: makeArc(N.slow, N.canvas, 1.9, -1.2),
+  archive_M:  makeArc(N.archive, N.written, 1.4, 1.6),
+};
+const edgeDefs = [
+  { arc: arcs.plate_eye,   t: 0.5, text: 'x' },
+  { arc: arcs.eye_slow,    t: 0.5, text: 'e = Eye(x)' },
+  { arc: arcs.slow_res,    t: 0.5, text: 'ẑs = S(e)' },
+  { arc: arcs.teacher_res, t: 0.55, text: 'L = TE(x)' },
+  { arc: arcs.res_M,       t: 0.5, text: 'r = L − ẑs' },
+  { arc: arcs.M_canvas,    t: 0.5, text: 'z = ẑs + Mφ(e)' },
+  { arc: arcs.archive_M,   t: 0.5, text: 'recompile' },
+];
+const edgesRoot = document.getElementById('edges');
+const edgeEls = edgeDefs.map(def => {
+  const el = document.createElement('div'); el.className = 'edge-label'; el.textContent = def.text;
+  edgesRoot.appendChild(el); return { el, def };
+});
+const flowGeo = new THREE.SphereGeometry(0.07, 8, 8);
+const flows = [];
+function spawnFlow(curve, colorHex, opts = {}) {
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false });
+  const mesh = new THREE.Mesh(flowGeo, mat); scene.add(mesh);
+  addGlow(mesh, colorHex, 0.9, 0.8, [0, 0, 0]);
+  flows.push({ mesh, curve, t: 0, speed: opts.speed || 1.25, size: opts.size || 1.0, delay: opts.delay || 0 });
+  return flows[flows.length - 1];
+}
+function updateFlows(dt) {
+  for (let i = flows.length - 1; i >= 0; i--) {
+    const f = flows[i];
+    if (f.delay > 0) { f.delay -= dt; f.mesh.visible = false; continue; }
+    f.mesh.visible = true; f.t += dt * f.speed;
+    if (f.t >= 1) {
+      scene.remove(f.mesh); f.mesh.material.dispose();
+      if (f.mesh.children.length) f.mesh.children.forEach(c => { c.parent = null; });
+      flows.splice(i, 1); continue;
+    }
+    const p = f.curve.getPoint(Math.min(1, f.t));
+    f.mesh.position.copy(p);
+    const s = f.size * (0.75 + 0.5 * Math.sin(Math.PI * f.t));
+    f.mesh.scale.setScalar(s);
+  }
+}
+
+/* ====================================================================== */
+/* labels + info card                                                     */
+/* ====================================================================== */
+const labelDefs = [
+  { id: 'plate',    title: 'The Plate',        text: 'A plate x — an observation from the stream (64×64 RGB, PACS). It is seen once per room in the written protocol: no epochs, no revisit.', color: '#6ee7ff', pos: N.plate, y: 1.35 },
+  { id: 'eye',      title: 'The Eye',          text: 'EyeCanvas — 170,212 params. Trained once in the Academy on photographs (latent distillation from the frozen TAESD encoder), then frozen. e = Eye(x) ∈ R²⁵⁶.', color: '#6ee7ff', pos: N.eye, y: 1.55 },
+  { id: 'slow',     title: 'The Slow Hand S',  text: 'HandAdapter — 74,436 params. Taught in the Academy, then frozen for the written arms. ẑ_s = S(e): the generic skill that the written room residual must correct. Alone it scores 0.0128 old MSE — better than every room-trained arm.', color: '#ffb454', pos: N.slow, y: 1.6 },
+  { id: 'teacher',  title: 'The Teacher',      text: 'Frozen TAESD encoder. L = TE(x) is the latent target. It exists only while writing (computing r = L − S(e)); at test time only S and M read.', color: '#b58cff', pos: N.teacher, y: 1.1 },
+  { id: 'residual', title: 'The Residual',     text: 'r = L − S(e) — what the slow skill misses. Written into M once per plate: A += φφᵀ, B += φrᵀ. Best linear write explains only ~7% of r’s variance.', color: '#ff6b7a', pos: N.residual, y: 0.9 },
+  { id: 'written',  title: 'The Written Hand M', text: 'The fast memory: 257×256 + bias = 263 KB fp32 (rank-8 truncation 16.4 KB). M = solve(A + λI, B), λ = 3000 from validation. One pass, zero epochs, order-invariant (9.9e−16), equal to a batch ridge over the record (9.4e−15).', color: '#6ee7ff', pos: N.written, y: 2.35 },
+  { id: 'canvas',   title: 'The Frozen Canvas', text: 'TAESD decoder — 1.22M params, pretrained, frozen. z = S(e) + M φ(e) → D(z) = x̂. The Canvas is how we inspect the reading; it is not where the reading is learned.', color: '#f2e7cf', pos: N.canvas, y: 1.45 },
+  { id: 'archive',  title: 'The Record',       text: 'Mnemosyne: append-only, hash-chained archive of raw plates. M is a compiled sufficient statistic of the record — a batch ridge from the record equals the incremental write. Weights are cache; the record is the state.', color: '#8ef0aa', pos: N.archive, y: 2.35 },
+];
+const labelsRoot = document.getElementById('labels');
+const labelEls = {};
+labelDefs.forEach(def => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'node-label';
+  el.innerHTML = `<i style="background:${def.color};box-shadow:0 0 8px ${def.color}"></i><span>${def.id === 'slow' ? 'Slow Hand S' : def.id === 'written' ? 'Written Hand M' : def.id === 'teacher' ? 'Teacher' : def.id === 'residual' ? 'Residual' : def.id === 'archive' ? 'Record' : def.id === 'plate' ? 'Plate' : def.id === 'eye' ? 'Eye' : 'Canvas'}</span><span class="lock">frozen</span>`;
+  el.addEventListener('click', (ev) => { ev.stopPropagation(); showInfo(def); });
+  labelsRoot.appendChild(el); labelEls[def.id] = { el, def };
+});
+function projectLabels() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  labelDefs.forEach(def => {
+    const v = def.pos.clone(); v.y += def.y;
+    v.project(camera);
+    const el = labelEls[def.id].el;
+    const visible = v.z < 1 && v.z > -1;
+    el.style.display = visible ? 'flex' : 'none';
+    el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+    el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+  });
+  edgeEls.forEach(({ el, def }) => {
+    const v = def.arc.getPoint(def.t); v.project(camera);
+    const visible = v.z < 1 && v.z > -1 && v.y > -0.94 && v.y < 0.9;
+    el.style.display = visible ? 'block' : 'none';
+    el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+    el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+  });
+}
+
+let infoTimer = null;
+function showInfo(def) {
+  document.getElementById('info-kicker').textContent = 'Atelier W · ' + (def ? def.id : 'desk');
+  document.getElementById('info-title').textContent = def ? def.title : 'The Written Hand';
+  document.getElementById('info-body').textContent = def ? def.text : 'Click any node to read what it does.';
+  if (infoTimer) clearTimeout(infoTimer);
+}
+function resetInfo() {
+  showInfo(null);
+}
+
+/* ====================================================================== */
+/* animation state machine                                                */
+/* ====================================================================== */
+const state = { academy: false, room: 0, writing: false, rendering: false, recompiling: false, mDim: 1.0, pulses: [], canvasFlash: 0 };
+const ROOMS = ['art_painting', 'cartoon', 'sketch'];
+const statusEl = document.getElementById('status');
+function setStatus(html) { statusEl.innerHTML = html; }
+function after(ms, fn) { return setTimeout(fn, ms); }
+function lockNode(id) { if (labelEls[id]) labelEls[id].el.classList.add('locked'); }
+
+function runAcademy() {
+  if (state.academy) return;
+  state.academy = true;
+  document.getElementById('btn-academy').disabled = true;
+  setStatus('<b>Academy</b> — one static moment: Eye + Slow Hand learn photographs into the frozen canvas. 20 epochs. Then both freeze.');
+  controls.autoRotate = false;
+  let k = 0;
+  for (let i = 0; i < 14; i++) {
+    after(i * 130, () => { spawnFlow(arcs.plate_eye, 0x6ee7ff, { speed: 1.6 }); spawnFlow(arcs.eye_slow, 0xffb454, { speed: 1.6, delay: 0.12 }); });
+  }
+  after(14 * 130 + 900, () => {
+    lockNode('eye'); lockNode('slow');
+    setStatus('<b>Academy done.</b> Eye + Slow Hand <span style="color:#8ef0aa">frozen</span>. M is empty. Now write a room: one pass, zero epochs — press ②.');
+    document.getElementById('btn-write').disabled = false;
+    document.getElementById('btn-render').disabled = false;
+    document.getElementById('btn-recompile').disabled = false;
+    controls.autoRotate = true;
+  });
+}
+
+function runWrite() {
+  if (!state.academy || state.writing) return;
+  if (state.room >= ROOMS.length) {
+    setStatus('<b>All three rooms written.</b> One pass each · 6,656 plates actually seen (art 1,638 · cartoon 1,875 · sketch 3,143) · 0 epochs · 0 replay. M = 263 KB (rank-8: 16.4 KB). Now ③ render or ④ recompile.');
+    return;
+  }
+  state.writing = true;
+  document.getElementById('btn-write').disabled = true;
+  const room = ROOMS[state.room];
+  setStatus(`<b>Writing ${room}</b> — one pass. Each plate: e = Eye(x) → r = L − S(e) → fold (φ, r) into M. No gradient, no replay.`);
+  const base = performance.now() / 1000;
+  state.pulses.push({ t0: base, dur: 2.0, strength: 1.0 });
+  for (let i = 0; i < 18; i++) {
+    after(i * 95, () => {
+      spawnFlow(arcs.plate_eye, 0x6ee7ff, { speed: 1.8 });
+      spawnFlow(arcs.eye_slow, 0xffb454, { speed: 1.8, delay: 0.1 });
+      spawnFlow(arcs.slow_res, 0xff6b7a, { speed: 1.7, delay: 0.2 });
+      spawnFlow(arcs.teacher_res, 0xb58cff, { speed: 1.7, delay: 0.1 });
+      spawnFlow(arcs.res_M, 0x6ee7ff, { speed: 1.7, delay: 0.3 });
+    });
+  }
+  after(18 * 95 + 1200, () => {
+    state.room += 1; state.writing = false;
+    document.getElementById('btn-write').disabled = false;
+    setStatus(`<b>${room}</b> written: 1 pass, 0 epochs. Progress: ${state.room}/3 rooms. M = 263 KB (rank-8: 16.4 KB).`);
+  });
+}
+
+function runRender() {
+  if (!state.academy || state.rendering) return;
+  state.rendering = true;
+  setStatus('<b>Render (read).</b> z = S(e) + M φ(e) → frozen TAESD decoder → x̂. No teacher, no gradient, no record lookup.');
+  for (let i = 0; i < 12; i++) {
+    after(i * 110, () => {
+      spawnFlow(arcs.plate_eye, 0x6ee7ff, { speed: 1.8 });
+      spawnFlow(arcs.eye_slow, 0xffb454, { speed: 1.8, delay: 0.12 });
+      if (state.room > 0) spawnFlow(arcs.res_M, 0x6ee7ff, { speed: 1.5, delay: 0.15 });
+      spawnFlow(arcs.M_canvas, 0xf2e7cf, { speed: 1.9, delay: 0.35 });
+    });
+  }
+  after(12 * 110 + 900, () => {
+    state.canvasFlash = 1.0;
+    state.rendering = false;
+    setStatus('<b>Read done.</b> Closed-book old-domain MSE 0.0131 (rank-8, 16 KB) — or 0.0128 if you never write at all (the slow hand alone).');
+  });
+}
+
+function runRecompile() {
+  if (!state.academy || state.recompiling) return;
+  state.recompiling = true;
+  setStatus('<b>Recompile.</b> Delete M. Rebuild it from the record: M = (ΦᵀΦ + λI)⁻¹ ΦᵀR. The batch ridge equals the incremental write to 9.4e−15.');
+  const t0 = performance.now() / 1000;
+  state.recompileStart = t0;
+  // beam particles from Archive → M, delayed
+  for (let i = 0; i < 16; i++) after(i * 110 + 700, () => spawnFlow(arcs.archive_M, 0x8ef0aa, { speed: 1.6 }));
+  after(16 * 110 + 700 + 900, () => {
+    state.recompiling = false;
+    setStatus('<b>Recompile done.</b> The same M came back from the record — weights are cache, the record is the state. (max |ΔM| = 9.4e−15)');
+  });
+}
+
+/* the guided sequence: Academy → write ×3 → render → recompile */
+let playing = false;
+function playAll() {
+  if (playing) return;
+  playing = true;
+  const btn = document.getElementById('btn-play'); btn.classList.add('active');
+  const finish = () => { playing = false; btn.classList.remove('active'); };
+  let t = 0;
+  if (!state.academy) { runAcademy(); t = 2450; }
+  const nRooms = Math.max(0, 3 - state.room);
+  for (let i = 0; i < nRooms; i++) {
+    const d = t + i * 3020 + 80;
+    after(d, () => runWrite());
+  }
+  t += nRooms * 3020;
+  after(t + 80, () => runRender());
+  after(t + 80 + 2500, () => runRecompile());
+  after(t + 80 + 2500 + 4000, finish);
+}
+
+/* button handlers */
+document.getElementById('btn-play').addEventListener('click', playAll);
+document.getElementById('btn-academy').addEventListener('click', runAcademy);
+document.getElementById('btn-write').addEventListener('click', runWrite);
+document.getElementById('btn-render').addEventListener('click', runRender);
+document.getElementById('btn-recompile').addEventListener('click', runRecompile);
+document.getElementById('btn-reset').addEventListener('click', () => {
+  camera.position.copy(HOME_POS); controls.target.copy(HOME_TGT); controls.update();
+});
+
+/* click-to-inspect */
+const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downXY) return;
+  const moved = Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]); downXY = null;
+  if (moved > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(pickables, false);
+  if (hits.length) {
+    const id = hits[0].object.userData.node;
+    const def = labelDefs.find(d => d.id === id);
+    if (def) showInfo(def);
+  } else resetInfo();
+});
+
+/* ====================================================================== */
+/* resize + loop                                                          */
+/* ====================================================================== */
+function resize() {
+  const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const now = performance.now() / 1000;
+
+  // gentle motion of special nodes
+  eyeCore.rotation.y += dt * 0.35; eyeRing.rotation.z += dt * 0.22;
+  slowCore.rotation.y += dt * 0.25; slowCore.rotation.x += dt * 0.07;
+  teacher.rotation.y += dt * 0.22; teacherShell.rotation.y = teacher.rotation.y;
+  residual.scale.setScalar(1 + 0.08 * Math.sin(now * 2.2));
+
+  // Slow Hand glow: brighter after Academy
+  slowCore.material.emissiveIntensity = state.academy ? 0.55 : 0.35;
+  // canvas flash decay
+  if (state.canvasFlash > 0) {
+    state.canvasFlash = Math.max(0, state.canvasFlash - dt * 1.5);
+    canvasMesh.material.color.setRGB(1 + state.canvasFlash * 0.9, 1 + state.canvasFlash * 0.75, 1 + state.canvasFlash * 0.6);
+    canvasFrame.material.emissiveIntensity = 0.12 + state.canvasFlash * 1.3;
+  } else {
+    canvasMesh.material.color.setRGB(1, 1, 1);
+    canvasFrame.material.emissiveIntensity = 0.12;
+  }
+
+  // M cells: base + write pulses + recompile dimming
+  let dim = 1.0;
+  if (state.recompiling) {
+    const el = now - state.recompileStart;
+    if (el < 0.75) dim = 1 - 0.95 * (el / 0.75);
+    else dim = 0.05 + 0.95 * Math.min(1, (el - 0.75) / 2.3);
+  }
+  const pulses = state.pulses;
+  for (let i = 0; i < mCells.length; i++) {
+    const c = mCells[i];
+    let v = c.userData.base * (0.75 + 0.25 * Math.sin(now * 1.3 + i));
+    for (let p = pulses.length - 1; p >= 0; p--) {
+      const pulse = pulses[p]; const age = now - pulse.t0;
+      if (age > pulse.dur + 0.9) { pulses.splice(p, 1); continue; }
+      const delay = ((c.userData.row + c.userData.col) / (2 * M_GRID)) * pulse.dur * 0.7;
+      const u = (age - delay) / 0.28;
+      if (u > -3 && u < 3) v += pulse.strength * 1.5 * Math.exp(-u * u);
+    }
+    c.material.emissiveIntensity = Math.max(0.02, v * dim);
+    c.material.emissive.setHex(v > 1.2 ? 0xbff4ff : 0x6ee7ff);
+  }
+  mBack.material.opacity = 0.78 * Math.max(0.15, dim) + (state.recompiling ? 0.1 : 0);
+
+  updateFlows(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  projectLabels();
+}
+animate();
+</script>
+</body>
+</html>

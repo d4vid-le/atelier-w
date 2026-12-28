@@ -1,0 +1,30 @@
+[pacs] photo: 1337 train / 333 test  art_painting: 1638 train / 410 test  cartoon: 1875 train / 469 test  sketch: 3143 train / 786 test
+[pacs] plates resized to 64x64 RGB
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+/Users/dblab/Development/just-shooting-the-shits/atelier/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+SLOW HAND ONLY old/all: 0.0126 0.0118
+--- eye_penult_proj512 D=513 ---
+  lam=      10 old=0.0139 all=0.0128 {'photo': 0.0108, 'art_painting': 0.0144, 'cartoon': 0.0166, 'sketch': 0.0094}
+  lam=     100 old=0.0137 all=0.0126 {'photo': 0.0106, 'art_painting': 0.0142, 'cartoon': 0.0164, 'sketch': 0.0094}
+  lam=    1000 old=0.0132 all=0.0123 {'photo': 0.0101, 'art_painting': 0.0137, 'cartoon': 0.0158, 'sketch': 0.0094}
+  lam=    3000 old=0.0130 all=0.0121 {'photo': 0.0099, 'art_painting': 0.0135, 'cartoon': 0.0156, 'sketch': 0.0095}
+  lam=   10000 old=0.0129 all=0.0120 {'photo': 0.0097, 'art_painting': 0.0134, 'cartoon': 0.0155, 'sketch': 0.0095}
+  lam=   30000 old=0.0128 all=0.0120 {'photo': 0.0096, 'art_painting': 0.0133, 'cartoon': 0.0154, 'sketch': 0.0096}
+--- hand_penult_proj1024 D=1025 ---
+  lam=      10 old=0.0151 all=0.0136 {'photo': 0.012, 'art_painting': 0.0155, 'cartoon': 0.0177, 'sketch': 0.0093}
+  lam=     100 old=0.0139 all=0.0128 {'photo': 0.0109, 'art_painting': 0.0143, 'cartoon': 0.0166, 'sketch': 0.0093}
+  lam=    1000 old=0.0132 all=0.0123 {'photo': 0.0102, 'art_painting': 0.0137, 'cartoon': 0.0159, 'sketch': 0.0094}
+  lam=    3000 old=0.0131 all=0.0122 {'photo': 0.01, 'art_painting': 0.0136, 'cartoon': 0.0157, 'sketch': 0.0095}
+  lam=   10000 old=0.0130 all=0.0121 {'photo': 0.0099, 'art_painting': 0.0135, 'cartoon': 0.0156, 'sketch': 0.0096}
+  lam=   30000 old=0.0129 all=0.0121 {'photo': 0.0097, 'art_painting': 0.0134, 'cartoon': 0.0155, 'sketch': 0.0096}
+--- pixels_8x8 D=193 ---
+  lam=      10 old=0.0137 all=0.0127 {'photo': 0.0107, 'art_painting': 0.0141, 'cartoon': 0.0165, 'sketch': 0.0097}
+  lam=     100 old=0.0136 all=0.0126 {'photo': 0.0105, 'art_painting': 0.0139, 'cartoon': 0.0163, 'sketch': 0.0097}
+  lam=    1000 old=0.0134 all=0.0125 {'photo': 0.0103, 'art_painting': 0.0138, 'cartoon': 0.016, 'sketch': 0.0097}
+  lam=    3000 old=0.0132 all=0.0123 {'photo': 0.0102, 'art_painting': 0.0137, 'cartoon': 0.0159, 'sketch': 0.0097}
+  lam=   10000 old=0.0131 all=0.0122 {'photo': 0.01, 'art_painting': 0.0135, 'cartoon': 0.0157, 'sketch': 0.0097}
