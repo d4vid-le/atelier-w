@@ -212,6 +212,8 @@
     (A untouched 0.69); the quadratic write explodes in rollouts (h8 NaN) and control 0.07.<br>
     Exp 4 (rollout-coherent): γ-shrunk tanh write h8 0.958 / h16 1.357 (frozen 1.605 / 1.760) · anchored write control B
     <span style="color:#8ef0aa">0.86</span> at H=4 (A 0.69, frozen 0.60).<br>
+    Exp 5 (A→B→C→A→B→C→A→B→C, online key): anchored online <span style="color:#8ef0aa">0.0296</span> stream MSE vs frozen 0.0633,
+    static B 0.0324, static C 0.0332, oracle-label 0.0335.<br>
     Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
   </div>
 
@@ -623,25 +625,95 @@
     </div>
   </section>
 
+  <!-- ============================================================== sequence -->
+  <section class="band" id="sequence">
+    <div class="wrap">
+      <div class="kicker">09 · Experiment 5 — sequential regimes A→B→C with the online key</div>
+      <h2 class="big">Drift out, drift back: the surprise key holds.</h2>
+      <p class="sub">
+        Three regimes — A (Academy), B (Exp 2–4), new C (damp 0.80, gain 0.30) — stream as three cycles of
+        A 20 eps → B 20 → C 20 = 9 chunks, 180 episodes, 4,140 transitions. Three hypotheses: A = <code>P<sub>A</sub></code>,
+        B = <code>P<sub>A</sub> + φM<sub>B</sub></code>, C = <code>P<sub>A</sub> + φM<sub>C</sub></code> (tanh2048, closed-form).
+        The causal key is an EWMA (α = 0.2) of each hypothesis' prediction error — no labels. Two fitting modes:
+        <b>own</b> (ridge on that regime's residuals only) and <b>anchored</b> (that regime + A residuals, the Exp 4 write).
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>Stream MSE over the 9-chunk A→B→C sequence (3 seeds; lower is better)</caption>
+          <thead><tr><th>Policy</th><th class="num">Stream MSE</th><th class="num">Key accuracy vs regime label</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen A (no write, no key)</td><td class="num">0.0633</td><td class="num">—</td></tr>
+            <tr><td class="name">own · static B / static C</td><td class="num">0.0446 / 0.0341</td><td class="num">—</td></tr>
+            <tr><td class="name">own · oracle key</td><td class="num">0.0326 ± 0.0020</td><td class="num">100%</td></tr>
+            <tr class="hi"><td class="name">own · online key</td><td class="num"><b>0.0315 ± 0.0023</b></td><td class="num">69.0% ± 2.1%</td></tr>
+            <tr><td class="name">anchored · static B / static C</td><td class="num">0.0324 / 0.0332</td><td class="num">—</td></tr>
+            <tr><td class="name">anchored · oracle key</td><td class="num">0.0335 ± 0.0021</td><td class="num">100%</td></tr>
+            <tr class="hi"><td class="name">anchored · online key</td><td class="num"><b>0.0296 ± 0.0024</b></td><td class="num">50.4% ± 1.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>Per-regime stream MSE (online key) — frozen A vs own writes vs anchored writes</caption>
+          <thead><tr><th>Regime</th><th class="num">frozen A</th><th class="num">own · online</th><th class="num">anchored · online</th></tr></thead>
+          <tbody>
+            <tr><td class="name">A (old)</td><td class="num">0.0264</td><td class="num">0.0217</td><td class="num good">0.0147</td></tr>
+            <tr><td class="name">B (Exp 2–4 shift)</td><td class="num">0.1080</td><td class="num">0.0466</td><td class="num">0.0501</td></tr>
+            <tr><td class="name">C (new)</td><td class="num">0.0555</td><td class="num">0.0261</td><td class="num">0.0241</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:4px;font-size:12.5px">
+        Detection delays at the 8 switches (transitions): own — [9,6,7,8,16,9,5,3], [5,9,32,11,7,20,8,0], [9,2,10,3,1,11,11,8];
+        anchored — [4,10,189,2,23,148,2,24], [2,17,460,4,7,460,3,17], [8,17,114,1,1,66,11,28]. 460 = whole chunk: the selector never
+        switches back from A because the anchored writes are just as good on A.
+      </p>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_sequence.png" alt="Experiment 5: stream MSE by policy and per-regime MSE under the online key">
+        <figcaption><b>Experiment 5 — sequential regimes A→B→C and back (3 seeds).</b> Left: the causal surprise key with anchored
+        or own writes beats frozen A and every static key; online is slightly below the true-regime oracle label. Right: per-regime
+        error — the anchored write improves A too, and learns the new regime C with zero epochs.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-green"><h3>1 · Survives drift and return — beats every static key</h3>
+          <p>Anchored + online: <b>0.0296</b> stream MSE vs frozen <b>0.0633</b>, static B 0.0324, static C 0.0332; own + online
+          0.0315 vs static B 0.0446, static C 0.0341. Online is even slightly <em>below</em> the true-regime oracle
+          (0.0296 vs 0.0335): picking the recent-best hypothesis acts as a causal mixture-of-experts.</p></div>
+        <div class="card tone-cyan"><h3>2 · “Key accuracy vs regime label” is the wrong metric</h3>
+          <p>With anchored writes every hypothesis stays competent on A, so the selector often keeps a non-A key on A at no cost
+          (accuracy 50.4%; two chunks never switch back in seed 1). Own writes are cross-confused between B and C (69.0%) — on those
+          regimes the other write is sometimes the better predictor. What matters is stream MSE — and it improves.</p></div>
+        <div class="card tone-amber"><h3>3 · New regime C is learned by its write</h3>
+          <p>Per-regime anchored online: A 0.0147 (frozen 0.0264), B 0.0501 (frozen 0.1080), C 0.0241 (frozen 0.0555).
+          Zero epochs; C gets its own closed-form write and the online key finds it within a few transitions.</p></div>
+        <div class="card"><h3>4 · Caveats</h3>
+          <p>Toy puck world, 3 seeds, one stream schedule (20-episode chunks × 3 cycles), α = 0.2, C chosen a priori; key accuracy is
+          not meaningful for anchored writes (reported anyway); no control test in the sequential setting and no visual shift yet.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="next">
     <div class="wrap">
-      <div class="kicker">09 · Where the branch goes next</div>
-      <h2 class="big">Longer horizons with a real budget — then the vision world and the action rung.</h2>
+      <div class="kicker">10 · Where the branch goes next</div>
+      <h2 class="big">Close the loop on the sequence — then the vision world and the action rung.</h2>
       <ol class="next">
         <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
           all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
-        <li><b>Longer-horizon control with a real CEM budget</b> (H = 8–12, more samples/iters) — H = 8 in Experiment 4
-          was under-powered; does the rollout-coherent write beat frozen and match naive_B on A and B?</li>
-        <li><b>Sequential regimes A→B→C and revisit A</b> — per-regime keyed writes + online key from surprise (96% on A↔B),
-          many cycles; does the anchored write plus surprise key hold under drift and return?</li>
-        <li><b>Pixel-space vision world model</b> (moving-plate / LeWM / 360°-JEPA + SADL) and a <b>visual nuisance shift</b>
-          — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).</li>
+        <li><b>Longer-horizon control with a real CEM budget</b> (H = 8–12, more samples/iters) using the anchored write —
+          H = 8 in Experiment 4 was under-powered.</li>
+        <li><b>Control under the sequential stream</b> — close the loop on Experiment 5: CEM planning on A/B/C chunks with the
+          surprise key + anchored writes; how many episodes after a switch does control recover?</li>
+        <li><b>Pixel-space vision world model</b> (moving-plate / LeWM / 360°-JEPA + SADL) and a <b>visual nuisance shift</b> —
+          the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).</li>
         <li><b>Then the action rung (U4).</b> An INTACT-style intent→action law over an archived goal latent; CEM as verifier only.</li>
       </ol>
       <p class="sub" style="margin-top:22px;font-size:13px">
         Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>written_dynamics.py</code> (Exp 2) ·
-        <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) + probes · results in
-        <code>results/written_*_report.json</code>.
+        <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) · <code>written_sequence.py</code> (Exp 5)
+        + probes · results in <code>results/written_*_report.json</code>.
       </p>
     </div>
   </section>

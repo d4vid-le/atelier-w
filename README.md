@@ -33,6 +33,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 4 has made the write rollout-coherent.** A scalar **shrinkage γ** chosen on validation rollouts (γ = 0.5/0.75, no epochs) turns the bounded tanh write's B rollouts from h8 1.873 / h16 7.402 into **0.958 / 1.357** — now better than frozen at every horizon (1.605 / 1.760) while one-step stays 0.039. The **anchored tanh write** (B+A residuals, λ = 3) matches it on B (0.970 / 1.351) and improves A too (one-step 0.0228 vs 0.0274; h8 0.903 vs 1.224). At CEM horizon H = 4 the anchored write reaches **0.86 goal success on B** (joint oracle 0.86, frozen 0.60, 12-epoch SGD 0.76) with A at 0.69 — zero epochs, one pass, 271 KB.
 
+**Experiment 5 — sequential regimes A→B→C→A→B→C→A→B→C with the online surprise key — holds.** Over 9 chunks (4,140 transitions, 3 seeds) the causal key with anchored writes gets **0.0296** stream MSE vs **0.0633** frozen A and static-key 0.0324 / 0.0332; own-regime writes get 0.0315 vs static 0.0446 / 0.0341. Online is slightly below the true-regime oracle (0.0296 vs 0.0335) — the gating acts as a causal mixture-of-experts. "Key accuracy vs regime label" is the wrong metric for anchored writes (50.4%): they stay competent on A, so not switching back is fine; with own writes accuracy is 69.0%.
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -125,6 +127,8 @@ Atelier W — The Written Hand/
 │   ├── written_control_probe.py           ← rollout-stability probe (quad clipping / tanh / control, seed 0)
 │   ├── written_coherence.py               ← Experiment 4 (3 seeds; shrinkage + anchored writes, H=4/8 control)
 │   ├── written_coherence_probe.py         ← coherence probe (gamma / clamp / anchored / DAgger, seed 0)
+│   ├── written_sequence.py                ← Experiment 5 (3 seeds; A→B→C stream, online key, own/anchored writes)
+│   ├── make_figure_sequence.py            ← Experiment 5 figure
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
 │   ├── make_figure_control.py             ← Experiment 3 figure
@@ -148,8 +152,13 @@ Atelier W — The Written Hand/
     ├── fig_written_control.png
     ├── written_coherence_report.json
     ├── written_coherence_summary.csv
+    ├── written_coherence_probe.log
     ├── run_coherence_3seeds.log
-    └── fig_written_coherence.png
+    ├── fig_written_coherence.png
+    ├── written_sequence_report.json
+    ├── written_sequence_summary.csv
+    ├── run_sequence_3seeds.log
+    └── fig_written_sequence.png
 ```
 
 ### Run it
@@ -363,6 +372,56 @@ Outputs: `results/written_coherence_report.json`, `results/written_coherence_sum
 
 ---
 
+## Experiment 5 — Sequential regimes A→B→C and back, with the online key
+
+*Script:* `experiments/written_sequence.py` · 3 seeds · ~45 s on MPS.
+Does the closed-form write + surprise key survive a third regime and repeated switches (drift and return)?
+
+### Setup
+
+- Third regime **C**: damp 0.80, gain 0.30 (A = 0.90/0.18; B = 0.65/0.45).
+- Three hypotheses: **A** = `P_A` (no write); **B** = `P_A + φ M_B`; **C** = `P_A + φ M_C`; tanh2048 features of standardized `u` (same as Exp 2–4).
+- Two write-fitting modes: **own** (ridge on that regime's residuals only; λ on that regime's validation) and **anchored** (ridge on that regime + A residuals; λ = 3; the Exp 4 write).
+- Stream: 3 cycles × (A 20 eps → B 20 → C 20) = **9 chunks, 180 episodes, 4,140 transitions**. Causal key: EWMA (α = 0.2) of each hypothesis' prediction error, chosen before seeing the next latent; no labels.
+
+### Results (3 seeds)
+
+| Policy | Stream MSE | Key accuracy (vs regime label) |
+|---|---:|---:|
+| frozen A (no write, no key) | 0.0633 | — |
+| own · static B / static C | 0.0446 / 0.0341 | — |
+| own · oracle key | 0.0326 ± 0.0020 | 100% |
+| **own · online key** | **0.0315 ± 0.0023** | 69.0% ± 2.1% |
+| anchored · static B / static C | 0.0324 / 0.0332 | — |
+| anchored · oracle key | 0.0335 ± 0.0021 | 100% |
+| **anchored · online key** | **0.0296 ± 0.0024** | 50.4% ± 1.7% |
+
+**Per-regime stream MSE (online key)** — frozen A: A 0.0264 · B 0.1080 · C 0.0555; own: A 0.0217 · B 0.0466 · C 0.0261; anchored: A 0.0147 · B 0.0501 · C 0.0241.
+
+**Detection delays per seed (transitions at the 8 switches):**
+own: `[9,6,7,8,16,9,5,3]`, `[5,9,32,11,7,20,8,0]`, `[9,2,10,3,1,11,11,8]`;
+anchored: `[4,10,189,2,23,148,2,24]`, `[2,17,460,4,7,460,3,17]`, `[8,17,114,1,1,66,11,28]` (460 = whole chunk; the selector never switches back to A because the anchored writes are just as good on A).
+
+![Experiment 5 figure](results/fig_written_sequence.png)
+
+### What it says
+
+1. **It survives drift and return — and beats every static key.** Over 9 chunks, the causal surprise key with anchored writes gets **0.0296** stream MSE vs **0.0633** frozen A and static B 0.0324 / static C 0.0332; own writes: 0.0315 vs 0.0446 / 0.0341. Online is slightly *below* the true-regime oracle (0.0296 vs 0.0335 anchored; 0.0315 vs 0.0326 own): selecting whichever hypothesis has been best recently acts as a causal mixture-of-experts.
+2. **With anchored writes, "key accuracy vs regime label" is the wrong metric.** Anchored writes stay competent on A, so the selector often keeps a non-A key on A at no cost (accuracy 50.4%; two chunks never switch back in seed 1). Own writes are also cross-confused between B and C (accuracy 69.0%) — on those regimes the other write is sometimes the better predictor. What matters is stream MSE, and it improves.
+3. **Per-regime gains**: anchored online: A 0.0147 (frozen 0.0264), B 0.0501 (frozen 0.1080), C 0.0241 (frozen 0.0555). The new regime C is learned by its write with zero epochs; A is better than frozen.
+4. **Caveats.** Toy puck world, 3 seeds, one stream schedule (20-episode chunks × 3 cycles), α = 0.2, C dynamics chosen a priori; "key accuracy" is not meaningful for anchored writes (reported anyway); no control test here and no visual shift.
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_sequence.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/make_figure_sequence.py
+```
+
+Outputs: `results/written_sequence_report.json`, `results/written_sequence_summary.csv`, `results/fig_written_sequence.png`, `results/run_sequence_3seeds.log`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -373,11 +432,11 @@ Outputs: `results/written_coherence_report.json`, `results/written_coherence_sum
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), and now **rollout-coherent** with validation-selected shrinkage + anchoring (Exp 4: B rollouts h8 0.958 / h16 1.357; anchored H=4 control B 0.86, A 0.69).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), and now **survives sequential drift A→B→C→A with the online surprise key** (Exp 5: 0.0296 vs frozen 0.0633; beats static keys and the oracle label).
 
 1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain "gap avoided".
-2. **Longer-horizon control with a real CEM budget** (H = 8–12, more samples/iters) — H = 8 in Exp 4 was under-powered; does the rollout-coherent write beat frozen and match naive_B on A and B?
-3. **Sequential regimes A→B→C and revisit A** — per-regime keyed writes + online key from surprise (96% on A↔B), many cycles; does the anchored write plus surprise key hold under drift and return?
+2. **Longer-horizon control with a real CEM budget** (H = 8–12, more samples/iters) using the anchored write — H = 8 in Exp 4 was under-powered; does the coherent write beat frozen and match naive_B on A and B?
+3. **Control under the sequential stream** — close the loop on Exp 5: CEM planning on A/B/C chunks with the surprise key + anchored writes; measure success as the key adapts (how many episodes after a switch does control recover?).
 4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
 5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 

@@ -1,0 +1,31 @@
+[written_sequence] device=mps seeds=[0, 1, 2] chunks=[('A', 20), ('B', 20), ('C', 20), ('A', 20), ('B', 20), ('C', 20), ('A', 20), ('B', 20), ('C', 20)]
+[written_sequence] seed 0
+  [seed 0] academy 13.1s  lam_B/lam_C own=3/3 anchored=3/3
+  [seed 0] frozen A stream MSE=0.0655
+  [seed 0] own     : online=0.0330 oracle=0.0341 frozen=0.0655 acc=0.714 delays=[9, 6, 7, 8, 16, 9, 5, 3]
+  [seed 0] anchored: online=0.0314 oracle=0.0350 frozen=0.0655 acc=0.523 delays=[4, 10, 189, 2, 23, 148, 2, 24]
+[written_sequence] seed 1
+  [seed 1] academy 11.9s  lam_B/lam_C own=3/3 anchored=3/3
+  [seed 1] frozen A stream MSE=0.0590
+  [seed 1] own     : online=0.0289 oracle=0.0303 frozen=0.0590 acc=0.673 delays=[5, 9, 32, 11, 7, 20, 8, 0]
+  [seed 1] anchored: online=0.0269 oracle=0.0311 frozen=0.0590 acc=0.491 delays=[2, 17, 460, 4, 7, 460, 3, 17]
+[written_sequence] seed 2
+  [seed 2] academy 11.8s  lam_B/lam_C own=3/3 anchored=3/3
+  [seed 2] frozen A stream MSE=0.0653
+  [seed 2] own     : online=0.0325 oracle=0.0334 frozen=0.0653 acc=0.684 delays=[9, 2, 10, 3, 1, 11, 11, 8]
+  [seed 2] anchored: online=0.0305 oracle=0.0344 frozen=0.0653 acc=0.498 delays=[8, 17, 114, 1, 1, 66, 11, 28]
+
+============ Atelier W — Experiment 5: Sequential regimes A→B→C (online key) ============
+frozen A stream MSE: 0.0633  per-regime: {'A': 0.0264, 'B': 0.108, 'C': 0.0555}
+
+-- own writes --
+  online 0.0315 ± 0.0023   oracle 0.0326 ± 0.0020   staticB 0.0446   staticC 0.0341
+  key accuracy 69.0% ± 2.1%   delays per seed [[9, 6, 7, 8, 16, 9, 5, 3], [5, 9, 32, 11, 7, 20, 8, 0], [9, 2, 10, 3, 1, 11, 11, 8]]
+  per-regime online MSE: A=0.0217  B=0.0466  C=0.0261   (frozen A: A=0.0264)
+
+-- anchored writes --
+  online 0.0296 ± 0.0024   oracle 0.0335 ± 0.0021   staticB 0.0324   staticC 0.0332
+  key accuracy 50.4% ± 1.7%   delays per seed [[4, 10, 189, 2, 23, 148, 2, 24], [2, 17, 460, 4, 7, 460, 3, 17], [8, 17, 114, 1, 1, 66, 11, 28]]
+  per-regime online MSE: A=0.0147  B=0.0501  C=0.0241   (frozen A: A=0.0264)
+
+result: /Users/dblab/Development/just-shooting-the-shits/Atelier W — The Written Hand/results/written_sequence_report.json
