@@ -208,6 +208,8 @@
     Exp 2 (3 seeds, puck world, dynamics shift A→B): frozen A/B 0.0274 / 0.1107 · keyed written quad
     <span style="color:#8ef0aa">0.0274 / 0.0442</span> · anchored 0.0200 / 0.0478 · online key from surprise 0.0333 (oracle 0.0328) ·
     12-epoch SGD 0.0661 / 0.0319.<br>
+    Exp 3 (rollout + CEM control): tanh-written reaches <span style="color:#8ef0aa">0.74</span> goal success on B vs 0.60 frozen
+    (A untouched 0.69); the quadratic write explodes in rollouts (h8 NaN) and control 0.07.<br>
     Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
   </div>
 
@@ -470,25 +472,98 @@
     </div>
   </section>
 
+  <!-- ================================================================ control -->
+  <section class="band" id="control">
+    <div class="wrap">
+      <div class="kicker">07 · Experiment 3 — rollout + control</div>
+      <h2 class="big">One-step accuracy is treacherous. The bounded write survives the planner.</h2>
+      <p class="sub">
+        Same puck world, same written dynamics. Open-loop rollouts (<code>h = 1…16</code>) from true frames, then
+        closed-loop CEM goal-reaching on regime A and shifted regime B (14 steps, 48 samples, 5 iters, horizon H = 4,
+        cost from a ridge probe <code>z → (x, y)</code>; 14 episodes/regime × 3 seeds).
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>A · open-loop rollout on shifted dynamics B — latent MSE at horizon h (3 seeds)</caption>
+          <thead><tr><th>Arm</th><th class="num">h=1</th><th class="num">h=2</th><th class="num">h=4</th><th class="num">h=8</th><th class="num">h=12</th><th class="num">h=16</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.080</td><td class="num">0.325</td><td class="num">1.008</td><td class="num">1.605</td><td class="num">1.716</td><td class="num">1.760</td></tr>
+            <tr class="lo"><td class="name">written_quad_keyed</td><td class="num">0.029</td><td class="num">0.144</td><td class="num bad">6.42</td><td class="num bad">7.7e26</td><td class="num bad">NaN</td><td class="num bad">NaN</td></tr>
+            <tr class="hi"><td class="name">written_tanh_keyed</td><td class="num">0.033</td><td class="num">0.095</td><td class="num good">0.380</td><td class="num">1.873</td><td class="num">3.123</td><td class="num">7.402</td></tr>
+            <tr><td class="name">naive_B_1pass</td><td class="num">0.066</td><td class="num">0.233</td><td class="num">0.727</td><td class="num">1.256</td><td class="num">1.285</td><td class="num">1.466</td></tr>
+            <tr><td class="name">naive_B (12 epochs)</td><td class="num">0.016</td><td class="num">0.053</td><td class="num">0.216</td><td class="num">0.569</td><td class="num">0.735</td><td class="num">0.895</td></tr>
+            <tr><td class="name">joint_unkeyed</td><td class="num">0.031</td><td class="num">0.123</td><td class="num">0.399</td><td class="num">0.772</td><td class="num">0.906</td><td class="num">0.925</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.017</td><td class="num">0.058</td><td class="num">0.208</td><td class="num">0.453</td><td class="num">0.611</td><td class="num">0.701</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>B · CEM goal-reaching success (final true distance &lt; 0.12; 14 episodes × 3 seeds per regime; same CEM budget)</caption>
+          <thead><tr><th>Model used by CEM</th><th class="num">A — old dynamics</th><th class="num">B — shifted dynamics</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.69 ± 0.11</td><td class="num">0.60 ± 0.17</td></tr>
+            <tr><td class="name">written_quad_keyed</td><td class="num">0.69 ± 0.11</td><td class="num bad">0.07 ± 0.07</td></tr>
+            <tr class="hi"><td class="name">written_tanh_keyed</td><td class="num">0.69 ± 0.11</td><td class="num good">0.74 ± 0.18</td></tr>
+            <tr><td class="name">naive_B_1pass</td><td class="num">0.24 ± 0.15</td><td class="num">0.41 ± 0.04</td></tr>
+            <tr><td class="name">naive_B (12 epochs)</td><td class="num">0.43 ± 0.26</td><td class="num">0.76 ± 0.11</td></tr>
+            <tr><td class="name">joint_unkeyed</td><td class="num">0.74 ± 0.15</td><td class="num">0.83 ± 0.11</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.69 ± 0.18</td><td class="num">0.86 ± 0.07</td></tr>
+            <tr><td class="name">true_sim</td><td class="num good">1.00</td><td class="num good">1.00</td></tr>
+            <tr><td class="name">random</td><td class="num">0.02 ± 0.04</td><td class="num">0.07 ± 0.07</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_control.png" alt="Experiment 3: rollout MSE on B vs horizon, and CEM goal-reaching success on A and B">
+        <figcaption><b>Experiment 3 — rollout + control (3 seeds).</b> Left: the quadratic write explodes under its own rollout;
+        the bounded tanh2048 write is best up to h = 4 and then degrades faster than frozen. Right: CEM planning with the
+        tanh-written dynamics lifts shifted-dynamics success 0.60 → 0.74 while A stays at 0.69 (keyed, untouched).</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-coral"><h3>1 · One-step accuracy is treacherous</h3>
+          <p>The quadratic write (best one-step, B 0.0442) explodes under self-rollout: h1 0.029, h2 0.144, h4 6.42,
+          h8 7.7e26, NaN by h12. CEM planning with it scores <b>0.07</b> on B — worse than frozen (0.60). Clipping features,
+          scaling the correction 0.5×/0.25× or clamping the output bounds the blow-up but leaves h8 ≈ 5–10.</p></div>
+        <div class="card tone-cyan"><h3>2 · Bounded features fix the short horizon</h3>
+          <p>tanh2048 written dynamics (271 KB, one pass, zero epochs) rolls out stably: h1 0.033 / h2 0.095 / h4 0.380
+          (frozen: 0.080 / 0.325 / 1.008), then degrades faster than frozen (h8 1.87 vs 1.61; h16 7.4 vs 1.76). At the
+          planning horizon H = 4 that is enough: B success <b>0.60 → 0.74</b>, A stays 0.69 (keyed).</p></div>
+        <div class="card tone-amber"><h3>3 · What kind of win this is</h3>
+          <p>A <b>short-horizon, zero-epoch, no-forget adapter</b>. 12-epoch SGD ties on B (0.76) but forgets A (0.43);
+          joint_unkeyed 0.83 / 0.74, joint oracle 0.86 / 0.69, true simulator 1.00. Beyond h ≈ 4 compounding error wins —
+          not a substitute for a properly trained long-horizon model.</p></div>
+        <div class="card"><h3>4 · Caveats</h3>
+          <p>Toy puck world, 3 seeds, 14 control episodes/regime/seed (success is noisy ±0.1–0.2), predictor-only adaptation,
+          one CEM setting fixed before the run (S=48, 5 iters, H=4), linear ridge probe. A longer horizon (H ≥ 8) would likely
+          erase the tanh-written advantage — untested.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="next">
     <div class="wrap">
-      <div class="kicker">07 · Where the branch goes next</div>
-      <h2 class="big">From the toy to the Long Studio — and the action rung.</h2>
+      <div class="kicker">08 · Where the branch goes next</div>
+      <h2 class="big">Can a write be made rollout-coherent?</h2>
       <ol class="next">
         <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
           all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
-        <li><b>Push the written dynamics.</b> Multi-step rollouts and closed-loop control (not only one-step latent MSE);
-          the feature/memory frontier (linear 9 KB → 0.092, tanh512 74 KB → 0.071, quad 292 KB → 0.044); sequential
-          shifts A→B→C and revisit A; a pixel-space vision world model (moving-plate / LeWM / 360°-JEPA + SADL) and a
-          visual nuisance shift (the write cannot fix a changed encoder — the Eye must adapt); faster online key
-          (smaller windows, adaptive α, concurrent regimes).</li>
-        <li><b>Then the action rung (U4).</b> An INTACT-style intent→action law over an archived goal latent; CEM as
-          verifier only.</li>
+        <li><b>Make written dynamics survive long horizons.</b> The tanh write degrades beyond h ≈ 4 (h8 1.87 vs 1.61;
+          h16 7.4 vs 1.76). Try contractive/bounded writes, multi-step written targets (fit the residual along the
+          rollout), anchor-damped corrections, and a small recurrent belief/context.</li>
+        <li><b>Sequential regimes A→B→C and revisit A</b> — memory per regime (keyed quadratic/tanh writes), online key
+          from surprise (96% on A↔B), many cycles; then longer CEM horizons (H = 8) to see if the short-horizon win survives.</li>
+        <li><b>Pixel-space vision world model</b> (moving-plate / LeWM / 360°-JEPA + SADL) and a <b>visual nuisance shift</b>
+          — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).</li>
+        <li><b>Then the action rung (U4).</b> An INTACT-style intent→action law over an archived goal latent; CEM as verifier only.</li>
       </ol>
       <p class="sub" style="margin-top:22px;font-size:13px">
-        Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>experiments/written_dynamics.py</code>,
-        <code>experiments/written_dynamics_probe.py</code> (Exp 2) · results in <code>results/written_hand_report.json</code>,
-        <code>results/written_dynamics_report.json</code>. The Studio anchors live in <code>../atelier/results/</code>.
+        Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>experiments/written_dynamics.py</code> (Exp 2) ·
+        <code>experiments/written_control.py</code> (Exp 3) + probes · results in
+        <code>results/written_hand_report.json</code>, <code>results/written_dynamics_report.json</code>,
+        <code>results/written_control_report.json</code>.
       </p>
     </div>
   </section>

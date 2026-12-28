@@ -1,0 +1,51 @@
+[written_control] device=mps seeds=[0, 1, 2]
+[written_control] seed 0
+  [seed 0] academy 10.8s
+  [seed 0] models ready 31.8s (quad lam=1.0, tanh lam=1.0)
+  [seed 0] rollouts A done: frozen_A:1.250 written_quad_keyed:1.250 written_tanh_keyed:1.250 naive_B_1pass:1.218 naive_B:1.042 joint_unkeyed:0.617 joint_oracle:0.537
+  [seed 0] rollouts B done: frozen_A:1.668 written_quad_keyed:2286660461412372273789140992.000 written_tanh_keyed:1.982 naive_B_1pass:1.463 naive_B:0.553 joint_unkeyed:0.814 joint_oracle:0.517
+  [seed 0] control A: frozen_A:0.79 written_quad_keyed:0.79 written_tanh_keyed:0.79 naive_B_1pass:0.36 naive_B:0.64 joint_unkeyed:0.86 joint_oracle:0.86 true_sim:1.00
+  [seed 0] control B: frozen_A:0.50 written_quad_keyed:0.07 written_tanh_keyed:0.71 naive_B_1pass:0.36 naive_B:0.86 joint_unkeyed:0.93 joint_oracle:0.86 true_sim:1.00
+  [seed 0] total 49.9s
+[written_control] seed 1
+  [seed 1] academy 10.2s
+  [seed 1] models ready 28.3s (quad lam=1.0, tanh lam=1.0)
+  [seed 1] rollouts A done: frozen_A:1.414 written_quad_keyed:1.414 written_tanh_keyed:1.414 naive_B_1pass:1.004 naive_B:1.026 joint_unkeyed:0.537 joint_oracle:0.524
+  [seed 1] rollouts B done: frozen_A:1.829 written_quad_keyed:16779933172697303951081472.000 written_tanh_keyed:1.809 naive_B_1pass:1.095 naive_B:0.591 joint_unkeyed:0.721 joint_oracle:0.451
+  [seed 1] control A: frozen_A:0.71 written_quad_keyed:0.71 written_tanh_keyed:0.71 naive_B_1pass:0.07 naive_B:0.14 joint_unkeyed:0.79 joint_oracle:0.71 true_sim:1.00
+  [seed 1] control B: frozen_A:0.79 written_quad_keyed:0.14 written_tanh_keyed:0.57 naive_B_1pass:0.43 naive_B:0.64 joint_unkeyed:0.86 joint_oracle:0.79 true_sim:1.00
+  [seed 1] total 46.6s
+[written_control] seed 2
+  [seed 2] academy 9.5s
+  [seed 2] models ready 28.8s (quad lam=1.0, tanh lam=1.0)
+  [seed 2] rollouts A done: frozen_A:1.008 written_quad_keyed:1.008 written_tanh_keyed:1.008 naive_B_1pass:1.116 naive_B:1.241 joint_unkeyed:0.883 joint_oracle:0.553
+  [seed 2] rollouts B done: frozen_A:1.319 written_quad_keyed:4077787092848783082389504.000 written_tanh_keyed:1.830 naive_B_1pass:1.209 naive_B:0.562 joint_unkeyed:0.780 joint_oracle:0.391
+  [seed 2] control A: frozen_A:0.57 written_quad_keyed:0.57 written_tanh_keyed:0.57 naive_B_1pass:0.29 naive_B:0.50 joint_unkeyed:0.57 joint_oracle:0.50 true_sim:1.00
+  [seed 2] control B: frozen_A:0.50 written_quad_keyed:0.00 written_tanh_keyed:0.93 naive_B_1pass:0.43 naive_B:0.79 joint_unkeyed:0.71 joint_oracle:0.93 true_sim:1.00
+  [seed 2] total 46.8s
+
+================ Atelier W — Experiment 3: Rollouts + Control ================
+
+-- regime A (rollout MSE by horizon) --
+arm                         1        2        4        8       12       16
+frozen_A                0.012    0.050    0.335    1.224    1.368    1.657
+written_quad_keyed      0.012    0.050    0.335    1.224    1.368    1.657
+written_tanh_keyed      0.012    0.050    0.335    1.224    1.368    1.657
+naive_B_1pass           0.033    0.154    0.653    1.113    1.391    1.454
+naive_B                 0.065    0.289    0.804    1.103    1.218    1.420
+joint_unkeyed           0.016    0.076    0.300    0.679    0.897    1.176
+joint_oracle            0.008    0.034    0.168    0.538    0.881    1.168
+control success     frozen_A=0.69  written_quad_keyed=0.69  written_tanh_keyed=0.69  naive_B_1pass=0.24  naive_B=0.43  joint_unkeyed=0.74  joint_oracle=0.69  true_sim=1.00  random=0.02
+
+-- regime B (rollout MSE by horizon) --
+arm                         1        2        4        8       12       16
+frozen_A                0.080    0.325    1.008    1.605    1.716    1.760
+written_quad_keyed      0.029    0.144    6.422769172727225972786940870656.000      nan      nan
+written_tanh_keyed      0.033    0.095    0.380    1.873    3.123    7.402
+naive_B_1pass           0.066    0.233    0.727    1.256    1.285    1.466
+naive_B                 0.016    0.053    0.216    0.569    0.735    0.895
+joint_unkeyed           0.031    0.123    0.399    0.772    0.906    0.925
+joint_oracle            0.016    0.057    0.208    0.453    0.611    0.701
+control success     frozen_A=0.60  written_quad_keyed=0.07  written_tanh_keyed=0.74  naive_B_1pass=0.40  naive_B=0.76  joint_unkeyed=0.83  joint_oracle=0.86  true_sim=1.00  random=0.07
+
+result: /Users/dblab/Development/just-shooting-the-shits/Atelier W — The Written Hand/results/written_control_report.json

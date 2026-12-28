@@ -29,6 +29,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 2 (Written Dynamics) is in too — now a real positive.** On a tiny 32×32 puck world with a true dynamics shift (damping 0.90→0.65, action gain 0.18→0.45), the frozen Academy model scores 0.0274 on old dynamics A and 0.1107 on B (3 seeds; next-latent MSE). A **keyed closed-form quadratic write** (292 KB, one pass, zero epochs) cuts B to **0.0442 (−60%)** with A untouched at **0.0274**; an anchored quadratic write reaches **A 0.0200 / B 0.0478**. The key can be acquired **online from prediction error alone**: on an A→B→A→B stream the surprise-EWMA key is 96% accurate, online MSE 0.0333 vs oracle-key 0.0328 (always-A 0.0639, always-B 0.0446), with 1–10-transition delays. One-pass SGD is worse on both axes (A 0.0348 / B 0.0832); 12-epoch SGD reaches B 0.0319 but forgets A to 0.0661.
 
+**Experiment 3 (rollout + control) is in — one-step accuracy is treacherous.** The quadratic write that won Experiment 2 one-step (`B` 0.0442) **explodes under its own rollout** (latent MSE h4 6.42, h8 7.7e26, then NaN) and CEM planning with it gets **0.07** success on B, worse than the unadapted frozen model (0.60). The bounded **tanh2048 write** rolls out stably to the planning horizon (h1 0.033 / h2 0.095 / h4 0.380 vs frozen 0.080 / 0.325 / 1.008) and lifts B goal-reaching success **0.60 → 0.74** with A untouched (0.69, keyed); 12-epoch SGD ties on B (0.76) but drops A control to **0.43**. Beyond h≈8 the write rolls out worse than frozen (h8 1.87 vs 1.61; h16 7.4 vs 1.76) — it is a **short-horizon, zero-epoch, no-forget adapter**, not a long-horizon world model.
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -117,8 +119,11 @@ Atelier W — The Written Hand/
 │   ├── written_anchor_probe.py            ← photo-in-write / zero-anchor probe (seed 0)
 │   ├── written_dynamics.py                ← Experiment 2 (3 seeds; puck world, dynamics shift, online key)
 │   ├── written_dynamics_probe.py          ← feature-capacity probe for Experiment 2 (seed 0)
+│   ├── written_control.py                 ← Experiment 3 (3 seeds; rollouts + CEM control)
+│   ├── written_control_probe.py           ← rollout-stability probe (quad clipping / tanh / control, seed 0)
 │   ├── make_figure.py                     ← Experiment 1 figure
-│   └── make_figure_dynamics.py            ← Experiment 2 figure
+│   ├── make_figure_dynamics.py            ← Experiment 2 figure
+│   └── make_figure_control.py             ← Experiment 3 figure
 └── results/
     ├── written_hand_report.json           ← per-seed records, aggregates, paired diffs, bytes
     ├── written_hand_summary.csv
@@ -129,8 +134,13 @@ Atelier W — The Written Hand/
     ├── fig_written_hand.png
     ├── written_dynamics_report.json
     ├── written_dynamics_summary.csv
+    ├── written_dynamics_probe.log
     ├── run_dynamics_3seeds.log
-    └── fig_written_dynamics.png
+    ├── fig_written_dynamics.png
+    ├── written_control_report.json
+    ├── written_control_summary.csv
+    ├── run_control_3seeds.log
+    └── fig_written_control.png
 ```
 
 ### Run it
@@ -226,6 +236,62 @@ Outputs: `results/written_dynamics_report.json`, `results/written_dynamics_summa
 
 ---
 
+## Experiment 3 — Written Dynamics under its own rollout, and in control
+
+*Script:* `experiments/written_control.py` · 3 seeds · ~2.5 min on MPS · probe: `experiments/written_control_probe.py`.
+Experiment 2 measured one-step latent MSE. A world model has to survive its own predictions and be useful for planning. This tests the written dynamics in (a) open-loop rollouts and (b) closed-loop CEM goal-reaching, on the same puck world.
+
+### A · Open-loop rollout on shifted dynamics B — latent MSE at horizon h (3 seeds; lower is better)
+
+| Arm | h=1 | h=2 | h=4 | h=8 | h=12 | h=16 |
+|---|---:|---:|---:|---:|---:|---:|
+| frozen_A | 0.080 | 0.325 | 1.008 | 1.605 | 1.716 | 1.760 |
+| written_quad_keyed | 0.029 | 0.144 | **6.42** | 7.7e26 | NaN | NaN |
+| written_tanh_keyed | 0.033 | 0.095 | **0.380** | 1.873 | 3.123 | 7.402 |
+| naive_B_1pass | 0.066 | 0.233 | 0.727 | 1.256 | 1.285 | 1.466 |
+| naive_B (12 ep) | 0.016 | 0.053 | 0.216 | 0.569 | 0.735 | 0.895 |
+| joint_unkeyed | 0.031 | 0.123 | 0.399 | 0.772 | 0.906 | 0.925 |
+| joint_oracle | 0.017 | 0.058 | 0.208 | 0.453 | 0.611 | 0.701 |
+
+On regime A the keyed written arms are identical to frozen_A (0.0125, 0.0499, 0.3355, 1.2241, 1.3685, 1.6567); joint_oracle A = (0.008, 0.034, 0.168, 0.538, 0.881, 1.168).
+
+### B · CEM goal-reaching — success rate (final true distance < 0.12 after 14 steps)
+
+14 episodes per regime × 3 seeds; same CEM budget for every model (48 samples, 5 iterations, horizon H = 4, top-10, receding horizon; cost from a ridge probe `z → (x, y)` trained on Academy frames). `true_sim` = CEM on the true simulator; `random` = random actions.
+
+| Model used by CEM | A — old dynamics | B — shifted dynamics |
+|---|---:|---:|
+| frozen_A | 0.69 ± 0.11 | 0.60 ± 0.17 |
+| written_quad_keyed | 0.69 ± 0.11 | 0.07 ± 0.07 |
+| **written_tanh_keyed** | **0.69 ± 0.11** | **0.74 ± 0.18** |
+| naive_B_1pass | 0.24 ± 0.15 | 0.41 ± 0.04 |
+| naive_B (12 ep) | 0.43 ± 0.26 | 0.76 ± 0.11 |
+| joint_unkeyed | 0.74 ± 0.15 | 0.83 ± 0.11 |
+| joint_oracle | 0.69 ± 0.18 | 0.86 ± 0.07 |
+| true_sim | 1.00 | 1.00 |
+| random | 0.02 ± 0.04 | 0.07 ± 0.07 |
+
+![Experiment 3 figure](results/fig_written_control.png)
+
+### What it says
+
+1. **One-step accuracy is treacherous.** The quadratic write was the best one-step model (B-test 0.0442, −60%) — and it **explodes under its own rollout**: h1 0.029, h2 0.144, h4 6.42, h8 7.7e26, NaN by h12. CEM planning with it gets **0.07** on B, worse than the unadapted frozen model (0.60): the planner is betrayed by a model whose one-step error hides an unstable feedback loop. (`written_control_probe.py`: clipping the quadratic features, scaling the correction 0.5×/0.25×, or clamping the output to the latent range bounds the blow-up but still leaves h8 ≈ 5–10, and none of them is the clean fix.)
+2. **Bounded features are the fix — for short horizons.** The tanh2048 write (same closed form, 271 KB) rolls out stably: h1 0.033, h2 0.095, h4 0.380 — better than frozen (0.080 / 0.325 / 1.008) and one-pass SGD (0.066 / 0.233 / 0.727) — then degrades faster than frozen (h8 1.87 vs 1.61; h16 7.4 vs 1.76). With the **horizon-4 CEM planner** this is enough: goal-reaching on B rises **0.60 → 0.74**, with A staying at 0.69 (same as frozen, keyed write). It matches 12-epoch SGD on B (0.76) while not forgetting A (SGD drops A to 0.43).
+3. **What kind of win this is.** Written dynamics is a **short-horizon, zero-epoch, no-forget adapter**, best up to h ≈ 4 where model-based planning operates. Beyond that compounding error dominates and long-trained models win: joint_unkeyed 0.83 B / 0.74 A; joint_oracle 0.86 / 0.69; true simulator 1.00. It is not a substitute for a properly trained long-horizon world model.
+4. **Caveats.** Toy puck world, 3 seeds, 14 control episodes per regime per seed (success is noisy, ±0.1–0.2), predictor-only adaptation (encoder frozen), one CEM setting (S = 48, 5 iters, H = 4) fixed before the run, linear ridge probe. A longer planning horizon (H ≥ 8) would likely erase the tanh-written advantage, since its h8+ rollouts are worse than frozen — untested.
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_control.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/written_control_probe.py
+../atelier/.venv/bin/python experiments/make_figure_control.py
+```
+
+Outputs: `results/written_control_report.json`, `results/written_control_summary.csv`, `results/fig_written_control.png`, `results/run_control_3seeds.log`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -236,11 +302,13 @@ Outputs: `results/written_dynamics_report.json`, `results/written_dynamics_summa
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is a real positive (Exp 2: keyed quadratic write −60% on B with A untouched, online key from surprise 96% accurate).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is a real positive one-step (Exp 2) and now **short-horizon control positive** (Exp 3: tanh-written, A/B control 0.69 / 0.74 vs frozen 0.69 / 0.60; quadratic write −60% one-step but explodes in rollouts).
 
 1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain "gap avoided".
-2. **Push the written dynamics.** (a) **multi-step rollouts** and closed-loop control, not only one-step latent MSE; (b) **feature/memory frontier**: linear 9 KB → 0.092, tanh512 74 KB → 0.071, quad 292 KB → 0.044, anchored 0.020 A / 0.048 B — where is the knee? (c) **sequential shifts** A→B→C and revisit A (write per regime, key online), many cycles; (d) **pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** (the write cannot fix a changed encoder — the Eye must adapt); (e) faster/robust online key: smaller windows, adaptive α, multiple concurrent regimes.
-3. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
+2. **Make written dynamics survive long horizons.** Why does the tanh write degrade beyond h≈4 (1.87 vs 1.61 at h8, 7.4 vs 1.76 at h16)? Try contractive/bounded writes, multi-step written targets (fit the residual along the rollout), anchor-damped corrections (λ·write, trust region), and a small recurrent belief/context. This is the next hard question: *can a write be made rollout-coherent?*
+3. **Sequential regimes A→B→C and revisit A** — memory per regime (keyed quadratic/tanh writes), online key from surprise (already 96% on A↔B), many cycles; then a **longer CEM horizon** (H = 8) to test whether the short-horizon win survives.
+4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
+5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 
 ## Links
 
