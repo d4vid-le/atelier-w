@@ -35,6 +35,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 5 — sequential regimes A→B→C→A→B→C→A→B→C with the online surprise key — holds.** Over 9 chunks (4,140 transitions, 3 seeds) the causal key with anchored writes gets **0.0296** stream MSE vs **0.0633** frozen A and static-key 0.0324 / 0.0332; own-regime writes get 0.0315 vs static 0.0446 / 0.0341. Online is slightly below the true-regime oracle (0.0296 vs 0.0335) — the gating acts as a causal mixture-of-experts. "Key accuracy vs regime label" is the wrong metric for anchored writes (50.4%): they stay competent on A, so not switching back is fine; with own writes accuracy is 69.0%.
 
+**Experiment 6 — longer-horizon control, properly posed — is in.** Experiment 4's H = 8 “everything is low” result was a broken objective, not just a small budget: a terminal-only cost caps even the true simulator at **0.74 ± 0.04** success on B at H = 8 (0.50–0.79 across planner RNG; 0.21–0.43 at H = 12 in the probe), because with receding-horizon replanning only the endpoint is scored. A **running stage cost** restores true_sim to 1.00 at both horizons. With that objective (S = 128, 10 iters, top-16, 30 episodes/regime, 3 seeds), at H = 8 the anchored write is the best learned model overall: **B 0.90 ± 0.07** (frozen 0.73, naive 0.77, joint oracle 0.94) and **A 0.76 ± 0.13** (frozen 0.68, naive 0.73, oracle 0.60); final distance improves in every seed. At **H = 12** the write advantage vanishes into noise on thresholded success — all learned models plateau at **0.84** on B and 0.57–0.63 on A while true_sim is 1.00 (final distance still favors the write in every seed).
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -129,6 +131,9 @@ Atelier W — The Written Hand/
 │   ├── written_coherence_probe.py         ← coherence probe (gamma / clamp / anchored / DAgger, seed 0)
 │   ├── written_sequence.py                ← Experiment 5 (3 seeds; A→B→C stream, online key, own/anchored writes)
 │   ├── make_figure_sequence.py            ← Experiment 5 figure
+│   ├── written_longhorizon.py             ← Experiment 6 (3 seeds; H=8/12 CEM control, running stage cost)
+│   ├── written_longhorizon_probe.py       ← objective probe (terminal vs running cost, budgets, RNG; seed 0)
+│   ├── make_figure_longhorizon.py         ← Experiment 6 figure
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
 │   ├── make_figure_control.py             ← Experiment 3 figure
@@ -158,7 +163,12 @@ Atelier W — The Written Hand/
     ├── written_sequence_report.json
     ├── written_sequence_summary.csv
     ├── run_sequence_3seeds.log
-    └── fig_written_sequence.png
+    ├── fig_written_sequence.png
+    ├── written_longhorizon_report.json
+    ├── written_longhorizon_summary.csv
+    ├── written_longhorizon_probe.log
+    ├── run_longhorizon_3seeds.log
+    └── fig_written_longhorizon.png
 ```
 
 ### Run it
@@ -422,6 +432,80 @@ Outputs: `results/written_sequence_report.json`, `results/written_sequence_summa
 
 ---
 
+## Experiment 6 — Longer-horizon control with a real CEM budget
+
+*Script:* `experiments/written_longhorizon.py` · 3 seeds · ~17.5 min on MPS · probe: `experiments/written_longhorizon_probe.py` · figure: `experiments/make_figure_longhorizon.py`.
+Experiment 4's H = 8 control was under-powered and looked bad for every model. Before just spending a bigger budget, the probe asked why. **The objective was broken:** CEM scored only the terminal position after H steps. With receding-horizon replanning the first action of an endpoint-only plan is arbitrary (any loop back to the goal scores equally), and at H ≥ 8 this is degenerate even for the true simulator.
+
+### Method
+
+- **Probe (seed 0, 14 episodes):** terminal-only vs running stage cost, budgets S = 48…512 / iters 5…15 / top-k 10…32, four planner RNG seeds.
+  - true_sim, terminal cost, regime B: H = 8 → **0.64–0.71** across budgets and **0.50–0.79** across planner RNG seeds (1.00 at H = 4); H = 12 → **0.21–0.43**. Regime A at H = 12 → 0.14–0.57.
+  - true_sim, **running stage cost** (sum of squared probe-position errors over the horizon): **1.00** on A and B at H = 8 and H = 12 for every budget tested.
+  - Under terminal cost with the big budget the oracle model on B gets 0.12 ± 0.15 (it plans into its own blind spots), so Exp 4's H = 8 row measured the objective, not model quality.
+- **Exp 6:** running stage cost, S = 128, 10 iters, top-16, 14 control steps, **30 episodes/regime/seed × 3 seeds**. Arms: `frozen_A`; `written_tanh_shrunk` (Exp 4's γ*-shrunk keyed write; equals `frozen_A` on A by construction); `written_anchored` (B+A ridge write, γ = 1, λ = 3); `naive_B` (12 epochs); `joint_oracle`; `true_sim`; `random`. Selected γ per seed: tanh {0.5, 0.75, 0.5}; anchored {1, 1, 1}; anchored λ = 3 all seeds.
+- A **terminal-cost diagnostic at H = 8** with the same big budget and 14 episodes/regime is kept alongside (Table C).
+
+### Results — running-stage-cost CEM (3 seeds, 30 episodes/regime; mean ± std over seeds)
+
+**Goal-reaching success (final true distance < 0.12 after 14 steps):**
+
+| Model used by CEM | H = 8 · A | H = 8 · B | H = 12 · A | H = 12 · B |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.68 ± 0.04 | 0.73 ± 0.03 | 0.61 ± 0.10 | 0.79 ± 0.10 |
+| written_tanh_shrunk (γ*) | 0.68 ± 0.04 | 0.82 ± 0.02 | 0.61 ± 0.10 | 0.84 ± 0.07 |
+| **written_anchored (γ = 1)** | **0.76 ± 0.13** | **0.90 ± 0.07** | **0.63 ± 0.03** | **0.84 ± 0.10** |
+| naive_B (12 epochs) | 0.73 ± 0.12 | 0.77 ± 0.03 | 0.60 ± 0.10 | 0.81 ± 0.04 |
+| joint_oracle | 0.60 ± 0.13 | 0.94 ± 0.05 | 0.57 ± 0.09 | 0.84 ± 0.05 |
+| true_sim | 1.00 | 1.00 | 1.00 | 1.00 |
+| random | 0.01 ± 0.02 | 0.04 ± 0.02 | 0.01 ± 0.02 | 0.04 ± 0.02 |
+
+**Mean final true distance (lower is better):**
+
+| Model used by CEM | H = 8 · A | H = 8 · B | H = 12 · A | H = 12 · B |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.125 | 0.124 | 0.122 | 0.097 |
+| written_tanh_shrunk | 0.125 | 0.070 | 0.122 | 0.071 |
+| **written_anchored** | **0.080** | **0.059** | **0.095** | **0.070** |
+| naive_B | 0.092 | 0.074 | 0.106 | 0.073 |
+| joint_oracle | 0.109 | 0.055 | 0.118 | 0.073 |
+| true_sim | 0.007 | 0.015 | 0.014 | 0.019 |
+
+Final distance favors the anchored write over frozen_A in **every seed** at both horizons and both regimes (12/12 seed×horizon×regime cells; −0.018 to −0.084 per seed).
+
+**Table C — terminal-only diagnostic, H = 8, same big budget (14 episodes/regime, 3 seeds; success):**
+
+| Model used by CEM | A | B |
+|---|---:|---:|
+| frozen_A | 0.21 ± 0.07 | 0.29 ± 0.07 |
+| written_tanh_shrunk | 0.21 ± 0.07 | 0.19 ± 0.15 |
+| written_anchored | 0.26 ± 0.04 | 0.38 ± 0.18 |
+| naive_B | 0.33 ± 0.15 | 0.17 ± 0.04 |
+| joint_oracle | 0.43 ± 0.00 | 0.12 ± 0.15 |
+| true_sim | 0.95 ± 0.04 | 0.74 ± 0.04 |
+| random | 0.02 ± 0.04 | 0.07 ± 0.07 |
+
+![Experiment 6 figure](results/fig_written_longhorizon.png)
+
+### What it says
+
+1. **The long-horizon test was broken by the objective, not (only) by the budget.** Terminal-only cost caps true_sim at 0.74 ± 0.04 on B at H = 8 even at S = 128 / 10 iters / top-16 (probe: 0.64–0.71 across budgets, 0.50–0.79 across RNG; 0.21–0.43 at H = 12) while a running stage cost gives true_sim 1.00 everywhere. Under terminal cost CEM also exploits the model (joint oracle on B: 0.12 vs frozen 0.29). Exp 4's H = 8 row should not be read as model quality.
+2. **H = 8, running cost: the anchored write is the best learned model overall.** B success **0.90 ± 0.07** (frozen 0.73 ± 0.03, naive_B 0.77 ± 0.03, tanh_shrunk 0.82 ± 0.02), close to the joint oracle 0.94 ± 0.05; A **0.76 ± 0.13** (frozen 0.68 ± 0.04, naive_B 0.73 ± 0.12, oracle 0.60 ± 0.13). Per-seed anchored − frozen on B: +0.20 / +0.23 / +0.07; final distance B 0.059 vs 0.124, A 0.080 vs 0.125. Zero epochs, one pass, 271 KB.
+3. **H = 12: success saturates for every learned model; the write advantage is within noise on the threshold, but still present in final distance.** B: anchored 0.84 ± 0.10 = tanh_shrunk 0.84 ± 0.07 = oracle 0.84 ± 0.05, naive 0.81, frozen 0.79; A: 0.63 ± 0.03 vs frozen 0.61 ± 0.10, oracle 0.57 ± 0.09; true_sim 1.00. Final distance still improves in every seed (B 0.070 vs 0.097 frozen; A 0.095 vs 0.122). The highest-fidelity learned model is not better at planning: the joint oracle's 12-step rollout MSE (0.611) is half the anchored write's (1.235) yet H = 12 success is identical (0.84 on B) — the remaining gap to true_sim is compounding error / planner exploitation at 12 steps.
+4. **Caveats.** Toy puck world; 3 seeds; 30 episodes/regime (14 for the terminal diagnostic); success at threshold 0.12 is coarse (the joint oracle has better final distance than frozen_A on A at H = 8 yet lower success: 0.60 vs 0.68); the running-cost objective was adopted after the probe exposed the terminal-cost ceiling (both reported); the task is easy for a perfect model (true_sim 1.00), so the learned-model ceiling at H = 12 is the open problem; no visual shift.
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_longhorizon.py --seeds 0 1 2 --horizons 8 12 --episodes 30 --terminal-diag
+../atelier/.venv/bin/python experiments/written_longhorizon_probe.py
+../atelier/.venv/bin/python experiments/make_figure_longhorizon.py
+```
+
+Outputs: `results/written_longhorizon_report.json`, `results/written_longhorizon_summary.csv`, `results/written_longhorizon_probe.log`, `results/run_longhorizon_3seeds.log`, `results/fig_written_longhorizon.png`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -432,11 +516,11 @@ Outputs: `results/written_sequence_report.json`, `results/written_sequence_summa
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), and now **survives sequential drift A→B→C→A with the online surprise key** (Exp 5: 0.0296 vs frozen 0.0633; beats static keys and the oracle label).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A with the online surprise key (Exp 5), and now **longer-horizon control is properly posed** (Exp 6: running stage cost restores true_sim 1.00; H = 8 anchored write best learned model, B 0.90 vs frozen 0.73 and oracle 0.94; H = 12 all learned models plateau at 0.84 on B vs true_sim 1.00).
 
-1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain "gap avoided".
-2. **Longer-horizon control with a real CEM budget** (H = 8–12, more samples/iters) using the anchored write — H = 8 in Exp 4 was under-powered; does the coherent write beat frozen and match naive_B on A and B?
-3. **Control under the sequential stream** — close the loop on Exp 5: CEM planning on A/B/C chunks with the surprise key + anchored writes; measure success as the key adapts (how many episodes after a switch does control recover?).
+1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain “gap avoided”.
+2. **Control under the sequential stream** — close the loop on Exp 5: CEM planning on A/B/C chunks with the surprise key + anchored writes; how many episodes after a switch does control recover?
+3. **The H = 12 gap** — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint oracle whose rollouts are twice as accurate as the write's. Try ensembles / uncertainty-penalised CEM / truncated effective horizon to stop planner exploitation.
 4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
 5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 

@@ -1,0 +1,157 @@
+[written_longhorizon] device=mps seeds=[0, 1, 2] horizons=[8, 12] episodes=30 S=128 iters=10 topk=16 cost=running
+[written_longhorizon] seed 0
+  [seed 0] academy 9.4s
+  [seed 0] models ready 33.1s (quad lam=1.0, tanh lam=1.0)
+  [seed 0] anchored lam=3 val_resid=0.03851
+    [seed 0] tanh validation rollout MSE {0.25: 1.106, 0.5: 0.846, 0.75: 0.89, 1.0: 1.795} -> gamma=0.5
+    [seed 0] anchored validation rollout MSE {0.25: 1.231, 0.5: 1.105, 0.75: 1.043, 1.0: 1.023} -> gamma=1.0
+  [seed 0] H=8 running-cost CEM (30 episodes)
+    [seed 0] H=8 run A frozen_A             0.700 dist=0.121 (10.7s)
+    [seed 0] H=8 run A written_tanh_shrunk  0.700 dist=0.121 (10.7s)
+    [seed 0] H=8 run A written_anchored     0.900 dist=0.062 (13.4s)
+    [seed 0] H=8 run A naive_B              0.800 dist=0.090 (10.7s)
+    [seed 0] H=8 run A joint_oracle         0.733 dist=0.093 (10.7s)
+    [seed 0] H=8 run A true_sim             1.000   random 0.000
+    [seed 0] H=8 run B frozen_A             0.700 dist=0.126 (10.7s)
+    [seed 0] H=8 run B written_tanh_shrunk  0.800 dist=0.064 (13.8s)
+    [seed 0] H=8 run B written_anchored     0.900 dist=0.057 (14.2s)
+    [seed 0] H=8 run B naive_B              0.767 dist=0.064 (10.7s)
+    [seed 0] H=8 run B joint_oracle         1.000 dist=0.046 (10.7s)
+    [seed 0] H=8 run B true_sim             1.000   random 0.033
+  [seed 0] H=12 running-cost CEM (30 episodes)
+    [seed 0] H=12 run A frozen_A             0.633 dist=0.121 (15.5s)
+    [seed 0] H=12 run A written_tanh_shrunk  0.633 dist=0.121 (15.6s)
+    [seed 0] H=12 run A written_anchored     0.667 dist=0.085 (19.4s)
+    [seed 0] H=12 run A naive_B              0.600 dist=0.103 (15.6s)
+    [seed 0] H=12 run A joint_oracle         0.667 dist=0.094 (15.5s)
+    [seed 0] H=12 run A true_sim             1.000   random 0.000
+    [seed 0] H=12 run B frozen_A             0.733 dist=0.099 (15.6s)
+    [seed 0] H=12 run B written_tanh_shrunk  0.900 dist=0.060 (19.5s)
+    [seed 0] H=12 run B written_anchored     0.867 dist=0.063 (19.5s)
+    [seed 0] H=12 run B naive_B              0.833 dist=0.064 (15.6s)
+    [seed 0] H=12 run B joint_oracle         0.900 dist=0.071 (15.5s)
+    [seed 0] H=12 run B true_sim             1.000   random 0.033
+  [seed 0] H=8 terminal-cost CEM diagnostic (same big budget, 14 episodes)
+    [seed 0] H=8 term A frozen_A             0.286 dist=0.186 (2.1s)
+    [seed 0] H=8 term A written_tanh_shrunk  0.286 dist=0.186 (2.1s)
+    [seed 0] H=8 term A written_anchored     0.286 dist=0.162 (3.2s)
+    [seed 0] H=8 term A naive_B              0.214 dist=0.178 (2.0s)
+    [seed 0] H=8 term A joint_oracle         0.429 dist=0.113 (2.1s)
+    [seed 0] H=8 term A true_sim             1.000   random 0.000
+    [seed 0] H=8 term B frozen_A             0.286 dist=0.167 (2.1s)
+    [seed 0] H=8 term B written_tanh_shrunk  0.143 dist=0.205 (3.3s)
+    [seed 0] H=8 term B written_anchored     0.357 dist=0.156 (3.2s)
+    [seed 0] H=8 term B naive_B              0.143 dist=0.204 (2.1s)
+    [seed 0] H=8 term B joint_oracle         0.071 dist=0.192 (2.2s)
+    [seed 0] H=8 term B true_sim             0.714   random 0.000
+  [seed 0] total 347.0s
+[written_longhorizon] seed 1
+  [seed 1] academy 9.8s
+  [seed 1] models ready 28.3s (quad lam=1.0, tanh lam=1.0)
+  [seed 1] anchored lam=3 val_resid=0.03555
+    [seed 1] tanh validation rollout MSE {0.25: 1.166, 0.5: 0.841, 0.75: 0.811, 1.0: 2.154} -> gamma=0.75
+    [seed 1] anchored validation rollout MSE {0.25: 1.291, 0.5: 1.024, 0.75: 0.859, 1.0: 0.811} -> gamma=1.0
+  [seed 1] H=8 running-cost CEM (30 episodes)
+    [seed 1] H=8 run A frozen_A             0.633 dist=0.138 (10.8s)
+    [seed 1] H=8 run A written_tanh_shrunk  0.633 dist=0.138 (10.7s)
+    [seed 1] H=8 run A written_anchored     0.667 dist=0.089 (13.5s)
+    [seed 1] H=8 run A naive_B              0.600 dist=0.102 (10.8s)
+    [seed 1] H=8 run A joint_oracle         0.600 dist=0.118 (10.7s)
+    [seed 1] H=8 run A true_sim             1.000   random 0.033
+    [seed 1] H=8 run B frozen_A             0.733 dist=0.136 (10.7s)
+    [seed 1] H=8 run B written_tanh_shrunk  0.833 dist=0.067 (13.4s)
+    [seed 1] H=8 run B written_anchored     0.967 dist=0.052 (13.5s)
+    [seed 1] H=8 run B naive_B              0.733 dist=0.083 (10.8s)
+    [seed 1] H=8 run B joint_oracle         0.933 dist=0.057 (10.6s)
+    [seed 1] H=8 run B true_sim             1.000   random 0.067
+  [seed 1] H=12 running-cost CEM (30 episodes)
+    [seed 1] H=12 run A frozen_A             0.700 dist=0.112 (15.7s)
+    [seed 1] H=12 run A written_tanh_shrunk  0.700 dist=0.112 (15.6s)
+    [seed 1] H=12 run A written_anchored     0.633 dist=0.094 (19.6s)
+    [seed 1] H=12 run A naive_B              0.500 dist=0.116 (15.7s)
+    [seed 1] H=12 run A joint_oracle         0.500 dist=0.142 (15.6s)
+    [seed 1] H=12 run A true_sim             1.000   random 0.033
+    [seed 1] H=12 run B frozen_A             0.900 dist=0.078 (15.7s)
+    [seed 1] H=12 run B written_tanh_shrunk  0.867 dist=0.071 (19.6s)
+    [seed 1] H=12 run B written_anchored     0.933 dist=0.055 (19.6s)
+    [seed 1] H=12 run B naive_B              0.767 dist=0.080 (15.6s)
+    [seed 1] H=12 run B joint_oracle         0.800 dist=0.073 (15.6s)
+    [seed 1] H=12 run B true_sim             1.000   random 0.067
+  [seed 1] H=8 terminal-cost CEM diagnostic (same big budget, 14 episodes)
+    [seed 1] H=8 term A frozen_A             0.143 dist=0.232 (2.1s)
+    [seed 1] H=8 term A written_tanh_shrunk  0.143 dist=0.232 (2.1s)
+    [seed 1] H=8 term A written_anchored     0.286 dist=0.141 (3.3s)
+    [seed 1] H=8 term A naive_B              0.286 dist=0.159 (2.1s)
+    [seed 1] H=8 term A joint_oracle         0.429 dist=0.145 (2.2s)
+    [seed 1] H=8 term A true_sim             0.929   random 0.071
+    [seed 1] H=8 term B frozen_A             0.214 dist=0.159 (2.1s)
+    [seed 1] H=8 term B written_tanh_shrunk  0.357 dist=0.147 (3.3s)
+    [seed 1] H=8 term B written_anchored     0.571 dist=0.144 (3.3s)
+    [seed 1] H=8 term B naive_B              0.143 dist=0.181 (2.1s)
+    [seed 1] H=8 term B joint_oracle         0.000 dist=0.231 (2.2s)
+    [seed 1] H=8 term B true_sim             0.714   random 0.143
+  [seed 1] total 342.1s
+[written_longhorizon] seed 2
+  [seed 2] academy 10.3s
+  [seed 2] models ready 41.8s (quad lam=1.0, tanh lam=1.0)
+  [seed 2] anchored lam=3 val_resid=0.03934
+    [seed 2] tanh validation rollout MSE {0.25: 1.05, 0.5: 0.819, 0.75: 0.904, 1.0: 2.0} -> gamma=0.5
+    [seed 2] anchored validation rollout MSE {0.25: 1.141, 0.5: 1.03, 0.75: 0.898, 1.0: 0.875} -> gamma=1.0
+  [seed 2] H=8 running-cost CEM (30 episodes)
+    [seed 2] H=8 run A frozen_A             0.700 dist=0.116 (10.8s)
+    [seed 2] H=8 run A written_tanh_shrunk  0.700 dist=0.116 (10.8s)
+    [seed 2] H=8 run A written_anchored     0.700 dist=0.091 (13.4s)
+    [seed 2] H=8 run A naive_B              0.800 dist=0.084 (10.8s)
+    [seed 2] H=8 run A joint_oracle         0.467 dist=0.117 (10.8s)
+    [seed 2] H=8 run A true_sim             1.000   random 0.000
+    [seed 2] H=8 run B frozen_A             0.767 dist=0.111 (10.9s)
+    [seed 2] H=8 run B written_tanh_shrunk  0.833 dist=0.079 (13.4s)
+    [seed 2] H=8 run B written_anchored     0.833 dist=0.069 (13.5s)
+    [seed 2] H=8 run B naive_B              0.800 dist=0.074 (10.8s)
+    [seed 2] H=8 run B joint_oracle         0.900 dist=0.062 (10.8s)
+    [seed 2] H=8 run B true_sim             1.000   random 0.033
+  [seed 2] H=12 running-cost CEM (30 episodes)
+    [seed 2] H=12 run A frozen_A             0.500 dist=0.134 (15.7s)
+    [seed 2] H=12 run A written_tanh_shrunk  0.500 dist=0.134 (15.7s)
+    [seed 2] H=12 run A written_anchored     0.600 dist=0.105 (19.6s)
+    [seed 2] H=12 run A naive_B              0.700 dist=0.097 (15.7s)
+    [seed 2] H=12 run A joint_oracle         0.533 dist=0.118 (15.7s)
+    [seed 2] H=12 run A true_sim             1.000   random 0.000
+    [seed 2] H=12 run B frozen_A             0.733 dist=0.114 (15.7s)
+    [seed 2] H=12 run B written_tanh_shrunk  0.767 dist=0.081 (19.6s)
+    [seed 2] H=12 run B written_anchored     0.733 dist=0.092 (19.7s)
+    [seed 2] H=12 run B naive_B              0.833 dist=0.075 (15.7s)
+    [seed 2] H=12 run B joint_oracle         0.833 dist=0.074 (15.7s)
+    [seed 2] H=12 run B true_sim             1.000   random 0.033
+  [seed 2] H=8 terminal-cost CEM diagnostic (same big budget, 14 episodes)
+    [seed 2] H=8 term A frozen_A             0.214 dist=0.212 (2.2s)
+    [seed 2] H=8 term A written_tanh_shrunk  0.214 dist=0.212 (2.1s)
+    [seed 2] H=8 term A written_anchored     0.214 dist=0.175 (3.3s)
+    [seed 2] H=8 term A naive_B              0.500 dist=0.152 (2.1s)
+    [seed 2] H=8 term A joint_oracle         0.429 dist=0.148 (2.2s)
+    [seed 2] H=8 term A true_sim             0.929   random 0.000
+    [seed 2] H=8 term B frozen_A             0.357 dist=0.138 (2.1s)
+    [seed 2] H=8 term B written_tanh_shrunk  0.071 dist=0.230 (3.3s)
+    [seed 2] H=8 term B written_anchored     0.214 dist=0.195 (3.3s)
+    [seed 2] H=8 term B naive_B              0.214 dist=0.180 (2.1s)
+    [seed 2] H=8 term B joint_oracle         0.286 dist=0.189 (2.2s)
+    [seed 2] H=8 term B true_sim             0.786   random 0.071
+  [seed 2] total 356.5s
+
+================ Atelier W — Experiment 6: Longer-horizon control (running-cost CEM) ================
+S=128 iters=10 topk=16; episodes=30 (terminal diag 14), steps=14 per regime; seeds=[0, 1, 2]
+gammas: {'0': {'tanh': 0.5, 'anchored': 1.0}, '1': {'tanh': 0.75, 'anchored': 1.0}, '2': {'tanh': 0.5, 'anchored': 1.0}}  anchored lams: {'0': 3.0, '1': 3.0, '2': 3.0}
+
+-- planning horizon H = 8, running cost --
+  A: frozen_A=0.68±0.04  written_tanh_shrunk=0.68±0.04  written_anchored=0.76±0.13  naive_B=0.73±0.12  joint_oracle=0.60±0.13  true_sim=1.00±0.00  random=0.01±0.02
+  B: frozen_A=0.73±0.03  written_tanh_shrunk=0.82±0.02  written_anchored=0.90±0.07  naive_B=0.77±0.03  joint_oracle=0.94±0.05  true_sim=1.00±0.00  random=0.04±0.02
+
+-- planning horizon H = 12, running cost --
+  A: frozen_A=0.61±0.10  written_tanh_shrunk=0.61±0.10  written_anchored=0.63±0.03  naive_B=0.60±0.10  joint_oracle=0.57±0.09  true_sim=1.00±0.00  random=0.01±0.02
+  B: frozen_A=0.79±0.10  written_tanh_shrunk=0.84±0.07  written_anchored=0.84±0.10  naive_B=0.81±0.04  joint_oracle=0.84±0.05  true_sim=1.00±0.00  random=0.04±0.02
+
+-- diagnostic: H = 8, terminal-only cost, same budget --
+  A: frozen_A=0.21±0.07  written_tanh_shrunk=0.21±0.07  written_anchored=0.26±0.04  naive_B=0.33±0.15  joint_oracle=0.43±0.00  true_sim=0.95±0.04  random=0.02±0.04
+  B: frozen_A=0.29±0.07  written_tanh_shrunk=0.19±0.15  written_anchored=0.38±0.18  naive_B=0.17±0.04  joint_oracle=0.12±0.15  true_sim=0.74±0.04  random=0.07±0.07
+
+result: /Users/dblab/Development/just-shooting-the-shits/Atelier W — The Written Hand/results/written_longhorizon_report.json

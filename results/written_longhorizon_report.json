@@ -1,0 +1,1146 @@
+{
+  "project": "Atelier W \u2014 The Written Hand",
+  "stage": "experiment 6 \u2014 longer-horizon control with a real CEM budget (running cost)",
+  "device": "mps",
+  "total_seconds": 1045.5773220062256,
+  "config": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "horizons": [
+      8,
+      12
+    ],
+    "S": 128,
+    "iters": 10,
+    "topk": 16,
+    "cost": "running stage cost (sum of squared probe-position errors over H)",
+    "terminal_diag_H8": true,
+    "ctrl_steps": 14,
+    "episodes": 30,
+    "terminal_episodes": 14,
+    "success_r": 0.12,
+    "gammas": [
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "val_horizons": [
+      4,
+      8,
+      12
+    ],
+    "arms": [
+      "frozen_A",
+      "written_tanh_shrunk",
+      "written_anchored",
+      "naive_B",
+      "joint_oracle",
+      "true_sim",
+      "random"
+    ]
+  },
+  "gammas": {
+    "0": {
+      "tanh": 0.5,
+      "anchored": 1.0
+    },
+    "1": {
+      "tanh": 0.75,
+      "anchored": 1.0
+    },
+    "2": {
+      "tanh": 0.5,
+      "anchored": 1.0
+    }
+  },
+  "anchored_lams": {
+    "0": 3.0,
+    "1": 3.0,
+    "2": 3.0
+  },
+  "control": {
+    "8": {
+      "A": {
+        "frozen_A": {
+          "success_mean": 0.6777777777777777,
+          "success_std": 0.03849001794597504,
+          "final_dist_mean": 0.1252223752025101,
+          "final_dist_std": 0.011658294949816388,
+          "success_per_seed": [
+            0.7,
+            0.6333333333333333,
+            0.7
+          ]
+        },
+        "written_tanh_shrunk": {
+          "success_mean": 0.6777777777777777,
+          "success_std": 0.03849001794597504,
+          "final_dist_mean": 0.1252223752025101,
+          "final_dist_std": 0.011658294949816388,
+          "success_per_seed": [
+            0.7,
+            0.6333333333333333,
+            0.7
+          ]
+        },
+        "written_anchored": {
+          "success_mean": 0.7555555555555555,
+          "success_std": 0.12619796324000612,
+          "final_dist_mean": 0.08044149141965641,
+          "final_dist_std": 0.016372618340531442,
+          "success_per_seed": [
+            0.9,
+            0.6666666666666666,
+            0.7
+          ]
+        },
+        "naive_B": {
+          "success_mean": 0.7333333333333334,
+          "success_std": 0.11547005383792519,
+          "final_dist_mean": 0.0920476206474834,
+          "final_dist_std": 0.009287641274750385,
+          "success_per_seed": [
+            0.8,
+            0.6,
+            0.8
+          ]
+        },
+        "joint_oracle": {
+          "success_mean": 0.6,
+          "success_std": 0.1333333333333333,
+          "final_dist_mean": 0.10944866731555926,
+          "final_dist_std": 0.014172738666052604,
+          "success_per_seed": [
+            0.7333333333333333,
+            0.6,
+            0.4666666666666667
+          ]
+        },
+        "true_sim": {
+          "success_mean": 1.0,
+          "success_std": 0.0,
+          "final_dist_mean": 0.007458007490883271,
+          "final_dist_std": 0.0007211147927370888,
+          "success_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "random": {
+          "success_mean": 0.011111111111111112,
+          "success_std": 0.019245008972987525,
+          "final_dist_mean": 0.46375686153769496,
+          "final_dist_std": 0.04243314256953708,
+          "success_per_seed": [
+            0.0,
+            0.03333333333333333,
+            0.0
+          ]
+        }
+      },
+      "B": {
+        "frozen_A": {
+          "success_mean": 0.7333333333333333,
+          "success_std": 0.03333333333333338,
+          "final_dist_mean": 0.12418714268521096,
+          "final_dist_std": 0.012215452267608527,
+          "success_per_seed": [
+            0.7,
+            0.7333333333333333,
+            0.7666666666666667
+          ]
+        },
+        "written_tanh_shrunk": {
+          "success_mean": 0.8222222222222223,
+          "success_std": 0.01924500897298752,
+          "final_dist_mean": 0.06982763205758401,
+          "final_dist_std": 0.007594772384692119,
+          "success_per_seed": [
+            0.8,
+            0.8333333333333334,
+            0.8333333333333334
+          ]
+        },
+        "written_anchored": {
+          "success_mean": 0.9,
+          "success_std": 0.06666666666666665,
+          "final_dist_mean": 0.059340493805292584,
+          "final_dist_std": 0.009030476927829927,
+          "success_per_seed": [
+            0.9,
+            0.9666666666666667,
+            0.8333333333333334
+          ]
+        },
+        "naive_B": {
+          "success_mean": 0.7666666666666666,
+          "success_std": 0.03333333333333338,
+          "final_dist_mean": 0.07379239987995889,
+          "final_dist_std": 0.009269876532775678,
+          "success_per_seed": [
+            0.7666666666666667,
+            0.7333333333333333,
+            0.8
+          ]
+        },
+        "joint_oracle": {
+          "success_mean": 0.9444444444444445,
+          "success_std": 0.05091750772173154,
+          "final_dist_mean": 0.05487198948653208,
+          "final_dist_std": 0.0084363018009048,
+          "success_per_seed": [
+            1.0,
+            0.9333333333333333,
+            0.9
+          ]
+        },
+        "true_sim": {
+          "success_mean": 1.0,
+          "success_std": 0.0,
+          "final_dist_mean": 0.015146757481205794,
+          "final_dist_std": 0.0013866808713837132,
+          "success_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "random": {
+          "success_mean": 0.044444444444444446,
+          "success_std": 0.019245008972987525,
+          "final_dist_mean": 0.45263853582243124,
+          "final_dist_std": 0.04502799618304732,
+          "success_per_seed": [
+            0.03333333333333333,
+            0.06666666666666667,
+            0.03333333333333333
+          ]
+        }
+      }
+    },
+    "12": {
+      "A": {
+        "frozen_A": {
+          "success_mean": 0.611111111111111,
+          "success_std": 0.10183501544346309,
+          "final_dist_mean": 0.12231486777050628,
+          "final_dist_std": 0.011041339901838006,
+          "success_per_seed": [
+            0.6333333333333333,
+            0.7,
+            0.5
+          ]
+        },
+        "written_tanh_shrunk": {
+          "success_mean": 0.611111111111111,
+          "success_std": 0.10183501544346309,
+          "final_dist_mean": 0.12231486777050628,
+          "final_dist_std": 0.011041339901838006,
+          "success_per_seed": [
+            0.6333333333333333,
+            0.7,
+            0.5
+          ]
+        },
+        "written_anchored": {
+          "success_mean": 0.6333333333333333,
+          "success_std": 0.033333333333333326,
+          "final_dist_mean": 0.09469374364448918,
+          "final_dist_std": 0.009604215340939587,
+          "success_per_seed": [
+            0.6666666666666666,
+            0.6333333333333333,
+            0.6
+          ]
+        },
+        "naive_B": {
+          "success_mean": 0.6,
+          "success_std": 0.09999999999999998,
+          "final_dist_mean": 0.1055353044014838,
+          "final_dist_std": 0.009789424250937288,
+          "success_per_seed": [
+            0.6,
+            0.5,
+            0.7
+          ]
+        },
+        "joint_oracle": {
+          "success_mean": 0.5666666666666665,
+          "success_std": 0.08819171036881966,
+          "final_dist_mean": 0.11798374735646777,
+          "final_dist_std": 0.024217447052126754,
+          "success_per_seed": [
+            0.6666666666666666,
+            0.5,
+            0.5333333333333333
+          ]
+        },
+        "true_sim": {
+          "success_mean": 1.0,
+          "success_std": 0.0,
+          "final_dist_mean": 0.014025403605774046,
+          "final_dist_std": 0.0009489745902321571,
+          "success_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "random": {
+          "success_mean": 0.011111111111111112,
+          "success_std": 0.019245008972987525,
+          "final_dist_mean": 0.46375686153769496,
+          "final_dist_std": 0.04243314256953708,
+          "success_per_seed": [
+            0.0,
+            0.03333333333333333,
+            0.0
+          ]
+        }
+      },
+      "B": {
+        "frozen_A": {
+          "success_mean": 0.7888888888888889,
+          "success_std": 0.09622504486493767,
+          "final_dist_mean": 0.09682238783894315,
+          "final_dist_std": 0.01819425585478599,
+          "success_per_seed": [
+            0.7333333333333333,
+            0.9,
+            0.7333333333333333
+          ]
+        },
+        "written_tanh_shrunk": {
+          "success_mean": 0.8444444444444444,
+          "success_std": 0.06938886664887108,
+          "final_dist_mean": 0.07078868983209961,
+          "final_dist_std": 0.010532326030151612,
+          "success_per_seed": [
+            0.9,
+            0.8666666666666667,
+            0.7666666666666667
+          ]
+        },
+        "written_anchored": {
+          "success_mean": 0.8444444444444444,
+          "success_std": 0.10183501544346316,
+          "final_dist_mean": 0.06982613093116218,
+          "final_dist_std": 0.019427804044770715,
+          "success_per_seed": [
+            0.8666666666666667,
+            0.9333333333333333,
+            0.7333333333333333
+          ]
+        },
+        "naive_B": {
+          "success_mean": 0.8111111111111112,
+          "success_std": 0.03849001794597504,
+          "final_dist_mean": 0.07277769731461174,
+          "final_dist_std": 0.008190621239957584,
+          "success_per_seed": [
+            0.8333333333333334,
+            0.7666666666666667,
+            0.8333333333333334
+          ]
+        },
+        "joint_oracle": {
+          "success_mean": 0.8444444444444446,
+          "success_std": 0.05091750772173154,
+          "final_dist_mean": 0.0725974608730111,
+          "final_dist_std": 0.0015512916713592046,
+          "success_per_seed": [
+            0.9,
+            0.8,
+            0.8333333333333334
+          ]
+        },
+        "true_sim": {
+          "success_mean": 1.0,
+          "success_std": 0.0,
+          "final_dist_mean": 0.019165849830541346,
+          "final_dist_std": 0.0009010521010163837,
+          "success_per_seed": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "random": {
+          "success_mean": 0.044444444444444446,
+          "success_std": 0.019245008972987525,
+          "final_dist_mean": 0.45263853582243124,
+          "final_dist_std": 0.04502799618304732,
+          "success_per_seed": [
+            0.03333333333333333,
+            0.06666666666666667,
+            0.03333333333333333
+          ]
+        }
+      }
+    }
+  },
+  "terminal_diag_H8": {
+    "A": {
+      "frozen_A": {
+        "success_mean": 0.21428571428571427,
+        "success_std": 0.07142857142857142,
+        "final_dist_mean": 0.21007159254735427,
+        "final_dist_std": 0.02320744212795335,
+        "success_per_seed": [
+          0.2857142857142857,
+          0.14285714285714285,
+          0.21428571428571427
+        ]
+      },
+      "written_tanh_shrunk": {
+        "success_mean": 0.21428571428571427,
+        "success_std": 0.07142857142857142,
+        "final_dist_mean": 0.21007159254735427,
+        "final_dist_std": 0.02320744212795335,
+        "success_per_seed": [
+          0.2857142857142857,
+          0.14285714285714285,
+          0.21428571428571427
+        ]
+      },
+      "written_anchored": {
+        "success_mean": 0.2619047619047619,
+        "success_std": 0.041239304942116126,
+        "final_dist_mean": 0.1590617987371626,
+        "final_dist_std": 0.016863068300678925,
+        "success_per_seed": [
+          0.2857142857142857,
+          0.2857142857142857,
+          0.21428571428571427
+        ]
+      },
+      "naive_B": {
+        "success_mean": 0.3333333333333333,
+        "success_std": 0.1486904285332952,
+        "final_dist_mean": 0.16295871954588662,
+        "final_dist_std": 0.013808796745144446,
+        "success_per_seed": [
+          0.21428571428571427,
+          0.2857142857142857,
+          0.5
+        ]
+      },
+      "joint_oracle": {
+        "success_mean": 0.42857142857142855,
+        "success_std": 0.0,
+        "final_dist_mean": 0.13548742922111637,
+        "final_dist_std": 0.019275180616035146,
+        "success_per_seed": [
+          0.42857142857142855,
+          0.42857142857142855,
+          0.42857142857142855
+        ]
+      },
+      "true_sim": {
+        "success_mean": 0.9523809523809524,
+        "success_std": 0.041239304942116105,
+        "final_dist_mean": 0.051732521858953294,
+        "final_dist_std": 0.004178357172788001,
+        "success_per_seed": [
+          1.0,
+          0.9285714285714286,
+          0.9285714285714286
+        ]
+      },
+      "random": {
+        "success_mean": 0.023809523809523808,
+        "success_std": 0.041239304942116126,
+        "final_dist_mean": 0.4592461665826184,
+        "final_dist_std": 0.034072491633142354,
+        "success_per_seed": [
+          0.0,
+          0.07142857142857142,
+          0.0
+        ]
+      }
+    },
+    "B": {
+      "frozen_A": {
+        "success_mean": 0.28571428571428575,
+        "success_std": 0.07142857142857144,
+        "final_dist_mean": 0.1548216775769279,
+        "final_dist_std": 0.01547295138244833,
+        "success_per_seed": [
+          0.2857142857142857,
+          0.21428571428571427,
+          0.35714285714285715
+        ]
+      },
+      "written_tanh_shrunk": {
+        "success_mean": 0.19047619047619047,
+        "success_std": 0.1486904285332952,
+        "final_dist_mean": 0.19408877938985825,
+        "final_dist_std": 0.042586362044736766,
+        "success_per_seed": [
+          0.14285714285714285,
+          0.35714285714285715,
+          0.07142857142857142
+        ]
+      },
+      "written_anchored": {
+        "success_mean": 0.38095238095238093,
+        "success_std": 0.17975796274454164,
+        "final_dist_mean": 0.1649667852713416,
+        "final_dist_std": 0.026445919729399605,
+        "success_per_seed": [
+          0.35714285714285715,
+          0.5714285714285714,
+          0.21428571428571427
+        ]
+      },
+      "naive_B": {
+        "success_mean": 0.16666666666666666,
+        "success_std": 0.041239304942116126,
+        "final_dist_mean": 0.18804592457378191,
+        "final_dist_std": 0.013779171707360502,
+        "success_per_seed": [
+          0.14285714285714285,
+          0.14285714285714285,
+          0.21428571428571427
+        ]
+      },
+      "joint_oracle": {
+        "success_mean": 0.11904761904761903,
+        "success_std": 0.1486904285332952,
+        "final_dist_mean": 0.20416443648615054,
+        "final_dist_std": 0.023452010862932304,
+        "success_per_seed": [
+          0.07142857142857142,
+          0.0,
+          0.2857142857142857
+        ]
+      },
+      "true_sim": {
+        "success_mean": 0.7380952380952381,
+        "success_std": 0.041239304942116105,
+        "final_dist_mean": 0.09549786280175404,
+        "final_dist_std": 0.019672038715109762,
+        "success_per_seed": [
+          0.7142857142857143,
+          0.7142857142857143,
+          0.7857142857142857
+        ]
+      },
+      "random": {
+        "success_mean": 0.07142857142857142,
+        "success_std": 0.07142857142857142,
+        "final_dist_mean": 0.4571392251444714,
+        "final_dist_std": 0.05019735982786847,
+        "success_per_seed": [
+          0.0,
+          0.14285714285714285,
+          0.07142857142857142
+        ]
+      }
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "n_episodes": 30,
+      "gammas": {
+        "tanh": 0.5,
+        "anchored": 1.0
+      },
+      "anchored_lam": 3.0,
+      "control": {
+        "8": {
+          "A": {
+            "frozen_A": {
+              "success": 0.7,
+              "final_dist": 0.12132734910895428
+            },
+            "written_tanh_shrunk": {
+              "success": 0.7,
+              "final_dist": 0.12132734910895428
+            },
+            "written_anchored": {
+              "success": 0.9,
+              "final_dist": 0.06155486370747288
+            },
+            "naive_B": {
+              "success": 0.8,
+              "final_dist": 0.08958283662796021
+            },
+            "joint_oracle": {
+              "success": 0.7333333333333333,
+              "final_dist": 0.09309725034981967
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.007597505130494634
+            },
+            "random": {
+              "success": 0.0,
+              "final_dist": 0.47742833346128466
+            }
+          },
+          "B": {
+            "frozen_A": {
+              "success": 0.7,
+              "final_dist": 0.12574621165792146
+            },
+            "written_tanh_shrunk": {
+              "success": 0.8,
+              "final_dist": 0.0644043330103159
+            },
+            "written_anchored": {
+              "success": 0.9,
+              "final_dist": 0.05669735549017787
+            },
+            "naive_B": {
+              "success": 0.7666666666666667,
+              "final_dist": 0.0642915823807319
+            },
+            "joint_oracle": {
+              "success": 1.0,
+              "final_dist": 0.04567501650502284
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.0162457598062853
+            },
+            "random": {
+              "success": 0.03333333333333333,
+              "final_dist": 0.4630135064323743
+            }
+          }
+        },
+        "12": {
+          "A": {
+            "frozen_A": {
+              "success": 0.6333333333333333,
+              "final_dist": 0.12101232502609491
+            },
+            "written_tanh_shrunk": {
+              "success": 0.6333333333333333,
+              "final_dist": 0.12101232502609491
+            },
+            "written_anchored": {
+              "success": 0.6666666666666666,
+              "final_dist": 0.08531232438981533
+            },
+            "naive_B": {
+              "success": 0.6,
+              "final_dist": 0.10287476386874914
+            },
+            "joint_oracle": {
+              "success": 0.6666666666666666,
+              "final_dist": 0.09393973834812641
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.013032918726094068
+            },
+            "random": {
+              "success": 0.0,
+              "final_dist": 0.47742833346128466
+            }
+          },
+          "B": {
+            "frozen_A": {
+              "success": 0.7333333333333333,
+              "final_dist": 0.09857127089053393
+            },
+            "written_tanh_shrunk": {
+              "success": 0.9,
+              "final_dist": 0.060230615005518
+            },
+            "written_anchored": {
+              "success": 0.8666666666666667,
+              "final_dist": 0.06289439198250572
+            },
+            "naive_B": {
+              "success": 0.8333333333333334,
+              "final_dist": 0.06371311376181742
+            },
+            "joint_oracle": {
+              "success": 0.9,
+              "final_dist": 0.07083501558129986
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.01945963022299111
+            },
+            "random": {
+              "success": 0.03333333333333333,
+              "final_dist": 0.4630135064323743
+            }
+          }
+        }
+      },
+      "terminal_diag_H8": {
+        "A": {
+          "frozen_A": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.18592491000890732
+          },
+          "written_tanh_shrunk": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.18592491000890732
+          },
+          "written_anchored": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.16160463408700057
+          },
+          "naive_B": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.17842493578791618
+          },
+          "joint_oracle": {
+            "success": 0.42857142857142855,
+            "final_dist": 0.11334085930138826
+          },
+          "true_sim": {
+            "success": 1.0,
+            "final_dist": 0.05039642924176795
+          },
+          "random": {
+            "success": 0.0,
+            "final_dist": 0.4985012539795467
+          }
+        },
+        "B": {
+          "frozen_A": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.16743938598249639
+          },
+          "written_tanh_shrunk": {
+            "success": 0.14285714285714285,
+            "final_dist": 0.2054994377706732
+          },
+          "written_anchored": {
+            "success": 0.35714285714285715,
+            "final_dist": 0.1557715923658439
+          },
+          "naive_B": {
+            "success": 0.14285714285714285,
+            "final_dist": 0.2039463390995349
+          },
+          "joint_oracle": {
+            "success": 0.07142857142857142,
+            "final_dist": 0.19184428307094745
+          },
+          "true_sim": {
+            "success": 0.7142857142857143,
+            "final_dist": 0.11426682477550847
+          },
+          "random": {
+            "success": 0.0,
+            "final_dist": 0.5150606419358935
+          }
+        }
+      },
+      "n_episodes_terminal": 14,
+      "seconds": 347.03970313072205
+    },
+    {
+      "seed": 1,
+      "n_episodes": 30,
+      "gammas": {
+        "tanh": 0.75,
+        "anchored": 1.0
+      },
+      "anchored_lam": 3.0,
+      "control": {
+        "8": {
+          "A": {
+            "frozen_A": {
+              "success": 0.6333333333333333,
+              "final_dist": 0.13832952175289392
+            },
+            "written_tanh_shrunk": {
+              "success": 0.6333333333333333,
+              "final_dist": 0.13832952175289392
+            },
+            "written_anchored": {
+              "success": 0.6666666666666666,
+              "final_dist": 0.08915398274548351
+            },
+            "naive_B": {
+              "success": 0.6,
+              "final_dist": 0.10231903418898583
+            },
+            "joint_oracle": {
+              "success": 0.6,
+              "final_dist": 0.11820737983410558
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.008099181909346952
+            },
+            "random": {
+              "success": 0.03333333333333333,
+              "final_dist": 0.4976690056423346
+            }
+          },
+          "B": {
+            "frozen_A": {
+              "success": 0.7333333333333333,
+              "final_dist": 0.1355482116458006
+            },
+            "written_tanh_shrunk": {
+              "success": 0.8333333333333334,
+              "final_dist": 0.06657091177379092
+            },
+            "written_anchored": {
+              "success": 0.9666666666666667,
+              "final_dist": 0.0519265104085207
+            },
+            "naive_B": {
+              "success": 0.7333333333333333,
+              "final_dist": 0.08281264013300339
+            },
+            "joint_oracle": {
+              "success": 0.9333333333333333,
+              "final_dist": 0.05668965702255567
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.013588777634625633
+            },
+            "random": {
+              "success": 0.06666666666666667,
+              "final_dist": 0.49157349864641825
+            }
+          }
+        },
+        "12": {
+          "A": {
+            "frozen_A": {
+              "success": 0.7,
+              "final_dist": 0.11198257307211558
+            },
+            "written_tanh_shrunk": {
+              "success": 0.7,
+              "final_dist": 0.11198257307211558
+            },
+            "written_anchored": {
+              "success": 0.6333333333333333,
+              "final_dist": 0.09426266824205716
+            },
+            "naive_B": {
+              "success": 0.5,
+              "final_dist": 0.11637998322645823
+            },
+            "joint_oracle": {
+              "success": 0.5,
+              "final_dist": 0.14237098395824432
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.014923868739667038
+            },
+            "random": {
+              "success": 0.03333333333333333,
+              "final_dist": 0.4976690056423346
+            }
+          },
+          "B": {
+            "frozen_A": {
+              "success": 0.9,
+              "final_dist": 0.07781684038539728
+            },
+            "written_tanh_shrunk": {
+              "success": 0.8666666666666667,
+              "final_dist": 0.0708403776710232
+            },
+            "written_anchored": {
+              "success": 0.9333333333333333,
+              "final_dist": 0.05481491144746542
+            },
+            "naive_B": {
+              "success": 0.7666666666666667,
+              "final_dist": 0.0796469251314799
+            },
+            "joint_oracle": {
+              "success": 0.8,
+              "final_dist": 0.07320147277787328
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.0198833465265731
+            },
+            "random": {
+              "success": 0.06666666666666667,
+              "final_dist": 0.49157349864641825
+            }
+          }
+        }
+      },
+      "terminal_diag_H8": {
+        "A": {
+          "frozen_A": {
+            "success": 0.14285714285714285,
+            "final_dist": 0.23220916065786565
+          },
+          "written_tanh_shrunk": {
+            "success": 0.14285714285714285,
+            "final_dist": 0.23220916065786565
+          },
+          "written_anchored": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.14107172191143036
+          },
+          "naive_B": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.15858418015497072
+          },
+          "joint_oracle": {
+            "success": 0.42857142857142855,
+            "final_dist": 0.14464246800967626
+          },
+          "true_sim": {
+            "success": 0.9285714285714286,
+            "final_dist": 0.04838561971804926
+          },
+          "random": {
+            "success": 0.07142857142857142,
+            "final_dist": 0.4373353639883654
+          }
+        },
+        "B": {
+          "frozen_A": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.15946760773658752
+          },
+          "written_tanh_shrunk": {
+            "success": 0.35714285714285715,
+            "final_dist": 0.14695947297981807
+          },
+          "written_anchored": {
+            "success": 0.5714285714285714,
+            "final_dist": 0.14434587679404234
+          },
+          "naive_B": {
+            "success": 0.14285714285714285,
+            "final_dist": 0.18059390038251877
+          },
+          "joint_oracle": {
+            "success": 0.0,
+            "final_dist": 0.23120888961212976
+          },
+          "true_sim": {
+            "success": 0.7142857142857143,
+            "final_dist": 0.09719416053433504
+          },
+          "random": {
+            "success": 0.14285714285714285,
+            "final_dist": 0.43007773799555643
+          }
+        }
+      },
+      "n_episodes_terminal": 14,
+      "seconds": 342.07697010040283
+    },
+    {
+      "seed": 2,
+      "n_episodes": 30,
+      "gammas": {
+        "tanh": 0.5,
+        "anchored": 1.0
+      },
+      "anchored_lam": 3.0,
+      "control": {
+        "8": {
+          "A": {
+            "frozen_A": {
+              "success": 0.7,
+              "final_dist": 0.11601025474568208
+            },
+            "written_tanh_shrunk": {
+              "success": 0.7,
+              "final_dist": 0.11601025474568208
+            },
+            "written_anchored": {
+              "success": 0.7,
+              "final_dist": 0.09061562780601283
+            },
+            "naive_B": {
+              "success": 0.8,
+              "final_dist": 0.08424099112550418
+            },
+            "joint_oracle": {
+              "success": 0.4666666666666667,
+              "final_dist": 0.11704137176275253
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.006677335432808225
+            },
+            "random": {
+              "success": 0.0,
+              "final_dist": 0.41617324550946555
+            }
+          },
+          "B": {
+            "frozen_A": {
+              "success": 0.7666666666666667,
+              "final_dist": 0.11126700475191077
+            },
+            "written_tanh_shrunk": {
+              "success": 0.8333333333333334,
+              "final_dist": 0.07850765138864517
+            },
+            "written_anchored": {
+              "success": 0.8333333333333334,
+              "final_dist": 0.06939761551717917
+            },
+            "naive_B": {
+              "success": 0.8,
+              "final_dist": 0.07427297712614139
+            },
+            "joint_oracle": {
+              "success": 0.9,
+              "final_dist": 0.062251294932017726
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.015605735002706449
+            },
+            "random": {
+              "success": 0.03333333333333333,
+              "final_dist": 0.40332860238850116
+            }
+          }
+        },
+        "12": {
+          "A": {
+            "frozen_A": {
+              "success": 0.5,
+              "final_dist": 0.13394970521330835
+            },
+            "written_tanh_shrunk": {
+              "success": 0.5,
+              "final_dist": 0.13394970521330835
+            },
+            "written_anchored": {
+              "success": 0.6,
+              "final_dist": 0.10450623830159506
+            },
+            "naive_B": {
+              "success": 0.7,
+              "final_dist": 0.09735116610924403
+            },
+            "joint_oracle": {
+              "success": 0.5333333333333333,
+              "final_dist": 0.1176405197630326
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.01411942335156103
+            },
+            "random": {
+              "success": 0.0,
+              "final_dist": 0.41617324550946555
+            }
+          },
+          "B": {
+            "frozen_A": {
+              "success": 0.7333333333333333,
+              "final_dist": 0.11407905224089822
+            },
+            "written_tanh_shrunk": {
+              "success": 0.7666666666666667,
+              "final_dist": 0.08129507681975762
+            },
+            "written_anchored": {
+              "success": 0.7333333333333333,
+              "final_dist": 0.09176908936351538
+            },
+            "naive_B": {
+              "success": 0.8333333333333334,
+              "final_dist": 0.0749730530505379
+            },
+            "joint_oracle": {
+              "success": 0.8333333333333334,
+              "final_dist": 0.07375589425986012
+            },
+            "true_sim": {
+              "success": 1.0,
+              "final_dist": 0.018154572742059828
+            },
+            "random": {
+              "success": 0.03333333333333333,
+              "final_dist": 0.40332860238850116
+            }
+          }
+        }
+      },
+      "terminal_diag_H8": {
+        "A": {
+          "frozen_A": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.21208070697528975
+          },
+          "written_tanh_shrunk": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.21208070697528975
+          },
+          "written_anchored": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.17450904021305697
+          },
+          "naive_B": {
+            "success": 0.5,
+            "final_dist": 0.151867042694773
+          },
+          "joint_oracle": {
+            "success": 0.42857142857142855,
+            "final_dist": 0.14847896035228456
+          },
+          "true_sim": {
+            "success": 0.9285714285714286,
+            "final_dist": 0.05641551661704268
+          },
+          "random": {
+            "success": 0.0,
+            "final_dist": 0.4419018817799432
+          }
+        },
+        "B": {
+          "frozen_A": {
+            "success": 0.35714285714285715,
+            "final_dist": 0.1375580390116998
+          },
+          "written_tanh_shrunk": {
+            "success": 0.07142857142857142,
+            "final_dist": 0.22980742741908347
+          },
+          "written_anchored": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.19478288665413857
+          },
+          "naive_B": {
+            "success": 0.21428571428571427,
+            "final_dist": 0.17959753423929214
+          },
+          "joint_oracle": {
+            "success": 0.2857142857142857,
+            "final_dist": 0.1894401367753744
+          },
+          "true_sim": {
+            "success": 0.7857142857142857,
+            "final_dist": 0.07503260309541863
+          },
+          "random": {
+            "success": 0.07142857142857142,
+            "final_dist": 0.4262792955019644
+          }
+        }
+      },
+      "n_episodes_terminal": 14,
+      "seconds": 356.45790815353394
+    }
+  ]
+}

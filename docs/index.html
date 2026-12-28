@@ -214,6 +214,8 @@
     <span style="color:#8ef0aa">0.86</span> at H=4 (A 0.69, frozen 0.60).<br>
     Exp 5 (A→B→C→A→B→C→A→B→C, online key): anchored online <span style="color:#8ef0aa">0.0296</span> stream MSE vs frozen 0.0633,
     static B 0.0324, static C 0.0332, oracle-label 0.0335.<br>
+    Exp 6 (long-horizon control, running-cost CEM): H=8 anchored write B <span style="color:#8ef0aa">0.90</span> vs frozen 0.73
+    / naive 0.77 / oracle 0.94, A 0.76 vs 0.68; H=12 all learned models plateau (~0.84 B, ~0.6 A; true_sim 1.00).<br>
     Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
   </div>
 
@@ -695,25 +697,116 @@
     </div>
   </section>
 
+  <!-- ============================================================ longhorizon -->
+  <section class="band" id="longhorizon">
+    <div class="wrap">
+      <div class="kicker">10 · Experiment 6 — longer-horizon control with a real CEM budget</div>
+      <h2 class="big">The H = 8 test was broken by its objective. Fixed: the write leads at H = 8, and every learned model saturates at H = 12.</h2>
+      <p class="sub">
+        Experiment 4 read “H = 8 control is under-powered”. The probe found something worse: CEM scored only the
+        <b>terminal position</b> after H steps, so with receding-horizon replanning the first action of an endpoint-only plan is arbitrary
+        (any loop back to the goal scores equally). Even the <b>true simulator</b> is capped at <b>0.74 ± 0.04</b> success on B at H = 8
+        (0.64–0.71 across budgets, 0.50–0.79 across planner RNG; 0.21–0.43 at H = 12). A <b>running stage cost</b> — sum of squared
+        probe-position errors over the horizon — restores true_sim to 1.00 at H = 8 and H = 12 for every budget tested.
+        Exp 6 uses that objective with a real budget: S = 128, 10 iters, top-16, 14 steps, 30 episodes/regime × 3 seeds,
+        same closed-form writes as Experiment 4 (anchored: B+A residuals, λ = 3, γ = 1; tanh: γ* = 0.5/0.75/0.5 per seed).
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>A · CEM goal-reaching success under the running stage cost (30 episodes/regime, 3 seeds; mean ± std over seeds; higher is better)</caption>
+          <thead><tr><th>Model used by CEM</th><th class="num">H=8 · A</th><th class="num">H=8 · B</th><th class="num">H=12 · A</th><th class="num">H=12 · B</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.68 ± 0.04</td><td class="num">0.73 ± 0.03</td><td class="num">0.61 ± 0.10</td><td class="num">0.79 ± 0.10</td></tr>
+            <tr><td class="name">written_tanh_shrunk (γ*)</td><td class="num">0.68 ± 0.04</td><td class="num">0.82 ± 0.02</td><td class="num">0.61 ± 0.10</td><td class="num">0.84 ± 0.07</td></tr>
+            <tr class="hi"><td class="name">written_anchored (γ = 1)</td><td class="num good">0.76 ± 0.13</td><td class="num good">0.90 ± 0.07</td><td class="num">0.63 ± 0.03</td><td class="num">0.84 ± 0.10</td></tr>
+            <tr><td class="name">naive_B (12 epochs)</td><td class="num">0.73 ± 0.12</td><td class="num">0.77 ± 0.03</td><td class="num">0.60 ± 0.10</td><td class="num">0.81 ± 0.04</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.60 ± 0.13</td><td class="num">0.94 ± 0.05</td><td class="num">0.57 ± 0.09</td><td class="num">0.84 ± 0.05</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+            <tr><td class="name">random</td><td class="num">0.01 ± 0.02</td><td class="num">0.04 ± 0.02</td><td class="num">0.01 ± 0.02</td><td class="num">0.04 ± 0.02</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>B · Mean final true distance to goal (lower is better) — the continuous metric; anchored beats frozen in 12/12 seed×horizon×regime cells</caption>
+          <thead><tr><th>Model used by CEM</th><th class="num">H=8 · A</th><th class="num">H=8 · B</th><th class="num">H=12 · A</th><th class="num">H=12 · B</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.125</td><td class="num">0.124</td><td class="num">0.122</td><td class="num">0.097</td></tr>
+            <tr><td class="name">written_tanh_shrunk</td><td class="num">0.125</td><td class="num">0.070</td><td class="num">0.122</td><td class="num">0.071</td></tr>
+            <tr class="hi"><td class="name">written_anchored</td><td class="num good">0.080</td><td class="num good">0.059</td><td class="num good">0.095</td><td class="num good">0.070</td></tr>
+            <tr><td class="name">naive_B (12 epochs)</td><td class="num">0.092</td><td class="num">0.074</td><td class="num">0.106</td><td class="num">0.073</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.109</td><td class="num">0.055</td><td class="num">0.118</td><td class="num">0.073</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">0.007</td><td class="num">0.015</td><td class="num">0.014</td><td class="num">0.019</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>C · Diagnostic: terminal-only cost, H = 8, same big budget (14 episodes/regime, 3 seeds; success) — the old objective caps true_sim and lets CEM exploit models</caption>
+          <thead><tr><th>Model used by CEM</th><th class="num">A</th><th class="num">B</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.21 ± 0.07</td><td class="num">0.29 ± 0.07</td></tr>
+            <tr><td class="name">written_tanh_shrunk</td><td class="num">0.21 ± 0.07</td><td class="num">0.19 ± 0.15</td></tr>
+            <tr><td class="name">written_anchored</td><td class="num">0.26 ± 0.04</td><td class="num">0.38 ± 0.18</td></tr>
+            <tr><td class="name">naive_B</td><td class="num">0.33 ± 0.15</td><td class="num">0.17 ± 0.04</td></tr>
+            <tr><td class="name">joint_oracle</td><td class="num">0.43 ± 0.00</td><td class="num bad">0.12 ± 0.15</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">0.95 ± 0.04</td><td class="num bad">0.74 ± 0.04</td></tr>
+            <tr><td class="name">random</td><td class="num">0.02 ± 0.04</td><td class="num">0.07 ± 0.07</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_longhorizon.png" alt="Experiment 6: running-cost CEM success at H=8 and H=12, and the terminal-cost diagnostic at H=8">
+        <figcaption><b>Experiment 6 — longer-horizon control with a real CEM budget (3 seeds).</b> Left: at H = 8 with a running stage cost the
+        anchored write is the best learned model overall (B 0.90, A 0.76; frozen 0.73 / 0.68; joint oracle 0.94 / 0.60). Middle: at H = 12
+        every learned model plateaus (B 0.84, A 0.57–0.63; true_sim 1.00). Right: same H = 8, same big budget, terminal-only cost — true_sim
+        itself is capped at 0.74 on B and the oracle gets exploited to 0.12.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-amber"><h3>1 · The objective was the bug</h3>
+          <p>Terminal-only cost caps even true_sim at <b>0.74 ± 0.04</b> on B at H = 8 (0.64–0.71 across budgets, 0.50–0.79 across RNG;
+          0.21–0.43 at H = 12) while a running stage cost gives true_sim <b>1.00</b> everywhere. Under terminal cost CEM exploits the
+          oracle model: 0.12 on B vs frozen 0.29. Exp 4's H = 8 row measured the objective, not model quality.</p></div>
+        <div class="card tone-green"><h3>2 · H = 8: anchored write is the best learned model</h3>
+          <p>B success <b>0.90 ± 0.07</b> (frozen 0.73 ± 0.03, naive_B 0.77 ± 0.03, tanh_shrunk 0.82 ± 0.02, joint oracle 0.94 ± 0.05);
+          A <b>0.76 ± 0.13</b> (frozen 0.68 ± 0.04, naive_B 0.73 ± 0.12, oracle 0.60). Per-seed anchored − frozen on B:
+          +0.20 / +0.23 / +0.07. Final distance: B 0.059 vs 0.124, A 0.080 vs 0.125. Zero epochs, one pass, 271 KB.</p></div>
+        <div class="card tone-cyan"><h3>3 · H = 12: all learned models plateau</h3>
+          <p>Success on B: anchored 0.84 = tanh_shrunk 0.84 = oracle 0.84, naive 0.81, frozen 0.79; on A: 0.63 vs 0.61 frozen / oracle 0.57;
+          true_sim 1.00. Final distance still favors the write in every seed (B 0.070 vs 0.097; A 0.095 vs 0.122). The oracle's 12-step
+          rollout MSE (0.611) is half the write's (1.235) yet H = 12 success is identical — the gap to true_sim is compounding error /
+          planner exploitation.</p></div>
+        <div class="card"><h3>4 · Caveats</h3>
+          <p>Toy puck world; 3 seeds; 30 episodes/regime (14 for the terminal diagnostic); the success threshold 0.12 is coarse (the oracle
+          has better final distance than frozen on A at H = 8 yet lower success, 0.60 vs 0.68); the running-cost objective was adopted
+          after the probe exposed the terminal-cost ceiling (both reported); the task is easy for a perfect model (true_sim 1.00) — the
+          learned-model ceiling at H = 12 is the open problem; no visual shift yet.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="next">
     <div class="wrap">
-      <div class="kicker">10 · Where the branch goes next</div>
-      <h2 class="big">Close the loop on the sequence — then the vision world and the action rung.</h2>
+      <div class="kicker">11 · Where the branch goes next</div>
+      <h2 class="big">Close the loop on the sequence — then the H = 12 gap, the vision world and the action rung.</h2>
       <ol class="next">
         <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
           all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
-        <li><b>Longer-horizon control with a real CEM budget</b> (H = 8–12, more samples/iters) using the anchored write —
-          H = 8 in Experiment 4 was under-powered.</li>
         <li><b>Control under the sequential stream</b> — close the loop on Experiment 5: CEM planning on A/B/C chunks with the
           surprise key + anchored writes; how many episodes after a switch does control recover?</li>
+        <li><b>The H = 12 gap</b> — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint
+          oracle whose rollouts are twice as accurate as the write's; try ensembles / uncertainty-penalised CEM / truncated effective
+          horizon to stop planner exploitation.</li>
         <li><b>Pixel-space vision world model</b> (moving-plate / LeWM / 360°-JEPA + SADL) and a <b>visual nuisance shift</b> —
           the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).</li>
         <li><b>Then the action rung (U4).</b> An INTACT-style intent→action law over an archived goal latent; CEM as verifier only.</li>
       </ol>
       <p class="sub" style="margin-top:22px;font-size:13px">
         Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>written_dynamics.py</code> (Exp 2) ·
-        <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) · <code>written_sequence.py</code> (Exp 5)
-        + probes · results in <code>results/written_*_report.json</code>.
+        <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) · <code>written_sequence.py</code> (Exp 5) ·
+        <code>written_longhorizon.py</code> (Exp 6) + probes · results in <code>results/written_*_report.json</code>.
       </p>
     </div>
   </section>

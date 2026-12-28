@@ -1,0 +1,49 @@
+
+=== true_sim H=8 (14 eps, 14 steps; same episodes seed 0) ===
+  S=48  it=5  topk=10 terminal: A=0.93 (dist 0.06)  B=0.64 (dist 0.11)  (0.2s)
+  S=48  it=5  topk=10 mixed   : A=1.00 (dist 0.05)  B=0.79 (dist 0.10)  (0.3s)
+  S=48  it=5  topk=10 run     : A=1.00 (dist 0.02)  B=1.00 (dist 0.02)  (0.3s)
+  S=128 it=10 topk=16 terminal: A=1.00 (dist 0.05)  B=0.71 (dist 0.11)  (0.5s)
+  S=128 it=10 topk=16 mixed   : A=1.00 (dist 0.03)  B=0.71 (dist 0.08)  (0.6s)
+  S=128 it=10 topk=16 run     : A=1.00 (dist 0.01)  B=1.00 (dist 0.02)  (0.6s)
+  S=256 it=10 topk=32 terminal: A=1.00 (dist 0.04)  B=0.71 (dist 0.09)  (0.6s)
+  S=256 it=10 topk=32 mixed   : A=1.00 (dist 0.02)  B=0.79 (dist 0.06)  (0.8s)
+  S=256 it=10 topk=32 run     : A=1.00 (dist 0.00)  B=1.00 (dist 0.01)  (0.8s)
+  S=256 it=15 topk=32 terminal: A=1.00 (dist 0.04)  B=0.71 (dist 0.10)  (0.9s)
+  S=256 it=15 topk=32 mixed   : A=1.00 (dist 0.02)  B=0.86 (dist 0.06)  (1.1s)
+  S=256 it=15 topk=32 run     : A=1.00 (dist 0.01)  B=1.00 (dist 0.01)  (1.1s)
+
+=== true_sim H=12 (14 eps, 14 steps; same episodes seed 0) ===
+  S=48  it=5  topk=10 terminal: A=0.14 (dist 0.15)  B=0.21 (dist 0.18)  (0.3s)
+  S=48  it=5  topk=10 mixed   : A=0.36 (dist 0.14)  B=0.36 (dist 0.15)  (0.4s)
+  S=48  it=5  topk=10 run     : A=1.00 (dist 0.02)  B=1.00 (dist 0.04)  (0.4s)
+  S=128 it=10 topk=16 terminal: A=0.43 (dist 0.12)  B=0.21 (dist 0.15)  (0.7s)
+  S=128 it=10 topk=16 mixed   : A=0.64 (dist 0.09)  B=0.50 (dist 0.14)  (0.9s)
+  S=128 it=10 topk=16 run     : A=1.00 (dist 0.02)  B=1.00 (dist 0.02)  (0.9s)
+  S=256 it=10 topk=32 terminal: A=0.50 (dist 0.12)  B=0.43 (dist 0.14)  (0.9s)
+  S=256 it=10 topk=32 mixed   : A=0.71 (dist 0.09)  B=0.64 (dist 0.11)  (1.1s)
+  S=256 it=10 topk=32 run     : A=1.00 (dist 0.01)  B=1.00 (dist 0.02)  (1.1s)
+  S=256 it=15 topk=32 terminal: A=0.57 (dist 0.13)  B=0.36 (dist 0.15)  (1.4s)
+  S=256 it=15 topk=32 mixed   : A=0.79 (dist 0.07)  B=0.64 (dist 0.10)  (1.7s)
+  S=256 it=15 topk=32 run     : A=1.00 (dist 0.01)  B=1.00 (dist 0.01)  (1.6s)
+
+=== RNG variance, true_sim H=8 (S=128 it=10 k=16 terminal) over 4 rng bases ===
+  A: [1.0, 1.0, 1.0, 1.0]
+  B: [0.7142857142857143, 0.7857142857142857, 0.6428571428571429, 0.5]
+
+=== joint_oracle diagnosis (seed 0) ===
+  oracle 1-step B MSE: 0.0276  frozen: 0.1207
+  ep 0: goal=(np.float32(0.51), np.float32(0.35)) final_dist=0.272 start=(np.float32(0.71), np.float32(0.72))
+    true pos : [(np.float32(0.69), np.float32(0.69)), (np.float32(0.67), np.float32(0.66)), (np.float32(0.65), np.float32(0.64)), (np.float32(0.61), np.float32(0.64)), (np.float32(0.57), np.float32(0.64)), (np.float32(0.56), np.float32(0.62)), (np.float32(0.56), np.float32(0.63)), (np.float32(0.56), np.float32(0.65)), (np.float32(0.54), np.float32(0.68)), (np.float32(0.52), np.float32(0.67)), (np.float32(0.53), np.float32(0.67)), (np.float32(0.52), np.float32(0.64)), (np.float32(0.52), np.float32(0.62)), (np.float32(0.56), np.float32(0.62))]
+    probe pos: [(np.float32(0.62), np.float32(0.63)), (np.float32(0.63), np.float32(0.62)), (np.float32(0.63), np.float32(0.63)), (np.float32(0.61), np.float32(0.63)), (np.float32(0.59), np.float32(0.64)), (np.float32(0.59), np.float32(0.65)), (np.float32(0.58), np.float32(0.65)), (np.float32(0.58), np.float32(0.65)), (np.float32(0.56), np.float32(0.65)), (np.float32(0.55), np.float32(0.65)), (np.float32(0.56), np.float32(0.65)), (np.float32(0.55), np.float32(0.65)), (np.float32(0.55), np.float32(0.65)), (np.float32(0.58), np.float32(0.65))]
+  ep 1: goal=(np.float32(0.44), np.float32(0.18)) final_dist=0.421 start=(np.float32(0.19), np.float32(0.42))
+    true pos : [(np.float32(0.19), np.float32(0.38)), (np.float32(0.18), np.float32(0.33)), (np.float32(0.15), np.float32(0.27)), (np.float32(0.12), np.float32(0.21)), (np.float32(0.08), np.float32(0.14)), (np.float32(0.05), np.float32(0.06)), (np.float32(0.04), np.float32(0.04)), (np.float32(0.04), np.float32(0.04)), (np.float32(0.06), np.float32(0.04)), (np.float32(0.05), np.float32(0.04)), (np.float32(0.04), np.float32(0.04)), (np.float32(0.04), np.float32(0.04)), (np.float32(0.04), np.float32(0.04)), (np.float32(0.04), np.float32(0.04))]
+    probe pos: [(np.float32(0.12), np.float32(0.4)), (np.float32(0.11), np.float32(0.37)), (np.float32(0.12), np.float32(0.32)), (np.float32(0.15), np.float32(0.18)), (np.float32(0.15), np.float32(0.09)), (np.float32(0.22), np.float32(0.24)), (np.float32(0.23), np.float32(0.27)), (np.float32(0.24), np.float32(0.27)), (np.float32(0.21), np.float32(0.25)), (np.float32(0.22), np.float32(0.26)), (np.float32(0.24), np.float32(0.27)), (np.float32(0.24), np.float32(0.28)), (np.float32(0.24), np.float32(0.28)), (np.float32(0.24), np.float32(0.28))]
+  ep 2: goal=(np.float32(0.61), np.float32(0.31)) final_dist=0.148 start=(np.float32(0.18), np.float32(0.85))
+    true pos : [(np.float32(0.18), np.float32(0.81)), (np.float32(0.2), np.float32(0.75)), (np.float32(0.22), np.float32(0.7)), (np.float32(0.26), np.float32(0.63)), (np.float32(0.27), np.float32(0.56)), (np.float32(0.31), np.float32(0.51)), (np.float32(0.31), np.float32(0.46)), (np.float32(0.31), np.float32(0.44)), (np.float32(0.32), np.float32(0.46)), (np.float32(0.34), np.float32(0.45)), (np.float32(0.36), np.float32(0.43)), (np.float32(0.41), np.float32(0.44)), (np.float32(0.45), np.float32(0.41)), (np.float32(0.47), np.float32(0.37))]
+    probe pos: [(np.float32(0.07), np.float32(0.84)), (np.float32(0.12), np.float32(0.74)), (np.float32(0.24), np.float32(0.69)), (np.float32(0.33), np.float32(0.67)), (np.float32(0.31), np.float32(0.6)), (np.float32(0.29), np.float32(0.5)), (np.float32(0.3), np.float32(0.43)), (np.float32(0.31), np.float32(0.41)), (np.float32(0.31), np.float32(0.42)), (np.float32(0.32), np.float32(0.41)), (np.float32(0.35), np.float32(0.4)), (np.float32(0.38), np.float32(0.41)), (np.float32(0.44), np.float32(0.42)), (np.float32(0.5), np.float32(0.4))]
+  ep 3: goal=(np.float32(0.78), np.float32(0.74)) final_dist=0.131 start=(np.float32(0.45), np.float32(0.83))
+    true pos : [(np.float32(0.5), np.float32(0.84)), (np.float32(0.55), np.float32(0.86)), (np.float32(0.61), np.float32(0.85)), (np.float32(0.65), np.float32(0.81)), (np.float32(0.67), np.float32(0.76)), (np.float32(0.67), np.float32(0.74)), (np.float32(0.66), np.float32(0.75)), (np.float32(0.66), np.float32(0.74)), (np.float32(0.69), np.float32(0.76)), (np.float32(0.71), np.float32(0.77)), (np.float32(0.73), np.float32(0.77)), (np.float32(0.76), np.float32(0.79)), (np.float32(0.8), np.float32(0.82)), (np.float32(0.85), np.float32(0.85))]
+    probe pos: [(np.float32(0.49), np.float32(0.89)), (np.float32(0.55), np.float32(0.9)), (np.float32(0.61), np.float32(0.88)), (np.float32(0.64), np.float32(0.83)), (np.float32(0.62), np.float32(0.73)), (np.float32(0.61), np.float32(0.69)), (np.float32(0.61), np.float32(0.7)), (np.float32(0.61), np.float32(0.68)), (np.float32(0.64), np.float32(0.72)), (np.float32(0.65), np.float32(0.71)), (np.float32(0.67), np.float32(0.7)), (np.float32(0.72), np.float32(0.74)), (np.float32(0.79), np.float32(0.81)), (np.float32(0.87), np.float32(0.93))]
+
+total 53.6s
