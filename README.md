@@ -37,6 +37,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 6 — longer-horizon control, properly posed — is in.** Experiment 4's H = 8 “everything is low” result was a broken objective, not just a small budget: a terminal-only cost caps even the true simulator at **0.74 ± 0.04** success on B at H = 8 (0.50–0.79 across planner RNG; 0.21–0.43 at H = 12 in the probe), because with receding-horizon replanning only the endpoint is scored. A **running stage cost** restores true_sim to 1.00 at both horizons. With that objective (S = 128, 10 iters, top-16, 30 episodes/regime, 3 seeds), at H = 8 the anchored write is the best learned model overall: **B 0.90 ± 0.07** (frozen 0.73, naive 0.77, joint oracle 0.94) and **A 0.76 ± 0.13** (frozen 0.68, naive 0.73, oracle 0.60); final distance improves in every seed. At **H = 12** the write advantage vanishes into noise on thresholded success — all learned models plateau at **0.84** on B and 0.57–0.63 on A while true_sim is 1.00 (final distance still favors the write in every seed).
 
+**Experiment 7 — closed-loop control on the sequential A→B→C stream with the online key — is in.** One 9-chunk stream (3 cycles × A 12 → B 12 → C 12 episodes; 108 episodes/seed, 14 CEM steps each, running-cost H = 8, no labels) shows the surprise-keyed controller tracking the shifted regimes: goal-reaching **B 0.90 / C 0.87** vs frozen_A 0.81 / 0.80, final distance B 0.058–0.063 vs 0.104 and C 0.065 vs 0.087 (better in every seed), and the key switches within an episode (own writes: first correct hypothesis after **8.2** transitions on average). **But the old regime pays:** on A the key selects write hypotheses whose one-step prediction error is lower than `P_A`'s yet which control worse, so A success drops to **0.74 vs 0.81**; overall it is 0.836 vs 0.802 frozen and 0.855 / 0.852 for the label oracles. Prediction-optimal selection is not control-optimal selection.
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -134,6 +136,8 @@ Atelier W — The Written Hand/
 │   ├── written_longhorizon.py             ← Experiment 6 (3 seeds; H=8/12 CEM control, running stage cost)
 │   ├── written_longhorizon_probe.py       ← objective probe (terminal vs running cost, budgets, RNG; seed 0)
 │   ├── make_figure_longhorizon.py         ← Experiment 6 figure
+│   ├── written_stream_control.py          ← Experiment 7 (3 seeds; closed-loop A→B→C stream, online/oracle key)
+│   ├── make_figure_stream_control.py      ← Experiment 7 figure
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
 │   ├── make_figure_control.py             ← Experiment 3 figure
@@ -168,7 +172,11 @@ Atelier W — The Written Hand/
     ├── written_longhorizon_summary.csv
     ├── written_longhorizon_probe.log
     ├── run_longhorizon_3seeds.log
-    └── fig_written_longhorizon.png
+    ├── fig_written_longhorizon.png
+    ├── written_stream_control_report.json
+    ├── written_stream_control_summary.csv
+    ├── run_stream_control_3seeds.log
+    └── fig_written_stream_control.png
 ```
 
 ### Run it
@@ -506,6 +514,89 @@ Outputs: `results/written_longhorizon_report.json`, `results/written_longhorizon
 
 ---
 
+## Experiment 7 — Closed-loop control on the A→B→C stream with the online surprise key
+
+*Script:* `experiments/written_stream_control.py` · 3 seeds · ~12.7 min on MPS · figure: `experiments/make_figure_stream_control.py`.
+Experiment 5 showed the surprise key tracks sequential regimes in prediction; Experiment 6 showed the anchored write controls best at H = 8 when the regime is known. This closes the loop: can one controller track a changing world with no labels, and how fast does control recover after a switch?
+
+### Method
+
+- **Stream:** 3 cycles × (A 12 eps → B 12 → C 12) = 9 chunks, **108 episodes per seed**, 14 control steps each, 3 seeds. Regimes: A (0.90, 0.18, 0.12), B (0.65, 0.45, 0.12), C (0.80, 0.30, 0.12).
+- **Hypotheses and writes:** for each write family, three transition models — A = `P_A`; B = `P_A + φ M_B`; C = `P_A + φ M_C` (tanh2048 features). `anchored` fits on regime + A residuals, `own` on that regime only (Exp 5 `fit_write`; λ = 3 all seeds in every case).
+- **Online key:** causal EWMA (α = 0.2) of each hypothesis' prediction error on the transitions the controller itself produces (13 scored transitions per episode; first action unscored; scores start in A as in Exp 5). The chosen hypothesis plans the next action with **running-cost CEM** (H = 8, S = 128, 10 iters, top-16 — the Exp 6 planner).
+- **Arms:** `frozen_A` (P_A always); `online_anchored`, `online_own`; `oracle_anchored`, `oracle_own` (label key: true regime's hypothesis); `true_sim`; `random`.
+
+### Results (3 seeds, 108 episodes/seed; mean ± std over seeds)
+
+**Goal-reaching success (final true distance < 0.12):**
+
+| Arm | Overall | A | B | C | Mean final distance |
+|---|---:|---:|---:|---:|---:|
+| frozen_A | 0.802 ± 0.023 | 0.81 ± 0.10 | 0.81 ± 0.07 | 0.80 ± 0.06 | 0.099 ± 0.007 |
+| online_anchored | 0.836 ± 0.066 | 0.74 ± 0.14 | **0.90 ± 0.08** | **0.87 ± 0.06** | **0.074 ± 0.009** |
+| oracle_anchored | 0.855 ± 0.069 | 0.81 ± 0.10 | 0.88 ± 0.06 | 0.88 ± 0.10 | 0.077 ± 0.014 |
+| online_own | 0.836 ± 0.054 | 0.74 ± 0.11 | **0.90 ± 0.06** | **0.87 ± 0.06** | 0.080 ± 0.011 |
+| oracle_own | 0.852 ± 0.064 | 0.81 ± 0.10 | 0.88 ± 0.04 | 0.87 ± 0.07 | 0.078 ± 0.012 |
+| true_sim | 1.000 | 1.00 | 1.00 | 1.00 | 0.012 |
+| random | 0.037 ± 0.019 | 0.01 | 0.04 | 0.06 | 0.478 |
+
+**Mean final true distance by regime (lower is better):**
+
+| Arm | A | B | C | Overall |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.107 ± 0.031 | 0.104 ± 0.034 | 0.087 ± 0.008 | 0.099 ± 0.007 |
+| online_anchored | 0.099 ± 0.029 | **0.058 ± 0.014** | **0.065 ± 0.004** | **0.074 ± 0.009** |
+| oracle_anchored | 0.107 ± 0.031 | 0.062 ± 0.013 | 0.062 ± 0.011 | 0.077 ± 0.014 |
+| online_own | 0.112 ± 0.031 | 0.063 ± 0.008 | 0.065 ± 0.004 | 0.080 ± 0.011 |
+| oracle_own | 0.107 ± 0.031 | 0.063 ± 0.006 | 0.066 ± 0.006 | 0.078 ± 0.012 |
+| true_sim | 0.008 | 0.016 | 0.011 | 0.012 |
+
+**Key tracking and recovery after the 8 switches (per seed; pooled over switches):**
+
+| Keyed arm | Key acc (step) | Key acc (episode majority) | Steps to first correct hypothesis | Majority-correct episode* |
+|---|---:|---:|---:|---:|
+| online_own | 0.74 ± 0.03 | 0.78 ± 0.04 | 8.2 (max 28) | 0.62 (max 2) |
+| online_anchored | 0.53 ± 0.01 | 0.54 ± 0.02 | 42.0 (incl. 168 = never) | 3.96 (two never per seed) |
+
+*0 = the first episode after the switch already has the correct-majority hypothesis.
+
+**Success by episode position after a switch (mean over 8 switches × 3 seeds):**
+
+| Window | frozen_A | online_anchored | oracle_anchored | online_own | oracle_own |
+|---|---:|---:|---:|---:|---:|
+| episode 1 | 0.875 | 0.917 | 0.917 | 0.875 | 0.875 |
+| episode 2 | 0.833 | 0.667 | 0.792 | 0.875 | 0.833 |
+| episodes 3–12 | 0.800 | 0.846 | 0.871 | 0.842 | 0.867 |
+
+**Which hypothesis the online key picks, by true regime (fraction of control steps):**
+
+| True regime | online_anchored → A / B / C | online_own → A / B / C |
+|---|---|---|
+| A | 18% / 2% / **80%** | 51% / 0% / **49%** |
+| B | 0% / **94%** / 6% | 1% / **79%** / 21% |
+| C | 0% / 54% / 46% | 0% / 8% / **92%** |
+
+![Experiment 7 figure](results/fig_written_stream_control.png)
+
+### What it says
+
+1. **The loop closes on the shifted regimes — the surprise key controls B and C well above frozen.** With no labels, online key + anchored/own writes reach **B 0.90 / C 0.87** vs frozen_A 0.81 / 0.80. Final distance on B drops 0.104 → 0.058 (anchored) / 0.063 (own), on C 0.087 → 0.065 — better than frozen_A in **every seed** on both regimes. On B/C the online controller matches or slightly beats the label oracle (B 0.90 vs 0.88; C 0.87 vs 0.88).
+2. **Overall gain is small and seed-inconsistent — because regime A pays for it.** Overall 0.836 vs 0.802 frozen (+0.034; per-seed +0.10 / −0.05 / +0.05 anchored, +0.09 / −0.01 / +0.02 own). The entire loss is on A: **0.74 vs 0.81** (anchored per-seed −0.06 / −0.17 / +0.03; own −0.06 / −0.06 / −0.08). The key picks a write hypothesis on A 80% of steps (anchored: C write) or 49% (own: C write) because its one-step prediction error is lower than `P_A`'s on A (Exp 5 table) — but it controls no better (own write: final distance on A 0.112 vs 0.107 frozen, worse in every seed; anchored: 0.099 vs 0.107, better in every seed, yet thresholded success lower). The label oracle keeps `P_A` on A and gets 0.81 (identical to frozen_A on A by construction); this explains the whole online−oracle gap (overall −0.019 anchored / −0.016 own; on A −0.065 both; on B +0.019; on C ≈ 0).
+3. **Recovery after a switch is within an episode.** Own writes: the surprise key picks the new regime's hypothesis after **8.2 transitions on average** (max 28; 13 scored transitions per episode) and the majority hypothesis is right from the **first episode after the switch** (mean index 0.62, max 2). Anchored writes: label-matching is again the wrong metric (Exp 5) — on B it picks the B write 94% of steps, but on C the anchored B and C writes are nearly tied (54% / 46%) and on A it prefers the anchored C write (80%). First-episode-after-switch success is 0.917 (anchored) / 0.875 (own) vs 0.917 / 0.875 for the label oracles and 0.875 for frozen_A — **no control transient beyond noise**.
+4. **Prediction-optimal selection is not control-optimal selection.** The surprise key chooses the lowest one-step error hypothesis; on A that is a write, not `P_A`, and control gets slightly worse (0.74 vs 0.81) even though prediction MSE is lower. A control-aware key (select by receding-horizon planning cost or validation success, or guard the old regime) is the obvious next fix.
+5. **Caveats.** Toy puck world; 3 seeds; one stream schedule (3 cycles × 12 eps/chunk), α = 0.2, one planner budget (H = 8, S = 128, 10 iters, top-16); per-regime n = 108 episodes per arm (36/seed) so seed stds are large (e.g. online A ±0.14); the success threshold 0.12 is coarse (online anchored has better final distance on A than frozen but lower thresholded success); label-key accuracy is not meaningful for anchored writes; every learned model remains far below true_sim 1.00 (planner exploitation / compounding error, Exp 6).
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_stream_control.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/make_figure_stream_control.py
+```
+
+Outputs: `results/written_stream_control_report.json`, `results/written_stream_control_summary.csv`, `results/run_stream_control_3seeds.log`, `results/fig_written_stream_control.png`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -516,10 +607,10 @@ Outputs: `results/written_longhorizon_report.json`, `results/written_longhorizon
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A with the online surprise key (Exp 5), and now **longer-horizon control is properly posed** (Exp 6: running stage cost restores true_sim 1.00; H = 8 anchored write best learned model, B 0.90 vs frozen 0.73 and oracle 0.94; H = 12 all learned models plateau at 0.84 on B vs true_sim 1.00).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A in prediction with the online surprise key (Exp 5), longer-horizon control properly posed (Exp 6), and now **closed-loop control on the sequential stream** (Exp 7: online keyed control B 0.90 / C 0.87 vs frozen 0.81 / 0.80, final distance better in every seed, switching within an episode; overall 0.836 vs 0.802 because prediction-optimal selection mis-picks on A — 0.74 vs 0.81).
 
 1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain “gap avoided”.
-2. **Control under the sequential stream** — close the loop on Exp 5: CEM planning on A/B/C chunks with the surprise key + anchored writes; how many episodes after a switch does control recover?
+2. **A control-aware key** — Exp 7 shows selecting hypotheses by one-step prediction error is not control-optimal: it picks writes on A and loses 0.07 success there. Select by receding-horizon planning cost / validation success, or gate writes with an old-regime guard; does online control then beat frozen_A overall?
 3. **The H = 12 gap** — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint oracle whose rollouts are twice as accurate as the write's. Try ensembles / uncertainty-penalised CEM / truncated effective horizon to stop planner exploitation.
 4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
 5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.

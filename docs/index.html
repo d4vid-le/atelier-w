@@ -216,6 +216,8 @@
     static B 0.0324, static C 0.0332, oracle-label 0.0335.<br>
     Exp 6 (long-horizon control, running-cost CEM): H=8 anchored write B <span style="color:#8ef0aa">0.90</span> vs frozen 0.73
     / naive 0.77 / oracle 0.94, A 0.76 vs 0.68; H=12 all learned models plateau (~0.84 B, ~0.6 A; true_sim 1.00).<br>
+    Exp 7 (control on the A→B→C stream, online key): B <span style="color:#8ef0aa">0.90</span> / C 0.87 vs frozen 0.81 / 0.80,
+    but A 0.74 vs 0.81; overall 0.836 vs 0.802 (label oracle 0.855) — prediction-optimal key mis-picks on A.<br>
     Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
   </div>
 
@@ -787,15 +789,108 @@
     </div>
   </section>
 
+  <!-- ============================================================ streamcontrol -->
+  <section class="band" id="streamcontrol">
+    <div class="wrap">
+      <div class="kicker">11 · Experiment 7 — control on the sequential A→B→C stream with the online key</div>
+      <h2 class="big">The loop closes on B and C — and on the old regime A the surprise key outsmarts itself.</h2>
+      <p class="sub">
+        Experiment 5 showed the surprise key tracks sequential regimes in prediction; Experiment 6 showed which write controls best
+        at H = 8. This closes the loop: one 9-chunk stream (3 cycles × A 12 → B 12 → C 12 episodes; 108 episodes/seed, 14 CEM
+        steps each, running-cost H = 8, S = 128, 10 iters, top-16, 3 seeds, <b>no regime labels</b>). Each write family has three
+        hypotheses — A = <code>P<sub>A</sub></code>, B = <code>P<sub>A</sub> + φM<sub>B</sub></code>,
+        C = <code>P<sub>A</sub> + φM<sub>C</sub></code>; <code>anchored</code> fits on regime + A residuals, <code>own</code> on that
+        regime only (λ = 3 everywhere). The chosen hypothesis plans the next action and is scored causally by an EWMA (α = 0.2) of
+        its one-step prediction error on the transitions the controller itself produces.
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>A · Goal-reaching success (final true distance &lt; 0.12) — stream pooled and by regime (108 episodes/arm/regime, 3 seeds; mean ± std over seeds)</caption>
+          <thead><tr><th>Arm</th><th class="num">Overall</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Mean final dist</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.802 ± 0.023</td><td class="num">0.81 ± 0.10</td><td class="num">0.81 ± 0.07</td><td class="num">0.80 ± 0.06</td><td class="num">0.099 ± 0.007</td></tr>
+            <tr class="hi"><td class="name">online_anchored</td><td class="num">0.836 ± 0.066</td><td class="num bad">0.74 ± 0.14</td><td class="num good">0.90 ± 0.08</td><td class="num good">0.87 ± 0.06</td><td class="num good">0.074 ± 0.009</td></tr>
+            <tr><td class="name">oracle_anchored</td><td class="num">0.855 ± 0.069</td><td class="num">0.81 ± 0.10</td><td class="num">0.88 ± 0.06</td><td class="num">0.88 ± 0.10</td><td class="num">0.077 ± 0.014</td></tr>
+            <tr class="hi"><td class="name">online_own</td><td class="num">0.836 ± 0.054</td><td class="num bad">0.74 ± 0.11</td><td class="num good">0.90 ± 0.06</td><td class="num good">0.87 ± 0.06</td><td class="num">0.080 ± 0.011</td></tr>
+            <tr><td class="name">oracle_own</td><td class="num">0.852 ± 0.064</td><td class="num">0.81 ± 0.10</td><td class="num">0.88 ± 0.04</td><td class="num">0.87 ± 0.07</td><td class="num">0.078 ± 0.012</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">1.000</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.012</td></tr>
+            <tr><td class="name">random</td><td class="num">0.037 ± 0.019</td><td class="num">0.01</td><td class="num">0.04</td><td class="num">0.06</td><td class="num">0.478</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>B · Mean final true distance by regime (lower is better) — the online writes beat frozen_A on B and C in every seed</caption>
+          <thead><tr><th>Arm</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Overall</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.107 ± 0.031</td><td class="num">0.104 ± 0.034</td><td class="num">0.087 ± 0.008</td><td class="num">0.099 ± 0.007</td></tr>
+            <tr class="hi"><td class="name">online_anchored</td><td class="num">0.099 ± 0.029</td><td class="num good">0.058 ± 0.014</td><td class="num good">0.065 ± 0.004</td><td class="num good">0.074 ± 0.009</td></tr>
+            <tr><td class="name">oracle_anchored</td><td class="num">0.107 ± 0.031</td><td class="num">0.062 ± 0.013</td><td class="num">0.062 ± 0.011</td><td class="num">0.077 ± 0.014</td></tr>
+            <tr class="hi"><td class="name">online_own</td><td class="num bad">0.112 ± 0.031</td><td class="num good">0.063 ± 0.008</td><td class="num good">0.065 ± 0.004</td><td class="num">0.080 ± 0.011</td></tr>
+            <tr><td class="name">oracle_own</td><td class="num">0.107 ± 0.031</td><td class="num">0.063 ± 0.006</td><td class="num">0.066 ± 0.006</td><td class="num">0.078 ± 0.012</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">0.008</td><td class="num">0.016</td><td class="num">0.011</td><td class="num">0.012</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>C · Key tracking after the 8 switches — and which hypothesis the online key actually picks, by true regime (fraction of control steps)</caption>
+          <thead><tr><th>Keyed arm</th><th class="num">Key acc (step)</th><th class="num">First correct hyp. (steps)</th><th class="num">Majority-correct episode*</th><th class="num">picks on A</th><th class="num">picks on B</th><th class="num">picks on C</th></tr></thead>
+          <tbody>
+            <tr class="hi"><td class="name">online_own</td><td class="num">0.74 ± 0.03</td><td class="num">8.2 (max 28)</td><td class="num">0.62 (max 2)</td><td class="num">A 51% · C 49%</td><td class="num">B 79% · C 21%</td><td class="num">C 92% · B 8%</td></tr>
+            <tr><td class="name">online_anchored</td><td class="num">0.53 ± 0.01</td><td class="num">42.0 (incl. never)</td><td class="num">3.96 (2 never)</td><td class="num">C 80% · A 18%</td><td class="num">B 94% · C 6%</td><td class="num">B 54% · C 46%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:4px;font-size:12.5px">
+        *0 = the first episode after the switch already has the correct-majority hypothesis (13 scored transitions per episode; first action unscored).
+        Success by episode position after a switch — episode 1: 0.917 anchored / 0.875 own vs 0.917 / 0.875 for the label oracles and 0.875 frozen_A;
+        episodes 3–12: 0.846 / 0.842 online vs 0.871 / 0.867 oracle and 0.800 frozen — no control transient beyond noise.
+      </p>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_stream_control.png" alt="Experiment 7: recovery after a switch, success by regime, and success by chunk along the A-B-C stream">
+        <figcaption><b>Experiment 7 — closed-loop control on the A→B→C stream with the online key (3 seeds).</b> Left: success by episode
+        position after the 8 switches (binned) — no transient beyond noise. Middle: success by regime — online writes lift B 0.90 and
+        C 0.87 vs frozen 0.81 / 0.80 but lose on A (0.74 vs 0.81). Right: chunk-by-chunk success over the 3 cycles; true_sim is 1.00 throughout.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-green"><h3>1 · The loop closes on the shifted regimes</h3>
+          <p>With no labels, online key + anchored/own writes reach <b>B 0.90 / C 0.87</b> vs frozen_A 0.81 / 0.80. Final distance
+          on B drops 0.104 → 0.058 (anchored) / 0.063 (own), on C 0.087 → 0.065 — better than frozen in <b>every seed</b> on both
+          regimes. On B/C the online controller matches or slightly beats the label oracle (B 0.90 vs 0.88; C 0.87 vs 0.88).</p></div>
+        <div class="card tone-amber"><h3>2 · The old regime A pays for it</h3>
+          <p>Overall 0.836 vs 0.802 frozen (+0.034; per-seed +0.10 / −0.05 / +0.05 anchored, +0.09 / −0.01 / +0.02 own). The whole
+          loss is on A: <b>0.74 vs 0.81</b>. The key picks a write hypothesis on A 80% of steps (anchored C write) or 49% (own C write)
+          because its one-step error is lower than <code>P<sub>A</sub></code>'s — but it controls no better (own: A distance 0.112 vs
+          0.107, worse in every seed; anchored: 0.099 better in every seed but success lower). The label oracle keeps <code>P<sub>A</sub></code>
+          on A (0.81); the online−oracle gap is entirely A (−0.065; B +0.019; C ≈ 0).</p></div>
+        <div class="card tone-cyan"><h3>3 · Recovery is within an episode</h3>
+          <p>Own writes: the surprise key picks the new regime's hypothesis after <b>8.2 transitions</b> on average (max 28) and the
+          majority hypothesis is right from the <b>first episode after the switch</b> (mean index 0.62, max 2). Anchored writes:
+          label-matching is not the right metric — on B it picks B 94%, on C the anchored B/C writes are nearly tied (54% / 46%), on A
+          it prefers anchored C 80%. First-episode-after-switch success is 0.917 anchored / 0.875 own — same as the label oracles.</p></div>
+        <div class="card"><h3>4 · Prediction-optimal is not control-optimal</h3>
+          <p>The surprise key selects the lowest one-step error hypothesis; on A that is a write, not <code>P<sub>A</sub></code>, and
+          control gets slightly worse (0.74 vs 0.81) even though prediction MSE is lower. A control-aware key (select by receding-horizon
+          planning cost / validation success, or guard the old regime) is the next fix. Caveats: toy world; 3 seeds; one stream
+          (3 × 12 eps/chunk), α = 0.2, H = 8 / S = 128 / 10 iters; per-regime n = 108 eps/arm (36/seed) so seed stds are large; threshold
+          0.12 is coarse; every learned model remains far below true_sim 1.00.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="next">
     <div class="wrap">
-      <div class="kicker">11 · Where the branch goes next</div>
-      <h2 class="big">Close the loop on the sequence — then the H = 12 gap, the vision world and the action rung.</h2>
+      <div class="kicker">12 · Where the branch goes next</div>
+      <h2 class="big">A control-aware key — then the H = 12 gap, the vision world and the action rung.</h2>
       <ol class="next">
         <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
           all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
-        <li><b>Control under the sequential stream</b> — close the loop on Experiment 5: CEM planning on A/B/C chunks with the
-          surprise key + anchored writes; how many episodes after a switch does control recover?</li>
+        <li><b>A control-aware key</b> — Experiment 7 shows selecting hypotheses by one-step prediction error is not control-optimal:
+          it picks writes on A and loses 0.07 success there. Select by receding-horizon planning cost / validation success, or gate
+          writes with an old-regime guard; does online control then beat frozen_A overall?</li>
         <li><b>The H = 12 gap</b> — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint
           oracle whose rollouts are twice as accurate as the write's; try ensembles / uncertainty-penalised CEM / truncated effective
           horizon to stop planner exploitation.</li>
@@ -806,7 +901,8 @@
       <p class="sub" style="margin-top:22px;font-size:13px">
         Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>written_dynamics.py</code> (Exp 2) ·
         <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) · <code>written_sequence.py</code> (Exp 5) ·
-        <code>written_longhorizon.py</code> (Exp 6) + probes · results in <code>results/written_*_report.json</code>.
+        <code>written_longhorizon.py</code> (Exp 6) · <code>written_stream_control.py</code> (Exp 7) + probes · results in
+        <code>results/written_*_report.json</code>.
       </p>
     </div>
   </section>

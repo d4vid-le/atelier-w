@@ -1,0 +1,61 @@
+[written_stream_control] device=mps seeds=[0, 1, 2] chunks=[('A', 12), ('B', 12), ('C', 12), ('A', 12), ('B', 12), ('C', 12), ('A', 12), ('B', 12), ('C', 12)] alpha=0.2 planner=H8/S128/it10/top16/running-cost
+[written_stream_control] seed 0
+  [seed 0] academy 11.7s
+  [seed 0] models ready 32.8s (quad lam=1.0, tanh lam=1.0)
+  [seed 0] writes: own B/C lam=3/3  anchored B/C lam=3/3
+  [seed 0] frozen_A         success=0.806 dist=0.105 by_regime={'A': 0.917, 'B': 0.722, 'C': 0.778} (37.6s)
+  [seed 0] online_anchored  success=0.907 dist=0.064 by_regime={'A': 0.861, 'B': 0.944, 'C': 0.917} key_acc=0.52 delay_eps=[0, 1, 12, 1, 3, 12, 0, 9] delay_steps=[2, 12, 121, 8, 5, 73, 4, 35] (47.1s)
+  [seed 0] oracle_anchored  success=0.935 dist=0.061 by_regime={'A': 0.917, 'B': 0.917, 'C': 0.972} key_acc=1.00 delay_eps=[0, 0, 0, 0, 0, 0, 0, 0] delay_steps=[0, 0, 0, 0, 0, 0, 0, 0] (43.2s)
+  [seed 0] online_own       success=0.898 dist=0.068 by_regime={'A': 0.861, 'B': 0.917, 'C': 0.917} key_acc=0.77 delay_eps=[0, 0, 0, 1, 0, 1, 1, 0] delay_steps=[3, 4, 7, 10, 4, 12, 16, 0] (45.7s)
+  [seed 0] oracle_own       success=0.926 dist=0.065 by_regime={'A': 0.917, 'B': 0.917, 'C': 0.944} key_acc=1.00 delay_eps=[0, 0, 0, 0, 0, 0, 0, 0] delay_steps=[0, 0, 0, 0, 0, 0, 0, 0] (42.8s)
+  [seed 0] true_sim         success=1.000 dist=0.012 by_regime={'A': 1.0, 'B': 1.0, 'C': 1.0} (2.4s)
+  [seed 0] random           success=0.037 dist=0.470 by_regime={'A': 0.0, 'B': 0.028, 'C': 0.083} (0.0s)
+  [seed 0] total 255.2s
+[written_stream_control] seed 1
+  [seed 1] academy 10.7s
+  [seed 1] models ready 28.8s (quad lam=1.0, tanh lam=1.0)
+  [seed 1] writes: own B/C lam=3/3  anchored B/C lam=3/3
+  [seed 1] frozen_A         success=0.824 dist=0.102 by_regime={'A': 0.75, 'B': 0.861, 'C': 0.861} (37.7s)
+  [seed 1] online_anchored  success=0.778 dist=0.082 by_regime={'A': 0.583, 'B': 0.944, 'C': 0.806} key_acc=0.54 delay_eps=[0, 0, 12, 0, 1, 12, 0, 1] delay_steps=[3, 6, 168, 5, 3, 168, 4, 11] (46.8s)
+  [seed 1] oracle_anchored  success=0.815 dist=0.087 by_regime={'A': 0.75, 'B': 0.917, 'C': 0.778} key_acc=1.00 delay_eps=[0, 0, 0, 0, 0, 0, 0, 0] delay_steps=[0, 0, 0, 0, 0, 0, 0, 0] (42.8s)
+  [seed 1] online_own       success=0.815 dist=0.089 by_regime={'A': 0.694, 'B': 0.944, 'C': 0.806} key_acc=0.75 delay_eps=[0, 0, 2, 1, 0, 0, 1, 0] delay_steps=[8, 3, 28, 8, 2, 7, 9, 2] (45.7s)
+  [seed 1] oracle_own       success=0.815 dist=0.090 by_regime={'A': 0.75, 'B': 0.889, 'C': 0.806} key_acc=1.00 delay_eps=[0, 0, 0, 0, 0, 0, 0, 0] delay_steps=[0, 0, 0, 0, 0, 0, 0, 0] (43.1s)
+  [seed 1] true_sim         success=1.000 dist=0.012 by_regime={'A': 1.0, 'B': 1.0, 'C': 1.0} (2.5s)
+  [seed 1] random           success=0.056 dist=0.506 by_regime={'A': 0.028, 'B': 0.056, 'C': 0.083} (0.0s)
+  [seed 1] total 251.3s
+[written_stream_control] seed 2
+  [seed 2] academy 10.9s
+  [seed 2] models ready 29.4s (quad lam=1.0, tanh lam=1.0)
+  [seed 2] writes: own B/C lam=3/3  anchored B/C lam=3/3
+  [seed 2] frozen_A         success=0.778 dist=0.091 by_regime={'A': 0.75, 'B': 0.833, 'C': 0.75} (37.6s)
+  [seed 2] online_anchored  success=0.824 dist=0.077 by_regime={'A': 0.778, 'B': 0.806, 'C': 0.889} key_acc=0.52 delay_eps=[0, 4, 12, 0, 2, 12, 0, 1] delay_steps=[6, 8, 168, 7, 7, 168, 2, 13] (46.8s)
+  [seed 2] oracle_anchored  success=0.815 dist=0.082 by_regime={'A': 0.75, 'B': 0.806, 'C': 0.889} key_acc=1.00 delay_eps=[0, 0, 0, 0, 0, 0, 0, 0] delay_steps=[0, 0, 0, 0, 0, 0, 0, 0] (42.9s)
+  [seed 2] online_own       success=0.796 dist=0.082 by_regime={'A': 0.667, 'B': 0.833, 'C': 0.889} key_acc=0.71 delay_eps=[1, 1, 2, 1, 0, 1, 2, 0] delay_steps=[13, 7, 22, 9, 3, 10, 6, 5] (45.6s)
+  [seed 2] oracle_own       success=0.815 dist=0.081 by_regime={'A': 0.75, 'B': 0.833, 'C': 0.861} key_acc=1.00 delay_eps=[0, 0, 0, 0, 0, 0, 0, 0] delay_steps=[0, 0, 0, 0, 0, 0, 0, 0] (43.1s)
+  [seed 2] true_sim         success=1.000 dist=0.012 by_regime={'A': 1.0, 'B': 1.0, 'C': 1.0} (2.4s)
+  [seed 2] random           success=0.019 dist=0.459 by_regime={'A': 0.0, 'B': 0.028, 'C': 0.028} (0.0s)
+  [seed 2] total 251.9s
+
+================ Atelier W — Experiment 7: Control under sequential regimes A→B→C ================
+stream: [('A', 12), ('B', 12), ('C', 12), ('A', 12), ('B', 12), ('C', 12), ('A', 12), ('B', 12), ('C', 12)]; 14 steps/ep; planner H=8, S=128, 10 iters, top-16, running cost
+
+arm                    overall       A       B       C    dist  key_acc  recovery after switch (episodes 1..12)
+frozen_A          0.802±0.02  0.81    0.81    0.80    0.099       —   0.88 0.83 0.67 0.83 0.75 0.75 0.83 0.88 0.75 0.79 0.96 0.79
+online_anchored   0.836±0.07  0.74    0.90    0.87    0.074    0.53   0.92 0.67 0.79 0.88 0.92 0.88 0.83 0.92 0.92 0.79 0.88 0.67
+oracle_anchored   0.855±0.07  0.81    0.88    0.88    0.077    1.00   0.92 0.79 0.92 0.83 0.88 0.83 0.88 0.96 0.96 0.83 0.92 0.71
+online_own        0.836±0.05  0.74    0.90    0.87    0.080    0.74   0.88 0.88 0.96 0.96 0.88 0.71 0.79 0.83 0.88 0.75 0.96 0.71
+oracle_own        0.852±0.06  0.81    0.88    0.87    0.078    1.00   0.88 0.83 0.92 0.92 0.92 0.71 0.92 0.88 0.88 0.79 1.00 0.75
+true_sim          1.000±0.00  1.00    1.00    1.00    0.012       —   1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+random            0.037±0.02  0.01    0.04    0.06    0.478       —   0.04 0.00 0.00 0.08 0.04 0.04 0.00 0.04 0.00 0.17 0.04 0.00
+
+key delays (after the 8 switches; per seed):
+  online_anchored  steps_to_first_correct mean 42.0  per-seed [[2, 12, 121, 8, 5, 73, 4, 35], [3, 6, 168, 5, 3, 168, 4, 11], [6, 8, 168, 7, 7, 168, 2, 13]]
+                   episodes_to_majority_correct mean 3.96  per-seed [[0, 1, 12, 1, 3, 12, 0, 9], [0, 0, 12, 0, 1, 12, 0, 1], [0, 4, 12, 0, 2, 12, 0, 1]]
+  oracle_anchored  steps_to_first_correct mean 0.0  per-seed [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]
+                   episodes_to_majority_correct mean 0.00  per-seed [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]
+  online_own       steps_to_first_correct mean 8.2  per-seed [[3, 4, 7, 10, 4, 12, 16, 0], [8, 3, 28, 8, 2, 7, 9, 2], [13, 7, 22, 9, 3, 10, 6, 5]]
+                   episodes_to_majority_correct mean 0.62  per-seed [[0, 0, 0, 1, 0, 1, 1, 0], [0, 0, 2, 1, 0, 0, 1, 0], [1, 1, 2, 1, 0, 1, 2, 0]]
+  oracle_own       steps_to_first_correct mean 0.0  per-seed [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]
+                   episodes_to_majority_correct mean 0.00  per-seed [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]
+
+result: /Users/dblab/Development/just-shooting-the-shits/Atelier W — The Written Hand/results/written_stream_control_report.json
