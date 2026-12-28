@@ -27,7 +27,7 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 ![Experiment 1 figure](results/fig_written_hand.png)
 
-**Experiment 2 (Written Dynamics) is in too — a small real positive.** On a tiny 32×32 puck world with a true dynamics shift (damping 0.90→0.65, action gain 0.18→0.45), the frozen Academy model scores 0.0274 on old dynamics A and 0.1107 on B (3 seeds; next-latent MSE). A **keyed closed-form write** (random tanh features of `[z_t−1, z_t, a_t]`, one pass, zero epochs, 74 KB) cuts B to **0.0758 (−31%)** with A untouched at **0.0274**; the 8.6 KB linear write gets 0.0919. One-pass SGD on B gets 0.0832 but drags A to 0.0348; 12-epoch SGD gets 0.0319 but forgets A (0.0661). Unkeyed writes hurt A (kernel: 0.0415) because a dynamics shift changes the transition law itself — without a key the same `(z, a)` needs different outputs. So dynamics residuals are partly writable where static aesthetic residuals were not, but the write is modest and needs a regime key.
+**Experiment 2 (Written Dynamics) is in too — now a real positive.** On a tiny 32×32 puck world with a true dynamics shift (damping 0.90→0.65, action gain 0.18→0.45), the frozen Academy model scores 0.0274 on old dynamics A and 0.1107 on B (3 seeds; next-latent MSE). A **keyed closed-form quadratic write** (292 KB, one pass, zero epochs) cuts B to **0.0442 (−60%)** with A untouched at **0.0274**; an anchored quadratic write reaches **A 0.0200 / B 0.0478**. The key can be acquired **online from prediction error alone**: on an A→B→A→B stream the surprise-EWMA key is 96% accurate, online MSE 0.0333 vs oracle-key 0.0328 (always-A 0.0639, always-B 0.0446), with 1–10-transition delays. One-pass SGD is worse on both axes (A 0.0348 / B 0.0832); 12-epoch SGD reaches B 0.0319 but forgets A to 0.0661.
 
 ---
 
@@ -115,7 +115,8 @@ Atelier W — The Written Hand/
 │   ├── written_bases_probe.py             ← richer feature bases probe (seed 0)
 │   ├── written_knn_probe.py               ← local kNN residual write probe (seed 0)
 │   ├── written_anchor_probe.py            ← photo-in-write / zero-anchor probe (seed 0)
-│   ├── written_dynamics.py                ← Experiment 2 (3 seeds; puck world, dynamics shift)
+│   ├── written_dynamics.py                ← Experiment 2 (3 seeds; puck world, dynamics shift, online key)
+│   ├── written_dynamics_probe.py          ← feature-capacity probe for Experiment 2 (seed 0)
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   └── make_figure_dynamics.py            ← Experiment 2 figure
 └── results/
@@ -162,7 +163,7 @@ python3 -m http.server 8000
 
 ## Experiment 2 — Written Dynamics (U2/U3 bootstrap)
 
-*Script:* `experiments/written_dynamics.py` · 3 seeds · ~2 min on MPS. The question: **does a closed-form write adapt a small world model's *dynamics* after a dynamics shift, where static-frame residual writes failed?**
+*Script:* `experiments/written_dynamics.py` · 3 seeds · ~1.5 min on MPS · feature probe: `experiments/written_dynamics_probe.py`. The question: **does a closed-form write adapt a small world model's *dynamics* after a dynamics shift, where static-frame residual writes failed?**
 
 ### The toy world and the model
 
@@ -170,35 +171,54 @@ python3 -m http.server 8000
 - Dynamics: `v' = damp·v + gain·a ; s' = s + dt·v'` (dt = 0.12) with wall bounce.
   **A (Academy):** damp 0.90, gain 0.18. **B (shift):** damp 0.65, gain 0.45. Same visual appearance — only the law changes.
 - Model (LeWM-style, tiny): encoder `E` (3 convs → 32-d `z`) + predictor `P(z_{t−1}, z_t, a_t) → z_{t+1}` (MLP 128). Academy loss: next-embedding MSE + SIGReg (λ = 0.09). `E` is frozen for all adaptation arms; `z` has eff. rank 25.6/32 and a linear probe recovers `(x, y)` with R² ≈ 0.95 on both regimes (velocity is not single-frame readable — it comes from the two-frame history).
+- Written features `u = [z_{t−1}, z_t, a_t]` (66-d), standardized with Academy statistics; bases: linear (67), tanh512 (579), tanh2048 (2115), **quadratic** (66 + 2211 products + 1 = 2278), each followed by ridge `M = (ΦᵀΦ + λI)⁻¹ΦᵀR` with λ chosen on a B validation split (never test).
 
 ### Results — next-latent MSE (mean ± std, 3 seeds; lower is better)
 
-| Arm | A-test — old dynamics (retention) | B-test — shifted dynamics (adaptation) | Notes |
+| Arm | A-test — old dynamics (retention) | B-test — shifted dynamics (adaptation) | M / notes |
 |---|---:|---:|---|
 | frozen_A — no adaptation | **0.0274 ± 0.0004** | 0.1107 ± 0.0089 | the Academy model on the new law |
-| naive SGD · B, 1 pass | 0.0348 ± 0.0017 | 0.0832 ± 0.0053 | same data budget as the write |
+| naive SGD · B, 1 pass | 0.0348 ± 0.0017 | 0.0832 ± 0.0053 | one epoch — same data budget as the write |
 | naive SGD · B, 12 epochs | 0.0661 ± 0.0042 | **0.0319 ± 0.0018** | adapts fully, forgets A (2.4×) |
-| written linear · unkeyed | 0.0322 ± 0.0007 | 0.0919 ± 0.0074 | 67×32 M, 8.6 KB |
-| written linear · anchored (A+B residuals) | 0.0258 ± 0.0002 | 0.0938 ± 0.0075 | A protected, B slightly worse |
-| written linear · **keyed** | 0.0274 ± 0.0004 | 0.0919 ± 0.0074 | A exactly untouched |
-| written kernel · unkeyed | 0.0415 ± 0.0017 | 0.0758 ± 0.0072 | 512 tanh features, 74 KB |
-| **written kernel · keyed** | **0.0274 ± 0.0004** | **0.0758 ± 0.0072** | **−31% on B, zero cost on A** |
-| joint SGD · A+B, 60 epochs, unkeyed | 0.0248 ± 0.0009 | 0.0368 ± 0.0021 | long training infers regime from history statistics |
+| written linear · unkeyed | 0.0322 ± 0.0007 | 0.0919 ± 0.0074 | 67 features, 8.6 KB |
+| written linear · keyed | 0.0274 ± 0.0004 | 0.0919 ± 0.0074 | A untouched |
+| written tanh512 · unkeyed / keyed | 0.0461 / 0.0274 | 0.0714 ± 0.0066 | 512 random tanh features, 74 KB |
+| written tanh2048 · unkeyed / keyed | 0.0570 / 0.0274 | 0.0476 ± 0.0043 | 2048 features, 271 KB |
+| written quad · unkeyed | 0.0508 ± 0.0020 | 0.0442 ± 0.0047 | 2278 features, 292 KB |
+| **written quad · keyed** | **0.0274 ± 0.0004** | **0.0442 ± 0.0047** | **−60% on B, zero cost on A** |
+| **written quad · anchored (B + A residuals)** | **0.0200 ± 0.0009** | 0.0478 ± 0.0044 | beats frozen A too! |
+| joint SGD · A+B, 60 epochs, unkeyed | 0.0248 ± 0.0009 | 0.0368 ± 0.0021 | long training partly infers the regime |
 | joint oracle · A+B, 60 epochs, regime key | **0.0169 ± 0.0006** | **0.0248 ± 0.0024** | upper bound with explicit context |
+
+**Feature-capacity probe** (`written_dynamics_probe.py`, seed 0, no key): linear → 0.1001 B; tanh512 → 0.0780; tanh1024 → 0.0647; tanh2048 → 0.0517; quadratic → **0.0477** (unkeyed A rises 0.033 → 0.052 as capacity grows). Richer features, not a different algorithm, are what close the gap.
+
+### Online key from surprise (causal, no labels)
+
+The key above was an oracle. In a real stream we need it from the model's own error. A causal EWMA (α = 0.2) of the per-hypothesis prediction error over observed transitions — hypothesis A = frozen `P_A` with no correction, hypothesis B = `P_A + M_quad·φ` — picks the regime key for the *next* transition. Stream: 25 A episodes → 25 B → 15 A → 15 B (80 episodes, 1,840 transition steps); fresh seeds; **written quad keyed**.
+
+| Stream policy | Mean next-latent MSE | Key accuracy |
+|---|---:|---:|
+| always A (frozen, no write) | 0.0639 ± 0.0038 | 50% |
+| always B (keyed write applied everywhere) | 0.0446 ± 0.0026 | 50% |
+| **online key from surprise** | **0.0333 ± 0.0016** | **96.0% ± 0.8%** |
+| oracle key | 0.0328 ± 0.0016 | 100% |
+
+Detection delays at the three switches (transitions until the right key returns): seed 0 `[3, 4, 1]`, seed 1 `[2, 4, 1]`, seed 2 `[2, 10, 1]` — typically 2–4 transitions, worst 10. Cost of key errors is small: online is 0.0333 vs oracle 0.0328, far better than either fixed key.
 
 ![Experiment 2 figure](results/fig_written_dynamics.png)
 
 ### What it says
 
-1. **Dynamics residuals are partly writable in closed form.** The keyed kernel write (one pass, zero epochs, 74 KB) cuts the shifted-dynamics error by 31% (0.1107 → 0.0758) with the old-dynamics error untouched (0.0274). The linear write gets 17%. Compare one-pass SGD (B 0.0832, A 0.0348): the keyed write is slightly better on B and strictly better on A. Full 12-epoch SGD reaches B 0.0319 but forgets A to 0.0661. **This is the first positive result for a closed-form write in this project — and it is modest.**
-2. **A dynamics shift is a change of law, so a one-pass write needs a key.** Unkeyed writes degrade A (kernel unkeyed A 0.0415 vs 0.0274) because the same `(z, a)` needs different successors under A and B. Keying by regime (oracle key) leaves A bit-identical; anchoring on A+B residuals (0.0258 / 0.0938) is a partial substitute. **The open problem is getting the key online** — a surprise/regime detector, or a learned slow context vector, is the next missing piece.
-3. **With enough epochs a single unkeyed predictor does fit both regimes** (joint SGD: A 0.0248 / B 0.0368): the two-frame history lets it partially infer which law is in force from action-state statistics. The context-keyed oracle is better on both (0.0169 / 0.0248). So the key is necessary for the *one-pass frozen write*, not for a long-trained nonlinear model.
-4. **Caveats.** Toy 32×32 one-puck world, 3 seeds, predictor-only adaptation (encoder frozen; no visual shift), 512 random features, λ picked on a held-out B split. The written result is 1/3 of the shift; it is not a substitute for full fine-tuning, only a zero-epoch, no-forget first pass.
+1. **Richer closed-form features turn Experiment 2 into a real positive.** The keyed quadratic write cuts shifted-dynamics error **−60%** (0.1107 → 0.0442) in one pass, zero epochs, 292 KB, with A at 0.0274 untouched — closing **84%** of the gap between frozen and 12-epoch SGD on B, without that SGD's forgetting (A 0.0661). The anchored quadratic write is even better: **A 0.0200** (better than the frozen Academy model) and B 0.0478. Compared with one-pass SGD (A 0.0348 / B 0.0832), the write is better on both axes.
+2. **A change of law still needs a key for a one-pass write.** Unkeyed quad degrades A to 0.0508 (vs 0.0274); keyed leaves A bit-identical. But the key **can be gotten online from surprise alone**: 96% accuracy, 0.0333 MSE vs oracle 0.0328. That closes the "get the key online" question in this toy setting.
+3. **Long-trained baselines remain stronger in raw MSE.** Joint SGD A+B (60 epochs, no key) reaches 0.0248 / 0.0368; the context-keyed oracle 0.0169 / 0.0248. Writes win on **cost and forgetting** (one closed-form pass, zero epochs, ~292 KB, no old-data re-training), not on the ceiling.
+4. **Caveats.** Toy 32×32 one-puck world, 3 seeds, predictor-only adaptation (encoder frozen; no visual shift), quadratic basis fixed a priori, λ on held-out B; the online-key test is one stream schedule at α = 0.2 with 1,840 transitions. Multi-step rollouts, visual shifts and pixel-space world models are not tested yet.
 
 ### Run it
 
 ```bash
 ../atelier/.venv/bin/python experiments/written_dynamics.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/written_dynamics_probe.py
 ../atelier/.venv/bin/python experiments/make_figure_dynamics.py
 ```
 
@@ -216,14 +236,11 @@ Outputs: `results/written_dynamics_report.json`, `results/written_dynamics_summa
 
 ## What's next for Atelier W
 
-Done since the first pass: static aesthetic residuals resist closed-form writes (Exp 1 + kNN/anchored/bases probes), and a first written-dynamics test is positive-but-modest (Exp 2).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is a real positive (Exp 2: keyed quadratic write −60% on B with A untouched, online key from surprise 96% accurate).
 
-1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain gap. (Otherwise a "win" can be a loss to doing nothing.)
-2. **Get the key online.** The dynamics result shows the write must be addressable by regime/context: unkeyed writes interfere, keyed writes don't. Next: infer the regime key from *prediction error* (surprise / change-point), or carry a slow context vector (GRU/belief) that the write can condition on — and test how fast the key can be acquired after the shift (few frames?).
-3. **Push the written dynamics further.** (a) more feature capacity (2-layer random features, quadratic terms) to close the gap to 0.0319; (b) sequential shifts A→B→C and revisit A; (c) pixel-space vision world model (moving-plate / LeWM / 360°-JEPA with SADL) instead of the frozen 32×32 encoder; (d) multi-step rollout error, not only one-step latent MSE; (e) what happens to the written M under a *visual* shift (it can't fix a changed encoder).
-4. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
-
----
+1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain "gap avoided".
+2. **Push the written dynamics.** (a) **multi-step rollouts** and closed-loop control, not only one-step latent MSE; (b) **feature/memory frontier**: linear 9 KB → 0.092, tanh512 74 KB → 0.071, quad 292 KB → 0.044, anchored 0.020 A / 0.048 B — where is the knee? (c) **sequential shifts** A→B→C and revisit A (write per regime, key online), many cycles; (d) **pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** (the write cannot fix a changed encoder — the Eye must adapt); (e) faster/robust online key: smaller windows, adaptive α, multiple concurrent regimes.
+3. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 
 ## Links
 

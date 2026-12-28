@@ -331,65 +331,117 @@ def run_seed(seed: int, dev, log=print) -> dict:
     rec["arms"]["naive_B_1pass"] = {"frozen_A_A": latent_mse(E, P_1, A_te, dev),
                                     "frozen_A_B": latent_mse(E, P_1, B_te, dev)}
 
-    # ---- written residual (unkeyed / anchored / keyed) ---------------------
+    # ---- written residual: closed-form bases --------------------------------
     EtrB = encode_dataset(E, B_tr, dev); EvaB = encode_dataset(E, B_va, dev)
     EteB = encode_dataset(E, B_te, dev); EtrA = encode_dataset(E, A_tr, dev); EteA = encode_dataset(E, A_te, dev)
-
-    def feats(zd):
-        return np.concatenate([zd["prev"].numpy(), zd["cur"].numpy(), zd["act"].numpy(),
-                               np.ones((len(zd["cur"]), 1), np.float32)], 1).astype(np.float64)
 
     @torch.no_grad()
     def resid(zd):
         pred = P_A(zd["prev"].to(dev), zd["cur"].to(dev), zd["act"].to(dev)).cpu().numpy()
         return (zd["nxt"].numpy() - pred).astype(np.float64)
 
-    Phi_trB, R_trB = feats(EtrB), resid(EtrB)
-    Phi_vaB, R_vaB = feats(EvaB), resid(EvaB)
-    Phi_teB, R_teB = feats(EteB), resid(EteB)
-    Phi_teA, R_teA = feats(EteA), resid(EteA)
-    lams = [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]
-    lam = select_lam(Phi_vaB, R_vaB, lams)
+    R_trB, R_vaB, R_teB, R_teA, R_trA = resid(EtrB), resid(EvaB), resid(EteB), resid(EteA), resid(EtrA)
 
-    def eval_written(M, Phi_tr=None, R_tr=None, Phi_teB=Phi_teB, R_teB=R_teB, Phi_teA=Phi_teA, R_teA=R_teA):
-        # mse of final prediction = mse(P + Phi M) = mse(R - Phi M)
-        b = float(((R_teB - Phi_teB @ M) ** 2).mean())
-        a = float(((R_teA - Phi_teA @ M) ** 2).mean())
-        return a, b
+    def u_raw(zd):
+        return np.concatenate([zd["prev"].numpy(), zd["cur"].numpy(), zd["act"].numpy()], 1).astype(np.float32)
 
-    M_un = ridge_write(Phi_trB, R_trB, lam)
-    a_un, b_un = eval_written(M_un)
-    rec["arms"]["written_unkeyed"] = {"frozen_A_A": a_un, "frozen_A_B": b_un, "lam": lam,
-                                      "M_bytes": int(M_un.size * 4)}
-    # anchored: B + A residuals in one write
-    Phi_all = np.concatenate([Phi_trB, feats(EtrA)], 0)
-    R_all = np.concatenate([R_trB, resid(EtrA)], 0)
-    M_anchor = ridge_write(Phi_all, R_all, lam)
-    a_an, b_an = eval_written(M_anchor)
-    rec["arms"]["written_anchored"] = {"frozen_A_A": a_an, "frozen_A_B": b_an, "lam": lam}
-    # keyed: same write as unkeyed, but applied only under key = B; A path untouched
-    rec["arms"]["written_keyed"] = {"frozen_A_A": base["frozen_A_A"], "frozen_A_B": b_un, "lam": lam}
-    # kernel-expanded write: random tanh features of u = [z1, z2, a] (512 features)
-    rng_k = np.random.default_rng(777)
-    Rk = rng_k.normal(0.0, 1.0 / math.sqrt(66), (66, 512)).astype(np.float32)
-    bk = rng_k.normal(0.0, 0.5, (512,)).astype(np.float32)
+    U_A = u_raw(EtrA)
+    mu_u = U_A.mean(0); sd_u = U_A.std(0) + 1e-6
+    u_dim = mu_u.shape[0]
 
-    def kfeats(zd):
-        u = np.concatenate([zd["prev"].numpy(), zd["cur"].numpy(), zd["act"].numpy()], 1).astype(np.float32)
-        return np.concatenate([u, np.tanh(u @ Rk + bk), np.ones((len(u), 1), np.float32)], 1).astype(np.float64)
+    def u_std(zd):
+        return (u_raw(zd) - mu_u) / sd_u
 
-    K_trB, K_vaB, K_teB, K_teA = kfeats(EtrB), kfeats(EvaB), kfeats(EteB), kfeats(EteA)
-    lam_k = select_lam(K_vaB, R_vaB, [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0])
-    Mk = ridge_write(K_trB, R_trB, lam_k)
-    a_k = float(((R_teA - K_teA @ Mk) ** 2).mean())
-    b_k = float(((R_teB - K_teB @ Mk) ** 2).mean())
-    rec["arms"]["written_kernel_unkeyed"] = {"frozen_A_A": a_k, "frozen_A_B": b_k, "lam": lam_k,
-                                             "M_bytes": int(Mk.size * 4)}
-    rec["arms"]["written_kernel_keyed"] = {"frozen_A_A": base["frozen_A_A"], "frozen_A_B": b_k,
-                                           "lam": lam_k, "M_bytes": int(Mk.size * 4)}
-    log(f"  [seed {seed}] written lam={lam:g}: unkeyed A={a_un:.4f} B={b_un:.4f} | kernel lam={lam_k:g}: A={a_k:.4f} B={b_k:.4f} | "
-        f"anchored A={a_an:.4f} B={b_an:.4f} | keyed A={base['frozen_A_A']:.4f} B={b_un:.4f} | "
-        f"naive A={rec['arms']['naive_B']['frozen_A_A']:.4f} B={rec['arms']['naive_B']['frozen_A_B']:.4f}")
+    _rng = np.random.default_rng(777)
+    R_512 = _rng.normal(0, 1 / math.sqrt(u_dim), (u_dim, 512)).astype(np.float32)
+    b_512 = _rng.normal(0, 0.5, (512,)).astype(np.float32)
+    R_2048 = _rng.normal(0, 1 / math.sqrt(u_dim), (u_dim, 2048)).astype(np.float32)
+    b_2048 = _rng.normal(0, 0.5, (2048,)).astype(np.float32)
+    iu = np.triu_indices(u_dim)
+
+    def f_linear(zd):
+        x = u_std(zd); return np.concatenate([x, np.ones((len(x), 1), np.float32)], 1).astype(np.float64)
+
+    def f_tanh512(zd):
+        x = u_std(zd); return np.concatenate([x, np.tanh(x @ R_512 + b_512), np.ones((len(x), 1), np.float32)], 1).astype(np.float64)
+
+    def f_tanh2048(zd):
+        x = u_std(zd); return np.concatenate([x, np.tanh(x @ R_2048 + b_2048), np.ones((len(x), 1), np.float32)], 1).astype(np.float64)
+
+    def f_quad(zd):
+        x = u_std(zd); q = (x[:, :, None] * x[:, None, :])[:, iu[0], iu[1]]
+        return np.concatenate([x, q, np.ones((len(x), 1), np.float32)], 1).astype(np.float64)
+
+    BASES = [("linear", f_linear, [0.1, 1.0, 10.0, 100.0, 1000.0]),
+             ("tanh512", f_tanh512, [1.0, 10.0, 100.0, 1000.0, 10000.0]),
+             ("tanh2048", f_tanh2048, [1.0, 10.0, 100.0, 1000.0, 10000.0]),
+             ("quad", f_quad, [1.0, 10.0, 100.0, 1000.0, 10000.0])]
+
+    M_store = {}
+    for name, fn, lams in BASES:
+        Ftr, Fva, FteB, FteA, FtrA = fn(EtrB), fn(EvaB), fn(EteB), fn(EteA), fn(EtrA)
+        lam = select_lam(Fva, R_vaB, lams)
+        M = ridge_write(Ftr, R_trB, lam)
+        a = float(((FteA @ M - R_teA) ** 2).mean())
+        b = float(((FteB @ M - R_teB) ** 2).mean())
+        rec["arms"][f"written_{name}_unkeyed"] = {"frozen_A_A": a, "frozen_A_B": b, "lam": lam, "M_bytes": int(M.size * 4)}
+        rec["arms"][f"written_{name}_keyed"] = {"frozen_A_A": base["frozen_A_A"], "frozen_A_B": b, "lam": lam, "M_bytes": int(M.size * 4)}
+        M_store[name] = (M, fn, lam)
+        if name == "quad":
+            M_an = ridge_write(np.concatenate([Ftr, FtrA], 0), np.concatenate([R_trB, R_trA], 0), lam)
+            a_an = float(((FteA @ M_an - R_teA) ** 2).mean()); b_an = float(((FteB @ M_an - R_teB) ** 2).mean())
+            rec["arms"]["written_quad_anchored"] = {"frozen_A_A": a_an, "frozen_A_B": b_an, "lam": lam}
+        log(f"  [seed {seed}] written {name:<8} lam={lam:<5g} unkeyed A={a:.4f} B={b:.4f} | keyed A={base['frozen_A_A']:.4f} B={b:.4f}")
+    log(f"  [seed {seed}] naive A={rec['arms']['naive_B']['frozen_A_A']:.4f} B={rec['arms']['naive_B']['frozen_A_B']:.4f} | "
+        f"1pass A={rec['arms']['naive_B_1pass']['frozen_A_A']:.4f} B={rec['arms']['naive_B_1pass']['frozen_A_B']:.4f}")
+
+    # ---- online key from surprise (causal, no regime labels) -----------------
+    stream_spec = [("A", 25), ("B", 25), ("A", 15), ("B", 15)]
+    ep_obs, ep_act, ep_lab = [], [], []
+    for di, (din, n_ep) in enumerate(stream_spec):
+        dd = simulate(DYN_A if din == "A" else DYN_B, n_ep, seed * 7700 + 100 + di)
+        for e in range(n_ep):
+            ep_obs.append(dd["obs"][e]); ep_act.append(dd["actions"][e]); ep_lab.append(0 if din == "A" else 1)
+    with torch.no_grad():
+        Z_obs = [E(torch.from_numpy(o).unsqueeze(1).to(dev)).cpu() for o in ep_obs]
+    Mq, fq, lam_q = M_store["quad"]
+    lA_all, lB_all, lab_all = [], [], []
+    for e in range(len(ep_obs)):
+        zo = Z_obs[e]; a_all = torch.from_numpy(ep_act[e]); Tn = a_all.shape[0]
+        zp, zc, zn, act = zo[0:Tn - 1], zo[1:Tn], zo[2:Tn + 1], a_all[1:Tn]
+        with torch.no_grad():
+            pred = P_A(zp.to(dev), zc.to(dev), act.to(dev)).cpu()
+        corr = fq({"prev": zp, "cur": zc, "act": act}) @ Mq
+        lA = ((pred - zn) ** 2).mean(1).numpy()
+        lB = ((pred + torch.from_numpy(corr.astype(np.float32)) - zn) ** 2).mean(1).numpy()
+        lA_all.append(lA); lB_all.append(lB); lab_all.append(np.full(len(lA), ep_lab[e], dtype=np.int64))
+    lA_all = np.concatenate(lA_all); lB_all = np.concatenate(lB_all); lab_all = np.concatenate(lab_all)
+    alpha = 0.2
+    score = [0.0, 1e6]
+    chosen = np.zeros(len(lab_all), dtype=np.int64); losses_online = np.zeros(len(lab_all)); losses_oracle = np.zeros(len(lab_all))
+    chunk_starts = np.cumsum([0] + [n_ep * (T - 1) for _, n_ep in stream_spec])
+    chunk_lab = [0 if din == "A" else 1 for din, _ in stream_spec]
+    for t in range(len(lab_all)):
+        k = 0 if score[0] <= score[1] else 1
+        chosen[t] = k
+        losses_online[t] = lA_all[t] if k == 0 else lB_all[t]
+        losses_oracle[t] = lA_all[t] if lab_all[t] == 0 else lB_all[t]
+        score[0] = (1 - alpha) * score[0] + alpha * lA_all[t]
+        score[1] = (1 - alpha) * score[1] + alpha * lB_all[t]
+    delays = []
+    for ci in range(1, len(stream_spec)):
+        st = chunk_starts[ci]; en = chunk_starts[ci + 1]
+        match = np.flatnonzero(chosen[st:en] == chunk_lab[ci])
+        delays.append(int(match[0]) if len(match) else int(en - st))
+    rec["online_key"] = {
+        "online_mse": float(losses_online.mean()), "oracle_mse": float(losses_oracle.mean()),
+        "frozen_A_mse": float(lA_all.mean()), "static_B_mse": float(lB_all.mean()),
+        "frac_correct": float((chosen == lab_all).mean()), "delays": delays, "alpha": alpha,
+        "chunk_transitions": [int(chunk_starts[i + 1] - chunk_starts[i]) for i in range(len(stream_spec))],
+    }
+    log(f"  [seed {seed}] online key: online={rec['online_key']['online_mse']:.4f} oracle={rec['online_key']['oracle_mse']:.4f} "
+        f"frozenA={rec['online_key']['frozen_A_mse']:.4f} staticB={rec['online_key']['static_B_mse']:.4f} "
+        f"acc={rec['online_key']['frac_correct']:.3f} delays={delays}")
 
     # ---- joint predictors (E frozen) ---------------------------------------
     AB = {k: torch.cat([A_tr[k], B_tr[k]], 0) for k in ("prev", "cur", "nxt", "act")}
@@ -451,10 +503,16 @@ def aggregate(records):
                                               "std": float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0,
                                               "n": len(vals)}
     probeA = [r["probe_r2_A_test"] for r in records]; probeB = [r["probe_r2_B_test"] for r in records]
+    ok = {k: [r["online_key"][k] for r in records] for k in ("online_mse", "oracle_mse", "frozen_A_mse", "static_B_mse", "frac_correct")}
+    online = {k: {"mean": float(np.mean(v)), "std": float(np.std(v, ddof=1)) if len(v) > 1 else 0.0} for k, v in ok.items()}
+    online["delays_per_seed"] = [r["online_key"]["delays"] for r in records]
+    online["alpha"] = records[0]["online_key"]["alpha"]
+    online["chunk_transitions"] = records[0]["online_key"]["chunk_transitions"]
     return {"arms": arms,
             "probe_r2_A_test": np.round(np.mean(probeA, 0), 3).tolist(),
             "probe_r2_B_test": np.round(np.mean(probeB, 0), 3).tolist(),
-            "eff_rank_z_mean": float(np.mean([r["eff_rank_z"] for r in records]))}
+            "eff_rank_z_mean": float(np.mean([r["eff_rank_z"] for r in records])),
+            "online_key": online}
 
 
 def main(argv=None):
@@ -493,6 +551,10 @@ def main(argv=None):
     for name, d in agg["arms"].items():
         print(f"{name:<18}{d['frozen_A_A']['mean']:>14.4f} ± {d['frozen_A_A']['std']:<6.4f}"
               f"{d['frozen_A_B']['mean']:>14.4f} ± {d['frozen_A_B']['std']:<6.4f}")
+    ok = agg["online_key"]
+    print(f"\nonline key from surprise (alpha={ok['alpha']}): online={ok['online_mse']['mean']:.4f} "
+          f"oracle={ok['oracle_mse']['mean']:.4f} frozenA={ok['frozen_A_mse']['mean']:.4f} staticB={ok['static_B_mse']['mean']:.4f} "
+          f"acc={ok['frac_correct']['mean']:.3f} delays_per_seed={ok['delays_per_seed']}")
     print(f"\nstate probe R² (x,y,vx,vy) on A-test: {agg['probe_r2_A_test']}")
     print(f"state probe R² (x,y,vx,vy) on B-test: {agg['probe_r2_B_test']}")
     print(f"eff_rank(z) = {agg['eff_rank_z_mean']:.1f}")

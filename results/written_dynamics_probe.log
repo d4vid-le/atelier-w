@@ -1,0 +1,11 @@
+frozen_A: A_te 0.02695375137713874 B_te 0.12065971429269595
+u dim 66
+lin_raw          D=67    lam=10      val=0.0955 A_te=0.0328 B_te=0.1001  M=9 KB  (0.0s)
+lin_std          D=67    lam=10      val=0.0955 A_te=0.0328 B_te=0.1001  M=9 KB  (0.0s)
+tanh512_std      D=579   lam=10      val=0.0756 A_te=0.0408 B_te=0.0780  M=74 KB  (0.0s)
+tanh1024_std     D=1091  lam=10      val=0.0621 A_te=0.0455 B_te=0.0647  M=140 KB  (0.1s)
+tanh2048_std     D=2115  lam=10      val=0.0492 A_te=0.0478 B_te=0.0517  M=271 KB  (0.3s)
+quad_std         D=2278  lam=10      val=0.0460 A_te=0.0519 B_te=0.0477  M=292 KB  (0.4s)
+two_layer        D=2115  lam=1       val=0.0498 A_te=0.0567 B_te=0.0521  M=271 KB  (0.3s)
+
+best written: {'name': 'quad_std', 'D': 2278, 'lam': 10.0, 'A': 0.05185566108506392, 'B': 0.047672758703911966}

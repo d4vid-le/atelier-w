@@ -1,32 +1,53 @@
 [written_dynamics] device=mps seeds=[0, 1, 2]
 [written_dynamics] seed 0
   [seed 0] academy frozen_A: A=0.0270 B=0.1207  probeR2 A=[0.962, 0.957, -0.002, 0.012] B=[0.965, 0.956, 0.001, 0.017]
-  [seed 0] written lam=0.1: unkeyed A=0.0330 B=0.1001 | kernel lam=1: A=0.0434 B=0.0834 | anchored A=0.0259 B=0.1022 | keyed A=0.0270 B=0.1001 | naive A=0.0709 B=0.0340
+  [seed 0] written linear   lam=0.1   unkeyed A=0.0330 B=0.1001 | keyed A=0.0270 B=0.1001
+  [seed 0] written tanh512  lam=1     unkeyed A=0.0483 B=0.0785 | keyed A=0.0270 B=0.0785
+  [seed 0] written tanh2048 lam=1     unkeyed A=0.0607 B=0.0520 | keyed A=0.0270 B=0.0520
+  [seed 0] written quad     lam=1     unkeyed A=0.0530 B=0.0495 | keyed A=0.0270 B=0.0495
+  [seed 0] naive A=0.0709 B=0.0340 | 1pass A=0.0368 B=0.0888
+  [seed 0] online key: online=0.0349 oracle=0.0344 frozenA=0.0659 staticB=0.0469 acc=0.965 delays=[3, 4, 1]
   [seed 0] joint unkeyed A=0.0257 B=0.0391 | joint oracle A=0.0175 B=0.0276
-  [seed 0] total 42.6s  eff_rank(z)=25.8
+  [seed 0] total 31.9s  eff_rank(z)=25.8
 [written_dynamics] seed 1
   [seed 1] academy frozen_A: A=0.0277 B=0.1034  probeR2 A=[0.948, 0.965, -0.017, -0.019] B=[0.955, 0.964, 0.007, 0.001]
-  [seed 1] written lam=0.1: unkeyed A=0.0317 B=0.0856 | kernel lam=1: A=0.0409 B=0.0690 | anchored A=0.0257 B=0.0877 | keyed A=0.0277 B=0.0856 | naive A=0.0633 B=0.0307
+  [seed 1] written linear   lam=0.1   unkeyed A=0.0317 B=0.0856 | keyed A=0.0277 B=0.0856
+  [seed 1] written tanh512  lam=1     unkeyed A=0.0452 B=0.0655 | keyed A=0.0277 B=0.0655
+  [seed 1] written tanh2048 lam=1     unkeyed A=0.0550 B=0.0434 | keyed A=0.0277 B=0.0434
+  [seed 1] written quad     lam=1     unkeyed A=0.0504 B=0.0405 | keyed A=0.0277 B=0.0405
+  [seed 1] naive A=0.0633 B=0.0307 | 1pass A=0.0337 B=0.0783
+  [seed 1] online key: online=0.0318 oracle=0.0312 frozenA=0.0595 staticB=0.0418 acc=0.951 delays=[2, 4, 1]
   [seed 1] joint unkeyed A=0.0239 B=0.0350 | joint oracle A=0.0168 B=0.0233
-  [seed 1] total 41.0s  eff_rank(z)=25.5
+  [seed 1] total 30.6s  eff_rank(z)=25.5
 [written_dynamics] seed 2
   [seed 2] academy frozen_A: A=0.0276 B=0.1079  probeR2 A=[0.947, 0.971, 0.012, 0.003] B=[0.937, 0.965, 0.013, 0.011]
-  [seed 2] written lam=0.1: unkeyed A=0.0320 B=0.0901 | kernel lam=1: A=0.0401 B=0.0751 | anchored A=0.0257 B=0.0917 | keyed A=0.0276 B=0.0901 | naive A=0.0641 B=0.0311
+  [seed 2] written linear   lam=0.1   unkeyed A=0.0320 B=0.0901 | keyed A=0.0276 B=0.0901
+  [seed 2] written tanh512  lam=1     unkeyed A=0.0447 B=0.0703 | keyed A=0.0276 B=0.0703
+  [seed 2] written tanh2048 lam=1     unkeyed A=0.0554 B=0.0472 | keyed A=0.0276 B=0.0472
+  [seed 2] written quad     lam=1     unkeyed A=0.0492 B=0.0425 | keyed A=0.0276 B=0.0425
+  [seed 2] naive A=0.0641 B=0.0311 | 1pass A=0.0339 B=0.0825
+  [seed 2] online key: online=0.0333 oracle=0.0329 frozenA=0.0663 staticB=0.0450 acc=0.964 delays=[2, 10, 1]
   [seed 2] joint unkeyed A=0.0248 B=0.0363 | joint oracle A=0.0163 B=0.0235
-  [seed 2] total 39.2s  eff_rank(z)=25.3
+  [seed 2] total 28.8s  eff_rank(z)=25.3
 
 ================ Atelier W — Experiment 2: Written Dynamics ================
 arm                     A-test (retention)     B-test (adaptation)
 frozen_A                  0.0274 ± 0.0004        0.1107 ± 0.0089
 naive_B                   0.0661 ± 0.0042        0.0319 ± 0.0018
 naive_B_1pass             0.0348 ± 0.0017        0.0832 ± 0.0053
-written_unkeyed           0.0322 ± 0.0007        0.0919 ± 0.0074
-written_anchored          0.0258 ± 0.0002        0.0938 ± 0.0075
-written_keyed             0.0274 ± 0.0004        0.0919 ± 0.0074
-written_kernel_unkeyed        0.0415 ± 0.0017        0.0758 ± 0.0072
-written_kernel_keyed        0.0274 ± 0.0004        0.0758 ± 0.0072
+written_linear_unkeyed        0.0322 ± 0.0007        0.0919 ± 0.0074
+written_linear_keyed        0.0274 ± 0.0004        0.0919 ± 0.0074
+written_tanh512_unkeyed        0.0461 ± 0.0019        0.0714 ± 0.0066
+written_tanh512_keyed        0.0274 ± 0.0004        0.0714 ± 0.0066
+written_tanh2048_unkeyed        0.0570 ± 0.0031        0.0476 ± 0.0043
+written_tanh2048_keyed        0.0274 ± 0.0004        0.0476 ± 0.0043
+written_quad_unkeyed        0.0508 ± 0.0020        0.0442 ± 0.0047
+written_quad_keyed        0.0274 ± 0.0004        0.0442 ± 0.0047
+written_quad_anchored        0.0200 ± 0.0009        0.0478 ± 0.0044
 joint_unkeyed             0.0248 ± 0.0009        0.0368 ± 0.0021
 joint_oracle              0.0169 ± 0.0006        0.0248 ± 0.0024
+
+online key from surprise (alpha=0.2): online=0.0333 oracle=0.0328 frozenA=0.0639 staticB=0.0446 acc=0.960 delays_per_seed=[[3, 4, 1], [2, 4, 1], [2, 10, 1]]
 
 state probe R² (x,y,vx,vy) on A-test: [0.952, 0.964, -0.002, -0.001]
 state probe R² (x,y,vx,vy) on B-test: [0.952, 0.962, 0.007, 0.01]

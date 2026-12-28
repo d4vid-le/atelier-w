@@ -2,7 +2,7 @@
   "project": "Atelier W \u2014 The Written Hand",
   "stage": "experiment 2 \u2014 written dynamics (puck world, dynamics shift A\u2192B)",
   "device": "mps",
-  "total_seconds": 122.8210129737854,
+  "total_seconds": 91.38823199272156,
   "config": {
     "seeds": [
       0,
@@ -68,63 +68,111 @@
         "n": 3
       }
     },
-    "written_unkeyed": {
+    "written_linear_unkeyed": {
       "frozen_A_A": {
-        "mean": 0.03223097595326609,
-        "std": 0.0006963881251497294,
+        "mean": 0.032231115362901956,
+        "std": 0.0006964068431001604,
         "n": 3
       },
       "frozen_A_B": {
-        "mean": 0.09191460709028347,
-        "std": 0.0074442475040040505,
+        "mean": 0.09191464012248968,
+        "std": 0.00744426140738196,
         "n": 3
       }
     },
-    "written_anchored": {
-      "frozen_A_A": {
-        "mean": 0.02576024014605662,
-        "std": 0.00015591871631741856,
-        "n": 3
-      },
-      "frozen_A_B": {
-        "mean": 0.09384631785143256,
-        "std": 0.00750628829874493,
-        "n": 3
-      }
-    },
-    "written_keyed": {
+    "written_linear_keyed": {
       "frozen_A_A": {
         "mean": 0.027425642117210058,
         "std": 0.0004146248183086556,
         "n": 3
       },
       "frozen_A_B": {
-        "mean": 0.09191460709028347,
-        "std": 0.0074442475040040505,
+        "mean": 0.09191464012248968,
+        "std": 0.00744426140738196,
         "n": 3
       }
     },
-    "written_kernel_unkeyed": {
+    "written_tanh512_unkeyed": {
       "frozen_A_A": {
-        "mean": 0.04147250575208921,
-        "std": 0.0017329817830989938,
+        "mean": 0.04606337505672098,
+        "std": 0.0019470425170726273,
         "n": 3
       },
       "frozen_A_B": {
-        "mean": 0.07583601427783185,
-        "std": 0.007189430569459076,
+        "mean": 0.071441611089609,
+        "std": 0.006612931939830457,
         "n": 3
       }
     },
-    "written_kernel_keyed": {
+    "written_tanh512_keyed": {
       "frozen_A_A": {
         "mean": 0.027425642117210058,
         "std": 0.0004146248183086556,
         "n": 3
       },
       "frozen_A_B": {
-        "mean": 0.07583601427783185,
-        "std": 0.007189430569459076,
+        "mean": 0.071441611089609,
+        "std": 0.006612931939830457,
+        "n": 3
+      }
+    },
+    "written_tanh2048_unkeyed": {
+      "frozen_A_A": {
+        "mean": 0.05702534572428572,
+        "std": 0.003147100578301024,
+        "n": 3
+      },
+      "frozen_A_B": {
+        "mean": 0.0475573444647481,
+        "std": 0.004309373463234322,
+        "n": 3
+      }
+    },
+    "written_tanh2048_keyed": {
+      "frozen_A_A": {
+        "mean": 0.027425642117210058,
+        "std": 0.0004146248183086556,
+        "n": 3
+      },
+      "frozen_A_B": {
+        "mean": 0.0475573444647481,
+        "std": 0.004309373463234322,
+        "n": 3
+      }
+    },
+    "written_quad_unkeyed": {
+      "frozen_A_A": {
+        "mean": 0.050843424260124344,
+        "std": 0.00196427226812034,
+        "n": 3
+      },
+      "frozen_A_B": {
+        "mean": 0.04417868379501003,
+        "std": 0.004674245934461984,
+        "n": 3
+      }
+    },
+    "written_quad_keyed": {
+      "frozen_A_A": {
+        "mean": 0.027425642117210058,
+        "std": 0.0004146248183086556,
+        "n": 3
+      },
+      "frozen_A_B": {
+        "mean": 0.04417868379501003,
+        "std": 0.004674245934461984,
+        "n": 3
+      }
+    },
+    "written_quad_anchored": {
+      "frozen_A_A": {
+        "mean": 0.01997342805865943,
+        "std": 0.0009030504336687568,
+        "n": 3
+      },
+      "frozen_A_B": {
+        "mean": 0.04783254989205996,
+        "std": 0.004424017751113844,
         "n": 3
       }
     },
@@ -166,6 +214,52 @@
     0.01
   ],
   "eff_rank_z_mean": 25.568471908569336,
+  "online_key": {
+    "online_mse": {
+      "mean": 0.0333398944505514,
+      "std": 0.0015578355744986212
+    },
+    "oracle_mse": {
+      "mean": 0.03282359202174753,
+      "std": 0.0015774023663168472
+    },
+    "frozen_A_mse": {
+      "mean": 0.06387670462330182,
+      "std": 0.003801537463130905
+    },
+    "static_B_mse": {
+      "mean": 0.044560160487890244,
+      "std": 0.002573658132303532
+    },
+    "frac_correct": {
+      "mean": 0.9597826086956521,
+      "std": 0.008042743797254715
+    },
+    "delays_per_seed": [
+      [
+        3,
+        4,
+        1
+      ],
+      [
+        2,
+        4,
+        1
+      ],
+      [
+        2,
+        10,
+        1
+      ]
+    ],
+    "alpha": 0.2,
+    "chunk_transitions": [
+      575,
+      575,
+      345,
+      345
+    ]
+  },
   "per_seed": [
     {
       "seed": 0,
@@ -182,33 +276,58 @@
           "frozen_A_A": 0.03680662279543669,
           "frozen_A_B": 0.08879857996235722
         },
-        "written_unkeyed": {
-          "frozen_A_A": 0.033012117047891996,
-          "frozen_A_B": 0.10010745165669004,
+        "written_linear_unkeyed": {
+          "frozen_A_A": 0.033012297879333116,
+          "frozen_A_B": 0.10010750385325846,
           "lam": 0.1,
           "M_bytes": 8576
         },
-        "written_anchored": {
-          "frozen_A_A": 0.025939303260112637,
-          "frozen_A_B": 0.10220245543592062,
-          "lam": 0.1
-        },
-        "written_keyed": {
+        "written_linear_keyed": {
           "frozen_A_A": 0.02695375110792077,
-          "frozen_A_B": 0.10010745165669004,
-          "lam": 0.1
+          "frozen_A_B": 0.10010750385325846,
+          "lam": 0.1,
+          "M_bytes": 8576
         },
-        "written_kernel_unkeyed": {
-          "frozen_A_A": 0.04342165116640343,
-          "frozen_A_B": 0.0833677286482092,
+        "written_tanh512_unkeyed": {
+          "frozen_A_A": 0.04829765192677056,
+          "frozen_A_B": 0.07854471657016031,
           "lam": 1.0,
           "M_bytes": 74112
         },
-        "written_kernel_keyed": {
+        "written_tanh512_keyed": {
           "frozen_A_A": 0.02695375110792077,
-          "frozen_A_B": 0.0833677286482092,
+          "frozen_A_B": 0.07854471657016031,
           "lam": 1.0,
           "M_bytes": 74112
+        },
+        "written_tanh2048_unkeyed": {
+          "frozen_A_A": 0.06065054704003042,
+          "frozen_A_B": 0.05204252744786657,
+          "lam": 1.0,
+          "M_bytes": 270720
+        },
+        "written_tanh2048_keyed": {
+          "frozen_A_A": 0.02695375110792077,
+          "frozen_A_B": 0.05204252744786657,
+          "lam": 1.0,
+          "M_bytes": 270720
+        },
+        "written_quad_unkeyed": {
+          "frozen_A_A": 0.05300465117278654,
+          "frozen_A_B": 0.049451651445291886,
+          "lam": 1.0,
+          "M_bytes": 291584
+        },
+        "written_quad_keyed": {
+          "frozen_A_A": 0.02695375110792077,
+          "frozen_A_B": 0.049451651445291886,
+          "lam": 1.0,
+          "M_bytes": 291584
+        },
+        "written_quad_anchored": {
+          "frozen_A_A": 0.020912734078184197,
+          "frozen_A_B": 0.05285182713646914,
+          "lam": 1.0
         },
         "joint_unkeyed": {
           "frozen_A_A": 0.025651714594467828,
@@ -220,7 +339,7 @@
         }
       },
       "seconds": {
-        "total": 42.610556840896606
+        "total": 31.919823169708252
       },
       "probe_r2_A_test": [
         0.962,
@@ -234,6 +353,25 @@
         0.001,
         0.017
       ],
+      "online_key": {
+        "online_mse": 0.034901328464848516,
+        "oracle_mse": 0.03437367504103231,
+        "frozen_A_mse": 0.06586803495883942,
+        "static_B_mse": 0.04687381163239479,
+        "frac_correct": 0.9652173913043478,
+        "delays": [
+          3,
+          4,
+          1
+        ],
+        "alpha": 0.2,
+        "chunk_transitions": [
+          575,
+          575,
+          345,
+          345
+        ]
+      },
       "eff_rank_z": 25.844758987426758
     },
     {
@@ -251,33 +389,58 @@
           "frozen_A_A": 0.03374853341475777,
           "frozen_A_B": 0.07826167396877123
         },
-        "written_unkeyed": {
-          "frozen_A_A": 0.03167511667807208,
-          "frozen_A_B": 0.08556545438958739,
+        "written_linear_unkeyed": {
+          "frozen_A_A": 0.031675303348927784,
+          "frozen_A_B": 0.08556548416875659,
           "lam": 0.1,
           "M_bytes": 8576
         },
-        "written_anchored": {
-          "frozen_A_A": 0.025686924229210022,
-          "frozen_A_B": 0.08767436151830145,
-          "lam": 0.1
-        },
-        "written_keyed": {
+        "written_linear_keyed": {
           "frozen_A_A": 0.027731608307879903,
-          "frozen_A_B": 0.08556545438958739,
-          "lam": 0.1
+          "frozen_A_B": 0.08556548416875659,
+          "lam": 0.1,
+          "M_bytes": 8576
         },
-        "written_kernel_unkeyed": {
-          "frozen_A_A": 0.04089017018741904,
-          "frozen_A_B": 0.06904643903446361,
+        "written_tanh512_unkeyed": {
+          "frozen_A_A": 0.04516298466496207,
+          "frozen_A_B": 0.0654630667465561,
           "lam": 1.0,
           "M_bytes": 74112
         },
-        "written_kernel_keyed": {
+        "written_tanh512_keyed": {
           "frozen_A_A": 0.027731608307879903,
-          "frozen_A_B": 0.06904643903446361,
+          "frozen_A_B": 0.0654630667465561,
           "lam": 1.0,
           "M_bytes": 74112
+        },
+        "written_tanh2048_unkeyed": {
+          "frozen_A_A": 0.05499439073239459,
+          "frozen_A_B": 0.043448459895565054,
+          "lam": 1.0,
+          "M_bytes": 270720
+        },
+        "written_tanh2048_keyed": {
+          "frozen_A_A": 0.027731608307879903,
+          "frozen_A_B": 0.043448459895565054,
+          "lam": 1.0,
+          "M_bytes": 270720
+        },
+        "written_quad_unkeyed": {
+          "frozen_A_A": 0.05035878833465755,
+          "frozen_A_B": 0.040544485494107024,
+          "lam": 1.0,
+          "M_bytes": 291584
+        },
+        "written_quad_keyed": {
+          "frozen_A_A": 0.027731608307879903,
+          "frozen_A_B": 0.040544485494107024,
+          "lam": 1.0,
+          "M_bytes": 291584
+        },
+        "written_quad_anchored": {
+          "frozen_A_A": 0.01989592073230148,
+          "frozen_A_B": 0.04450006558566692,
+          "lam": 1.0
         },
         "joint_unkeyed": {
           "frozen_A_A": 0.023916061028190282,
@@ -289,7 +452,7 @@
         }
       },
       "seconds": {
-        "total": 41.04189610481262
+        "total": 30.646100997924805
       },
       "probe_r2_A_test": [
         0.948,
@@ -303,6 +466,25 @@
         0.007,
         0.001
       ],
+      "online_key": {
+        "online_mse": 0.03178568242634039,
+        "oracle_mse": 0.031220220746700247,
+        "frozen_A_mse": 0.05949317291378975,
+        "static_B_mse": 0.04178810119628906,
+        "frac_correct": 0.9505434782608696,
+        "delays": [
+          2,
+          4,
+          1
+        ],
+        "alpha": 0.2,
+        "chunk_transitions": [
+          575,
+          575,
+          345,
+          345
+        ]
+      },
       "eff_rank_z": 25.53935432434082
     },
     {
@@ -320,33 +502,58 @@
           "frozen_A_A": 0.03387253284454346,
           "frozen_A_B": 0.08252558397210162
         },
-        "written_unkeyed": {
-          "frozen_A_A": 0.0320056941338342,
-          "frozen_A_B": 0.09007091522457294,
+        "written_linear_unkeyed": {
+          "frozen_A_A": 0.03200574486044496,
+          "frozen_A_B": 0.09007093234545398,
           "lam": 0.1,
           "M_bytes": 8576
         },
-        "written_anchored": {
-          "frozen_A_A": 0.0256544929488472,
-          "frozen_A_B": 0.09166213660007566,
-          "lam": 0.1
-        },
-        "written_keyed": {
+        "written_linear_keyed": {
           "frozen_A_A": 0.027591566935829495,
-          "frozen_A_B": 0.09007091522457294,
-          "lam": 0.1
+          "frozen_A_B": 0.09007093234545398,
+          "lam": 0.1,
+          "M_bytes": 8576
         },
-        "written_kernel_unkeyed": {
-          "frozen_A_A": 0.040105695902445136,
-          "frozen_A_B": 0.07509387515082275,
+        "written_tanh512_unkeyed": {
+          "frozen_A_A": 0.0447294885784303,
+          "frozen_A_B": 0.07031704995211059,
           "lam": 1.0,
           "M_bytes": 74112
         },
-        "written_kernel_keyed": {
+        "written_tanh512_keyed": {
           "frozen_A_A": 0.027591566935829495,
-          "frozen_A_B": 0.07509387515082275,
+          "frozen_A_B": 0.07031704995211059,
           "lam": 1.0,
           "M_bytes": 74112
+        },
+        "written_tanh2048_unkeyed": {
+          "frozen_A_A": 0.05543109940043214,
+          "frozen_A_B": 0.047181046050812685,
+          "lam": 1.0,
+          "M_bytes": 270720
+        },
+        "written_tanh2048_keyed": {
+          "frozen_A_A": 0.027591566935829495,
+          "frozen_A_B": 0.047181046050812685,
+          "lam": 1.0,
+          "M_bytes": 270720
+        },
+        "written_quad_unkeyed": {
+          "frozen_A_A": 0.04916683327292895,
+          "frozen_A_B": 0.0425399144456312,
+          "lam": 1.0,
+          "M_bytes": 291584
+        },
+        "written_quad_keyed": {
+          "frozen_A_A": 0.027591566935829495,
+          "frozen_A_B": 0.0425399144456312,
+          "lam": 1.0,
+          "M_bytes": 291584
+        },
+        "written_quad_anchored": {
+          "frozen_A_A": 0.01911162936549261,
+          "frozen_A_B": 0.046145756954043826,
+          "lam": 1.0
         },
         "joint_unkeyed": {
           "frozen_A_A": 0.024781814347142758,
@@ -358,7 +565,7 @@
         }
       },
       "seconds": {
-        "total": 39.16758489608765
+        "total": 28.821311950683594
       },
       "probe_r2_A_test": [
         0.947,
@@ -372,6 +579,25 @@
         0.013,
         0.011
       ],
+      "online_key": {
+        "online_mse": 0.033332672460465285,
+        "oracle_mse": 0.03287688027751005,
+        "frozen_A_mse": 0.0662689059972763,
+        "static_B_mse": 0.04501856863498688,
+        "frac_correct": 0.9635869565217391,
+        "delays": [
+          2,
+          10,
+          1
+        ],
+        "alpha": 0.2,
+        "chunk_transitions": [
+          575,
+          575,
+          345,
+          345
+        ]
+      },
       "eff_rank_z": 25.32130241394043
     }
   ]
