@@ -1,0 +1,6 @@
+# Atelier W pinned environment (tested with Python 3.12.14 on macOS arm64 / MPS)
+# Legacy commands use the shared Studio venv: ../atelier/.venv/bin/python
+# New package/tests/reproduce.py work with any Python 3.12 + the packages below.
+torch==2.16.0
+numpy==2.5.5
+matplotlib==3.11.2

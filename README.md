@@ -13,35 +13,51 @@
 
 ---
 
-## Status — Experiment 1 is in: **the bet failed, and a stronger objection surfaced**
+## Status
 
-The first experiment asked whether room learning after the Academy can be **a closed-form write** instead of gradient descent + replay. On the Studio's 64×64 frozen-canvas PACS benchmark, 5 seeds:
+**Frozen at tag `exp9-frozen` (Experiments 1–9).** Details and tables for every experiment stay in the sections below; the second-reviewer feedback and the next plan live in [`docs/feedback/feedback.md`](docs/feedback/feedback.md).
 
-- **The Written Hand works mechanically, exactly.** One pass over each room, zero epochs, zero replay; the incremental write equals a batch ridge fit from the record (max |ΔM| = **9.4e-15**), and room order does not change the final `M` (**9.9e-16**). It beats naive SGD (0.0158 → 0.0134) and, truncated to rank 8 (**16 KB** of `M`), edges the 0.59 MB mixup-prototype + SGD arm in **5/5 seeds** (0.0131 vs 0.0133).
-- **But it loses to doing nothing.** The frozen Academy Hand — Eye + Slow Hand `S`, **no room training, no writes, M = 0** — scores **0.0128 ± 0.0001** on old domains and **0.0120 ± 0.0001** on all four, better than every written arm and better than the 0.59 MB and 0.16 MB replay arms. The Studio's `when_learned` floor (0.0125) is only **0.0003** below it; the joint oracle (0.0122) only **0.0006** below it.
-- **Mechanistically the residual is not linearly writable.** With λ chosen on a held-out train split (λ = 3000), the write explains only ~7% of residual variance (val residual MSE 0.1658 → 0.1546) and the best solution is dominated by shrinkage toward zero; richer feature bases (Eye penultimate 8192→512, Hand penultimate 4096→1024, 8×8 RGB pixels) all collapse to the slow hand as λ rises and never beat it. The newest culture stays unlearned: sketch 0.0096 vs 0.0079 for mixup-SGD / 0.0077 for the floor.
+| # | Experiment (frozen record) | Headline |
+|---|---|---|
+| 1 | Written Hand — Studio PACS 64×64 | Closed-form write exact & order-free, but loses to the do-nothing slow hand (0.0128 vs 0.0131); Studio scoreboard was missing that floor. |
+| 2 | Written Dynamics — puck, one-step | Keyed quadratic write cuts B one-step MSE 0.1107 → 0.0442, A untouched; online surprise key 96% accurate. |
+| 3 | Rollout + CEM control | Quadratic write explodes in rollouts (h8 NaN); bounded tanh write helps short horizon (B control 0.60 → 0.74), degrades past h8. |
+| 4 | Rollout-coherent writes | Validation-rollout shrinkage γ + anchored write: B h8 1.873 → 0.958; anchored H = 4 control B 0.86. |
+| 5 | Sequential prediction A→B→C | Online key + anchored writes: stream MSE 0.0296 vs frozen 0.0633; label accuracy misleading for anchored writes. |
+| 6 | Longer-horizon control | Terminal-only cost caps true_sim (0.74 at H = 8); running stage cost restores 1.00. H = 8 anchored write best learned model (B 0.90 / A 0.76); H = 12 plateau (0.84 B / 0.57–0.63 A). |
+| 7 | Control on the sequential stream | Online key: B 0.90 / C 0.87 vs frozen 0.81 / 0.80, A 0.74 vs 0.81; overall 0.836 vs 0.802 (label oracle 0.855). |
+| 8 | Choosing a model for control | 1-step 0.836, 8-step 0.849, guard 0.840, bandit 0.840 vs frozen 0.802 / oracle 0.855; fresh leaderboard: hypotheses, not the key, are the ceiling. |
+| 9 | Ensemble + pessimism at H = 12 | 3-write ensemble rollouts A 1.43 → 0.93 / B 1.24 → 1.15; control A 0.71 / B 0.88 (seed-dependent); H = 12 gap stays open. |
 
-**So the thesis's "learning = memory write" does not survive contact with this benchmark as a global linear write.** It survives as a mechanism statement (exact, recompilable, order-free, 16 KB) and fails as a learning result.
+**Method policy from Phase 0 onward** (second-reviewer feedback, 2026-12-29): primary endpoint = **mean final distance**; success @ 0.12 secondary; 5–10 seeds and 60+ fresh episodes per cell for any confirmatory claim; fixed episode pools (`atelier_w/pools.py`: validation 300–363, test 1000–1063); paired deltas + bootstrap CIs; label **and** hindsight oracles; read-state **and** write-state memory reported; all new code imports the tested `atelier_w` package; frozen Experiments 1–9 are verified by `reproduce.py` (unchanged scripts, checksummed artifacts, tag `exp9-frozen`).
 
-**The more consequential finding is about the benchmark itself.** The Studio's retention metric ("gap avoided" vs the `when_learned` floor) was missing a **do-nothing baseline**. On old-domain MSE, the best policy in its own harness is to freeze the Hand after the Academy (`slow_hand_only`: 90.6% of the gap "avoided" with zero training); every room-training arm with a small memory is *worse* than that. Room training's genuine headroom on this benchmark is tiny and lives mostly on the newest room / all-domain mean (slow hand 0.0120 → oracle 0.0111 all-domain). Details and numbers below.
+---
 
-![Experiment 1 figure](results/fig_written_hand.png)
+## Phase 0 — consolidation, shared package, tests and reproduction
 
-**Experiment 2 (Written Dynamics) is in too — now a real positive.** On a tiny 32×32 puck world with a true dynamics shift (damping 0.90→0.65, action gain 0.18→0.45), the frozen Academy model scores 0.0274 on old dynamics A and 0.1107 on B (3 seeds; next-latent MSE). A **keyed closed-form quadratic write** (292 KB, one pass, zero epochs) cuts B to **0.0442 (−60%)** with A untouched at **0.0274**; an anchored quadratic write reaches **A 0.0200 / B 0.0478**. The key can be acquired **online from prediction error alone**: on an A→B→A→B stream the surprise-EWMA key is 96% accurate, online MSE 0.0333 vs oracle-key 0.0328 (always-A 0.0639, always-B 0.0446), with 1–10-transition delays. One-pass SGD is worse on both axes (A 0.0348 / B 0.0832); 12-epoch SGD reaches B 0.0319 but forgets A to 0.0661.
+*After the 2026-12-29 feedback (`docs/feedback/feedback.md`). No experiment numbers were changed; Experiments 1–9 stay frozen at `exp9-frozen`.*
 
-**Experiment 3 (rollout + control) is in — one-step accuracy is treacherous.** The quadratic write that won Experiment 2 one-step (`B` 0.0442) **explodes under its own rollout** (latent MSE h4 6.42, h8 7.7e26, then NaN) and CEM planning with it gets **0.07** success on B, worse than the unadapted frozen model (0.60). The bounded **tanh2048 write** rolls out stably to the planning horizon (h1 0.033 / h2 0.095 / h4 0.380 vs frozen 0.080 / 0.325 / 1.008) and lifts B goal-reaching success **0.60 → 0.74** with A untouched (0.69, keyed); 12-epoch SGD ties on B (0.76) but drops A control to **0.43**. Beyond h≈8 the write rolls out worse than frozen (h8 1.87 vs 1.61; h16 7.4 vs 1.76) — it is a **short-horizon, zero-epoch, no-forget adapter**, not a long-horizon world model.
-
-**Experiment 4 has made the write rollout-coherent.** A scalar **shrinkage γ** chosen on validation rollouts (γ = 0.5/0.75, no epochs) turns the bounded tanh write's B rollouts from h8 1.873 / h16 7.402 into **0.958 / 1.357** — now better than frozen at every horizon (1.605 / 1.760) while one-step stays 0.039. The **anchored tanh write** (B+A residuals, λ = 3) matches it on B (0.970 / 1.351) and improves A too (one-step 0.0228 vs 0.0274; h8 0.903 vs 1.224). At CEM horizon H = 4 the anchored write reaches **0.86 goal success on B** (joint oracle 0.86, frozen 0.60, 12-epoch SGD 0.76) with A at 0.69 — zero epochs, one pass, 271 KB.
-
-**Experiment 5 — sequential regimes A→B→C→A→B→C→A→B→C with the online surprise key — holds.** Over 9 chunks (4,140 transitions, 3 seeds) the causal key with anchored writes gets **0.0296** stream MSE vs **0.0633** frozen A and static-key 0.0324 / 0.0332; own-regime writes get 0.0315 vs static 0.0446 / 0.0341. Online is slightly below the true-regime oracle (0.0296 vs 0.0335) — the gating acts as a causal mixture-of-experts. "Key accuracy vs regime label" is the wrong metric for anchored writes (50.4%): they stay competent on A, so not switching back is fine; with own writes accuracy is 69.0%.
-
-**Experiment 6 — longer-horizon control, properly posed — is in.** Experiment 4's H = 8 “everything is low” result was a broken objective, not just a small budget: a terminal-only cost caps even the true simulator at **0.74 ± 0.04** success on B at H = 8 (0.50–0.79 across planner RNG; 0.21–0.43 at H = 12 in the probe), because with receding-horizon replanning only the endpoint is scored. A **running stage cost** restores true_sim to 1.00 at both horizons. With that objective (S = 128, 10 iters, top-16, 30 episodes/regime, 3 seeds), at H = 8 the anchored write is the best learned model overall: **B 0.90 ± 0.07** (frozen 0.73, naive 0.77, joint oracle 0.94) and **A 0.76 ± 0.13** (frozen 0.68, naive 0.73, oracle 0.60); final distance improves in every seed. At **H = 12** the write advantage vanishes into noise on thresholded success — all learned models plateau at **0.84** on B and 0.57–0.63 on A while true_sim is 1.00 (final distance still favors the write in every seed).
-
-**Experiment 7 — closed-loop control on the sequential A→B→C stream with the online key — is in.** One 9-chunk stream (3 cycles × A 12 → B 12 → C 12 episodes; 108 episodes/seed, 14 CEM steps each, running-cost H = 8, no labels) shows the surprise-keyed controller tracking the shifted regimes: goal-reaching **B 0.90 / C 0.87** vs frozen_A 0.81 / 0.80, final distance B 0.058–0.063 vs 0.104 and C 0.065 vs 0.087 (better in every seed), and the key switches within an episode (own writes: first correct hypothesis after **8.2** transitions on average). **But the old regime pays:** on A the key selects write hypotheses whose one-step prediction error is lower than `P_A`'s yet which control worse, so A success drops to **0.74 vs 0.81**; overall it is 0.836 vs 0.802 frozen and 0.855 / 0.852 for the label oracles. Prediction-optimal selection is not control-optimal selection.
-
-**Experiment 8 — choosing a world model for control — is in, and it is sober.** Four selection rules over the anchored write hypotheses (one-step surprise, horizon-matched 8-step rollout error, a P_A-surprise guard, an episode-level control-outcome bandit) all land at **0.836–0.849** overall success on the 9-chunk A→B→C stream vs **0.802** frozen_A and **0.855** label oracle (3 seeds, true_sim 1.00). The **control-outcome bandit** is the only rule that lifts old-regime A to oracle level (**0.81 vs 0.74** one-step), but it pays on B (0.85 vs 0.90); the **8-step key** has the best mean (**0.849**) yet is seed-driven (0.954 / 0.769 / 0.824); the **surprise guard** leaks because P_A's A-validation EWMA is heavy-tailed (above the 1.5× mean threshold on 7–11% of A-val steps) and C sits above it 93–94% of the time, so it spends ~80% of steps in write mode and A stays 0.74. By mean final distance the one-step (0.069) and 8-step (0.070) keys do beat the oracle (0.077). A fresh-episode control leaderboard says the **hypotheses, not the key, are the ceiling**: anchored writes beat P_A on every regime for seeds 0–1 (A: anchored-C 0.854 vs P_A 0.771; B: anchored-B 0.917 vs 0.729; C: anchored-B 0.917 vs 0.834) — the Exp 7 A-chunk deficit was episode-sample specific.
-
-**Experiment 9 — an ensemble of written hands + pessimistic CEM at H = 12 — is in: better rollouts, modest and seed-dependent control gains, and the H = 12 gap stays open.** Three closed-form anchored writes (different tanh feature draws 777/778/779, each a B+A ridge fit, λ = 3; member 0 reproduces Exp 6's single write exactly) cut 12-step rollout MSE on **A 1.433 → 0.926** and **B 1.235 → 1.147** (oracle A 0.881 / B 0.611). At H = 12 the ensemble mean lifts control on **A to 0.71 ± 0.14** (single 0.63 ± 0.03, per-seed 0.87 / 0.60 / 0.67) and one-sigma pessimism (β = 1) gives **B 0.88 ± 0.02** (single 0.84 ± 0.10; β = 0 0.87 ± 0.03). Nothing closes the gap to true_sim 1.00 — β > 1 hurts in the probe, 12 fresh probe episodes even favor the single write, and the rollout–control inversion sharpens: the 3-write ensemble controls better than the joint oracle on average (A 0.71 vs 0.57; B 0.88 vs 0.84) while its 12-step rollouts are far worse (B 1.147 vs 0.611).
+- **`atelier_w/` package** (shared library for new work; the frozen scripts in `experiments/` were not edited):
+  `puckworld.py` (world, dynamics A/B/C, rendering, transitions), `models.py` (encoder / predictor / SIGReg / Academy / encoding),
+  `writes.py` (ridge, tanh/quad/linear features, own + anchored + ensemble writes, validation-rollout γ selection, memory accounting),
+  `cem.py` (running-cost CEM for single models / true simulator / ensemble pessimism, probe, rollout curves, control episodes),
+  `keys.py` (one-step, 8-step, guard and bandit selection rules), `pools.py` (fixed episode pools), `metrics.py` (paired deltas, bootstrap CIs, memory ledger).
+- **Golden tests** (`tests/`, stdlib `unittest`): seed-0 Academy frozen one-step A/B MSE (0.026954 / 0.120660), probe R² and effective rank (25.845),
+  tanh2048 write (λ = 1.0, B one-step 0.0527955), quad write (λ = 1.0, B one-step 0.0494517), anchored write (λ = 3.0, val residual MSE 0.0385058,
+  one-step A/B 0.0240603 / 0.0549299), γ selection (tanh 0.5, anchored 1.0), ensemble member 0 ≡ Exp 6 anchored write (max |ΔM| = 0; member val
+  residuals 0.0385058 / 0.0385172 / 0.0385562), true-sim and anchored-write CEM H = 8 golden distances, fixed-pool slices, key-rule unit tests.
+  Run: `../atelier/.venv/bin/python -m unittest discover -s tests -v` (~14 s on MPS).
+- **`reproduce.py` + `reproduce_manifest.json`**: SHA-256 checksums for the 44 frozen result artifacts and 9 scripts (`--check`), a list of every
+  experiment command (`--list`), package tests (`--tests`), and rerun-and-diff of any summary CSV (`--run exp6`, `--all`; tolerance 1e-4).
+- **Environment:** `requirements.txt` pins Python 3.12.14 / torch 2.16.0 / numpy 2.5.5 / matplotlib 3.11.2; legacy scripts keep using `../atelier/.venv/bin/python`.
+- **Fixed pools** (`atelier_w/pools.py`): simulator seeds stay `seed*1000 + offset` (A 1/2/3, B 4/5/6, C 8/9). Control episodes are slices of the
+  deterministic stream with CEM noise `7000 + global index`: `stream_legacy` 0–107 and `probe_legacy` 200–223 (exploratory, already examined),
+  **`validation` 300–363** (64 fresh episodes/seed, selection only), **`test` 1000–1063** (64 fresh episodes/seed, final evaluation only).
+- **A legacy λ-selection bug found during extraction:** Exp 2/3 `select_lam` fit the ridge on validation rows and scored the same rows (kept as
+  `select_lam_legacy` only to reproduce frozen numbers; test metrics themselves were on held-out test episodes). New work uses fit-on-train /
+  score-on-validation (`select_lam_train_val`).
+- **Housekeeping:** removed the five unreferenced `results/preview_*.png` duplicates (the README image is `docs/assets/screenshot.png`); the
+  top-level status is now a compact index instead of duplicating every experiment section.
 
 ---
 
@@ -121,8 +137,21 @@ z  = S(e) + M φ(e)                 the read   → frozen canvas → x̂
 ```
 Atelier W — The Written Hand/
 ├── README.md                              ← this file
+├── requirements.txt                       ← pinned env (Python 3.12.14 / torch 2.16.0 / numpy 2.5.5 / matplotlib 3.11.2)
+├── reproduce.py                           ← manifest: --check checksums, --tests, --run expN (diff summary CSV)
+├── reproduce_manifest.json                ← SHA-256 of frozen artifacts + scripts (exp9-frozen)
+├── atelier_w/                             ← shared package for new work (Phase 0)
+│   ├── puckworld.py                       ← world, dynamics A/B/C, render, transitions
+│   ├── models.py                          ← Encoder / Predictor / SIGReg / Academy / encoding
+│   ├── writes.py                          ← ridge, tanh/quad writes, own/anchored/ensemble, γ selection, memory
+│   ├── cem.py                             ← running-cost CEM (single / true / ensemble), probe, rollout curves, episodes
+│   ├── keys.py                            ← one-step / 8-step / guard / bandit selection rules
+│   ├── pools.py                           ← fixed per-seed pools (validation 300–363, test 1000–1063)
+│   └── metrics.py                         ← paired deltas, bootstrap CIs, memory ledger
+├── tests/                                 ← stdlib unittest golden + smoke tests (~14 s)
 ├── docs/
 │   ├── index.html                         ← the 3D page (Written Hand studio)
+│   ├── feedback/feedback.md               ← second-reviewer feedback (2026-12-29)
 │   └── vendor/                            ← three.js r170 + OrbitControls (copied from the Studio)
 ├── experiments/
 │   ├── written_hand.py                    ← Experiment 1 (5 seeds; all arms)
