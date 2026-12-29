@@ -133,6 +133,76 @@ def cem_true_cost(s, goal, dyn, rng, S=PLAN_S, iters=PLAN_ITERS, H=PLAN_H, topk=
     return mean[0]
 
 
+def cem_plan_cost_plan(pred_fn, zp, zc, goal_t, W, rng, dev, S=PLAN_S, iters=PLAN_ITERS,
+                       H=PLAN_H, topk=PLAN_TOPK, cost_mode: str = "run"):
+    """Same loop as `cem_plan_cost`, but also returns the chosen elite-mean PLAN (H, 2), its
+    predicted running cost and per-step predicted squared goal distances (optimism-gap audit)."""
+    mean = torch.zeros(H, 2, device=dev)
+    std = torch.ones(H, 2, device=dev) * 0.7
+    for _ in range(iters):
+        noise = torch.from_numpy(rng.normal(size=(S, H, 2)).astype(np.float32)).to(dev)
+        A = torch.clamp(mean[None] + std[None] * noise, -1.0, 1.0)
+        zps = zp[None].expand(S, -1).contiguous()
+        zcs = zc[None].expand(S, -1).contiguous()
+        run = torch.zeros(S, device=dev)
+        for j in range(H):
+            zn = pred_fn(zps, zcs, A[:, j])
+            zps, zcs = zcs, zn
+            if cost_mode == "run":
+                pos = probe_pos(zcs, W)
+                run = run + ((pos - goal_t[None]) ** 2).sum(1)
+        if cost_mode == "run":
+            cost = run
+        else:
+            pos = probe_pos(zcs, W)
+            cost = ((pos - goal_t[None]) ** 2).sum(1)
+        idx = torch.argsort(cost)[:topk]
+        el = A[idx]
+        mean = el.mean(0)
+        std = el.std(0) + 1e-2
+    plan = mean.detach()
+    with torch.no_grad():
+        zps, zcs = zp[None].to(dev), zc[None].to(dev)
+        prof = []
+        for j in range(H):
+            zn = pred_fn(zps, zcs, plan[j][None])
+            zps, zcs = zcs, zn
+            pos = probe_pos(zcs, W)
+            prof.append(float(((pos - goal_t[None]) ** 2).sum().item()))
+    c_pred = float(sum(prof)) if cost_mode == "run" else float(prof[-1])
+    return mean[0].detach().cpu().numpy(), plan.cpu().numpy(), c_pred, np.asarray(prof, np.float32)
+
+
+def cem_true_cost_plan(s, goal, dyn, rng, S=PLAN_S, iters=PLAN_ITERS, H=PLAN_H, topk=PLAN_TOPK,
+                       cost_mode: str = "run"):
+    """True-simulator CEM returning (first action, elite-mean plan, predicted cost, per-step profile)."""
+    mean = np.zeros((H, 2), np.float32)
+    std = np.ones((H, 2), np.float32) * 0.7
+    for _ in range(iters):
+        A = np.clip(mean[None] + std[None] * rng.normal(size=(S, H, 2)), -1, 1).astype(np.float32)
+        state = np.tile(s[None, :].astype(np.float32), (S, 1))
+        run = np.zeros(S, np.float32)
+        for j in range(H):
+            state = step_states_vec(state, A[:, j], dyn)
+            if cost_mode == "run":
+                run += ((state[:, :2] - goal[None]) ** 2).sum(1)
+        if cost_mode == "run":
+            cost = run
+        else:
+            cost = ((state[:, :2] - goal[None]) ** 2).sum(1)
+        idx = np.argsort(cost)[:topk]
+        el = A[idx]
+        mean = el.mean(0)
+        std = el.std(0) + 1e-2
+    st = s.copy()
+    prof = []
+    for j in range(H):
+        st = step_state(st, mean[j], dyn)
+        prof.append(float(((st[:2] - goal[None]) ** 2).sum()))
+    c_pred = float(sum(prof)) if cost_mode == "run" else float(prof[-1])
+    return mean[0].copy(), mean.copy(), c_pred, np.asarray(prof, np.float32)
+
+
 # --------------------------------------------------------------------------- #
 # ensemble CEM (Exp 9): pessimistic cost = mean_k C_k + beta * std_k C_k
 # --------------------------------------------------------------------------- #
