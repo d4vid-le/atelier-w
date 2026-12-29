@@ -41,6 +41,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 8 — choosing a world model for control — is in, and it is sober.** Four selection rules over the anchored write hypotheses (one-step surprise, horizon-matched 8-step rollout error, a P_A-surprise guard, an episode-level control-outcome bandit) all land at **0.836–0.849** overall success on the 9-chunk A→B→C stream vs **0.802** frozen_A and **0.855** label oracle (3 seeds, true_sim 1.00). The **control-outcome bandit** is the only rule that lifts old-regime A to oracle level (**0.81 vs 0.74** one-step), but it pays on B (0.85 vs 0.90); the **8-step key** has the best mean (**0.849**) yet is seed-driven (0.954 / 0.769 / 0.824); the **surprise guard** leaks because P_A's A-validation EWMA is heavy-tailed (above the 1.5× mean threshold on 7–11% of A-val steps) and C sits above it 93–94% of the time, so it spends ~80% of steps in write mode and A stays 0.74. By mean final distance the one-step (0.069) and 8-step (0.070) keys do beat the oracle (0.077). A fresh-episode control leaderboard says the **hypotheses, not the key, are the ceiling**: anchored writes beat P_A on every regime for seeds 0–1 (A: anchored-C 0.854 vs P_A 0.771; B: anchored-B 0.917 vs 0.729; C: anchored-B 0.917 vs 0.834) — the Exp 7 A-chunk deficit was episode-sample specific.
 
+**Experiment 9 — an ensemble of written hands + pessimistic CEM at H = 12 — is in: better rollouts, modest and seed-dependent control gains, and the H = 12 gap stays open.** Three closed-form anchored writes (different tanh feature draws 777/778/779, each a B+A ridge fit, λ = 3; member 0 reproduces Exp 6's single write exactly) cut 12-step rollout MSE on **A 1.433 → 0.926** and **B 1.235 → 1.147** (oracle A 0.881 / B 0.611). At H = 12 the ensemble mean lifts control on **A to 0.71 ± 0.14** (single 0.63 ± 0.03, per-seed 0.87 / 0.60 / 0.67) and one-sigma pessimism (β = 1) gives **B 0.88 ± 0.02** (single 0.84 ± 0.10; β = 0 0.87 ± 0.03). Nothing closes the gap to true_sim 1.00 — β > 1 hurts in the probe, 12 fresh probe episodes even favor the single write, and the rollout–control inversion sharpens: the 3-write ensemble controls better than the joint oracle on average (A 0.71 vs 0.57; B 0.88 vs 0.84) while its 12-step rollouts are far worse (B 1.147 vs 0.611).
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -143,6 +145,9 @@ Atelier W — The Written Hand/
 │   ├── written_key_rules.py               ← Experiment 8 (3 seeds; four selection rules for control: 1-step, 8-step, guard, bandit)
 │   ├── written_key_rules_probe.py         ← guard-envelope + fresh control-leaderboard probe (seeds 0–1)
 │   ├── make_figure_key_rules.py           ← Experiment 8 figure
+│   ├── written_ensemble.py                ← Experiment 9 (3 seeds; K=3 written-hand ensemble + pessimistic CEM at H=12)
+│   ├── written_ensemble_probe.py          ← beta-sweep probe (seed 0, 12 fresh episodes)
+│   ├── make_figure_ensemble.py            ← Experiment 9 figure
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
 │   ├── make_figure_control.py             ← Experiment 3 figure
@@ -186,7 +191,12 @@ Atelier W — The Written Hand/
     ├── written_key_rules_summary.csv
     ├── written_key_rules_probe.log
     ├── run_key_rules_3seeds.log
-    └── fig_written_key_rules.png
+    ├── fig_written_key_rules.png
+    ├── written_ensemble_report.json
+    ├── written_ensemble_summary.csv
+    ├── written_ensemble_probe.log
+    ├── run_ensemble_3seeds.log
+    └── fig_written_ensemble.png
 ```
 
 ### Run it
@@ -703,6 +713,79 @@ Outputs: `results/written_key_rules_report.json`, `results/written_key_rules_sum
 
 ---
 
+## Experiment 9 — An ensemble of written hands, and pessimism in the planner
+
+*Scripts:* `experiments/written_ensemble.py` · 3 seeds · ~16.8 min on MPS · probe: `experiments/written_ensemble_probe.py` · figure: `experiments/make_figure_ensemble.py`.
+Experiment 6 left the **H = 12 gap**: every learned model plateaus at ~0.84 (B) and 0.57–0.63 (A) while true_sim reaches 1.00, even the joint oracle whose 12-step rollouts are twice as accurate as the written model's. Diagnosis: CEM exploits model error over a 12-step lookahead. Can an ensemble of closed-form writes — and a pessimistic cost — stop that?
+
+### Method
+
+- **Ensemble of K = 3 written hands.** Same protocol as Exp 5/6 anchored writes (features = standardized `[z_{t−1}, z_t, a_t]` + 2048 tanh units + 1; ridge on B + A residuals, λ = 3), but three independent tanh feature draws (seeds **777**, 778, 779; seed 777 = Exp 6's single write, max |ΔM| = 0). Validation residual MSE per member ≈ 0.0385 (seed 0), 0.0355–0.0357 (seed 1), 0.0391–0.0393 (seed 2).
+- **Pessimistic planning.** Each CEM candidate action sequence is rolled out by every member on its **own** latent trajectory; member k's running goal cost is `C_k` (sum over H steps of squared probe-position error to the goal). The planner minimises `mean_k C_k + β · std_k C_k`: **β = 0** = ensemble-mean cost, **β = 1** = one-sigma pessimism. 14 control steps, 30 episodes/regime/seed, 3 seeds, same episodes and CEM noise as Exp 6; running-cost CEM H = 12, S = 128, 10 iters, top-16.
+- **Arms:** `written_single` (member 0 / Exp 6 write), `ens_b0`, `ens_b1`, `frozen_A`, `joint_oracle`, `true_sim`, `random`.
+- **Probe** (seed 0, 12 fresh episodes, indices 200–211, CEM rng 7200+): β ∈ {0, 0.5, 1, 2, 4} vs single and true_sim.
+
+### Results
+
+**Predictive diagnostics — open-loop rollout latent MSE on held-out test episodes (mean over 3 seeds):**
+
+| Model | A h1 | A h4 | A h8 | A h12 | A h16 | B h1 | B h4 | B h8 | B h12 | B h16 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| frozen_A | 0.012 | 0.335 | 1.224 | 1.368 | 1.657 | 0.080 | 1.008 | 1.605 | 1.716 | 1.760 |
+| written_single | 0.012 | 0.245 | 0.903 | 1.433 | 1.615 | 0.042 | 0.470 | 0.970 | 1.235 | 1.351 |
+| **ensemble mean (K = 3)** | **0.010** | **0.208** | **0.660** | **0.926** | **1.166** | **0.039** | **0.436** | **0.838** | **1.147** | **1.181** |
+| joint_oracle | 0.008 | 0.168 | 0.538 | 0.881 | 1.168 | 0.016 | 0.208 | 0.453 | 0.611 | 0.701 |
+
+Member disagreement (std of the 3 one-step latent predictions, teacher-forced): A 0.048 → 0.057 across h1→h12; B 0.056 → 0.072.
+
+**CEM goal-reaching at H = 12, running cost (30 episodes/regime × 3 seeds; mean ± std over seeds):**
+
+| Arm | A success | A final dist | B success | B final dist |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.611 ± 0.102 | 0.122 ± 0.011 | 0.789 ± 0.096 | 0.097 ± 0.018 |
+| written_single | 0.633 ± 0.033 | 0.095 ± 0.010 | 0.844 ± 0.102 | **0.070 ± 0.019** |
+| **ens_b0** (mean cost) | **0.711 ± 0.139** | **0.094 ± 0.019** | 0.867 ± 0.033 | **0.069 ± 0.010** |
+| **ens_b1** (β = 1) | 0.644 ± 0.084 | 0.104 ± 0.011 | **0.878 ± 0.019** | 0.079 ± 0.012 |
+| joint_oracle | 0.567 ± 0.088 | 0.118 ± 0.024 | 0.844 ± 0.051 | 0.073 ± 0.002 |
+| true_sim | 1.000 | 0.014 ± 0.001 | 1.000 | 0.019 ± 0.001 |
+| random | 0.011 ± 0.019 | 0.464 ± 0.042 | 0.044 ± 0.019 | 0.453 ± 0.045 |
+
+Per-seed success: `ens_b0` A = 0.87 / 0.60 / 0.67 (single 0.67 / 0.63 / 0.60); `ens_b1` B = 0.90 / 0.87 / 0.87 (single 0.87 / 0.93 / 0.73). Paired deltas vs single: A ens_b0 +0.20 / −0.03 / +0.07; B ens_b0 +0.03 / −0.07 / +0.10; B ens_b1 +0.03 / −0.07 / +0.13.
+
+**Probe — β sweep on 12 fresh episodes (seed 0, H = 12):**
+
+| Planner | A success | A dist | B success | B dist |
+|---|---:|---:|---:|---:|
+| written_single | 0.833 | 0.075 | 1.000 | 0.055 |
+| ensemble β = 0 | 0.667 | 0.077 | 0.833 | 0.063 |
+| ensemble β = 0.5 | 0.750 | 0.084 | 0.833 | 0.068 |
+| ensemble β = 1 | 0.667 | 0.086 | 0.917 | 0.068 |
+| ensemble β = 2 | 0.500 | 0.112 | 0.833 | 0.066 |
+| ensemble β = 4 | 0.583 | 0.116 | 0.750 | 0.094 |
+| true_sim | 1.000 | 0.014 | 1.000 | 0.024 |
+
+![Experiment 9 figure](results/fig_written_ensemble.png)
+
+### What it says
+
+1. **Ensembling written hands improves prediction — clearly.** 12-step rollout MSE: A **1.433 → 0.926** (better than frozen 1.368, close to the oracle 0.881), B **1.235 → 1.147** (frozen 1.716, oracle 0.611). Gains begin at h4–h8 (A h8 0.903 → 0.660; B h8 0.970 → 0.838) and persist at h16 (A 1.615 → 1.166; B 1.351 → 1.181). All from three closed-form ridge fits, zero epochs.
+2. **Planning gains are modest and seed-dependent.** H = 12 success: `ens_b0` A **0.711 ± 0.139** vs single 0.633 ± 0.033 (+0.078; per-seed +0.20 / −0.03 / +0.07); `ens_b1` B **0.878 ± 0.019** vs single 0.844 ± 0.102 (+0.033; +0.03 / −0.07 / +0.13), `ens_b0` B 0.867 ± 0.033. Final distance barely moves (A 0.094 vs 0.095; B 0.069 vs 0.070; `ens_b1` B 0.079). On the 12 fresh probe episodes the single write is as good or better (small n).
+3. **Pessimism barely helps; large β hurts.** β = 1 vs β = 0: A −0.067 (0.644 vs 0.711), B +0.011 (0.878 vs 0.867, tighter seed spread 0.019 vs 0.033). Probe: β = 2 / 4 degrade both regimes (A 0.50 / 0.58; B 0.83 / 0.75). The uncalibrated 3-member cost std is not a reliable exploitation brake.
+4. **The H = 12 gap stays open — and the rollout–control inversion sharpens.** Best learned model still ~0.88 (B) / ~0.71 (A) vs true_sim 1.00. The 3-write ensemble controls better than the 60-epoch joint oracle on average (A 0.71 vs 0.57; B 0.88 vs 0.84) while its 12-step rollouts are far worse (B 1.147 vs 0.611; A 0.926 vs 0.881). Also note Exp 6's H = 8 single write already reached 0.90 B / 0.76 A — better than any H = 12 model here. Rollout MSE alone does not determine long-horizon control; planner exploitation remains the wall.
+5. **Caveats.** Toy puck world; 3 seeds; 30 episodes/regime (n = 90/arm/regime); K = 3 with distinct feature draws only (no bootstrap / data diversity); λ fixed at 3 (Exp 5 protocol); β ∈ {0, 1} in the main run; probe is seed 0, 12 episodes; H = 8 not re-run for the ensemble; per-seed stds are large.
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_ensemble.py --seeds 0 1 2 --horizons 12 --episodes 30 --betas 0 1 --include-baselines
+../atelier/.venv/bin/python experiments/written_ensemble_probe.py
+../atelier/.venv/bin/python experiments/make_figure_ensemble.py
+```
+
+Outputs: `results/written_ensemble_report.json`, `results/written_ensemble_summary.csv`, `results/written_ensemble_probe.log`, `results/run_ensemble_3seeds.log`, `results/fig_written_ensemble.png`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -713,11 +796,11 @@ Outputs: `results/written_key_rules_report.json`, `results/written_key_rules_sum
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A in prediction with the online surprise key (Exp 5), longer-horizon control properly posed (Exp 6), closed-loop control on the sequential stream (Exp 7), and now **model selection for control** (Exp 8: four key rules land at 0.836–0.849 vs frozen 0.802 and label oracle 0.855; bandit fixes A success 0.81 vs 0.74 but pays on B; guard leaks; fresh leaderboard says anchored writes beat P_A on all regimes, so the hypotheses are the ceiling).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A in prediction with the online surprise key (Exp 5), longer-horizon control properly posed (Exp 6), closed-loop control on the sequential stream (Exp 7), model-selection rules compared (Exp 8: all keys 0.836–0.849 vs frozen 0.802 and label oracle 0.855; hypotheses are the ceiling), and now **an ensemble of written hands + pessimistic CEM at H = 12** (Exp 9: 12-step rollouts A 1.43→0.93 / B 1.24→1.15; control A 0.71 vs single 0.63, B 0.88 vs 0.84; still far below true_sim 1.00; β ≥ 2 hurts).
 
 1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain “gap avoided”.
-2. **Selection is not the bottleneck — hypotheses and signal are.** Exp 8 keys cluster below the label oracle (0.855) while a perfect per-regime pick among the same hypotheses would average ≈ 0.89. Try better hypotheses (writes fitted or ensembled for control, not one-step prediction) or control-aware signals with more bandwidth (longer chunks / dedicated validation episodes).
-3. **The H = 12 gap** — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint oracle whose rollouts are twice as accurate as the write's. Try ensembles / uncertainty-penalised CEM / truncated effective horizon to stop planner exploitation.
+2. **What actually breaks the H = 12 wall?** Ensembling improved 12-step rollouts (A 1.43→0.93, B 1.24→1.15) but control only reached 0.71 (A) / 0.88 (B) vs true_sim 1.00 — and the ensemble controls better than the joint oracle despite far worse rollouts. Try support / trust-region constraints on planned latent trajectories, better-calibrated uncertainty (bootstrap + feature diversity, learned variance), a truncated effective horizon (H = 8 single write already reached 0.90 B / 0.76 A), or planning in probe/goal space.
+3. **Better hypotheses** — Exp 8's ceiling: writes fitted or ensembled for control rather than one-step prediction; control-aware signals with more bandwidth (longer chunks / dedicated validation episodes) on the stream.
 4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
 5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 

@@ -1,0 +1,19 @@
+    [seed 0] member feature seed 777 lambda=3  val residual MSE 0.03851
+    [seed 0] member feature seed 778 lambda=3  val residual MSE 0.03852
+    [seed 0] member feature seed 779 lambda=3  val residual MSE 0.03856
+probe: seed 0, 12 fresh episodes (indices 200..211), K=3, H=12, betas=[0.0, 0.5, 1.0, 2.0, 4.0]
+  A written_single   beta=--  success 0.833  dist 0.075
+  A ensemble         beta=0.0 success 0.667  dist 0.077  (19.6s)
+  A ensemble         beta=0.5 success 0.750  dist 0.084  (19.5s)
+  A ensemble         beta=1.0 success 0.667  dist 0.086  (19.5s)
+  A ensemble         beta=2.0 success 0.500  dist 0.112  (19.5s)
+  A ensemble         beta=4.0 success 0.583  dist 0.116  (19.5s)
+  A true_sim                  success 1.000  dist 0.014
+  B written_single   beta=--  success 1.000  dist 0.055
+  B ensemble         beta=0.0 success 0.833  dist 0.063  (19.5s)
+  B ensemble         beta=0.5 success 0.833  dist 0.068  (19.5s)
+  B ensemble         beta=1.0 success 0.917  dist 0.068  (19.5s)
+  B ensemble         beta=2.0 success 0.833  dist 0.066  (19.5s)
+  B ensemble         beta=4.0 success 0.750  dist 0.094  (19.4s)
+  B true_sim                  success 1.000  dist 0.024
+total 253.7s

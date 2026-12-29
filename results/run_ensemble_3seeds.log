@@ -1,0 +1,88 @@
+[written_ensemble] device=mps seeds=[0, 1, 2] horizons=[12] episodes=30 K=3 member_seeds=[777, 778, 779] betas=[0.0, 1.0] lam=3.0
+  [seed 0] academy 10.3s
+  [seed 0] models ready 40.4s (quad lam=1.0, tanh lam=1.0)
+    [seed 0] member feature seed 777 lambda=3  val residual MSE 0.03851
+    [seed 0] member feature seed 778 lambda=3  val residual MSE 0.03852
+    [seed 0] member feature seed 779 lambda=3  val residual MSE 0.03856
+  [seed 0] Exp-6 single write vs ensemble member 0: lambda=3 max|dM|=0.00e+00
+  [seed 0] diag A/B h12 rollout MSE: single 1.596/1.261  ens_mean 1.024/1.648  oracle 0.983/0.647
+    [seed 0] H=12 A written_single  success 0.667 dist 0.085 (17.3s)
+    [seed 0] H=12 A ens_b0p0        success 0.867 dist 0.073 (49.6s)
+    [seed 0] H=12 A ens_b1p0        success 0.733 dist 0.091 (51.2s)
+    [seed 0] H=12 A true_sim        success 1.000 dist 0.013 (0.9s)
+    [seed 0] H=12 A random          success 0.000 dist 0.477 (0.0s)
+    [seed 0] H=12 A frozen_A        success 0.633 dist 0.121 (14.3s)
+    [seed 0] H=12 A joint_oracle    success 0.667 dist 0.094 (14.3s)
+    [seed 0] H=12 B written_single  success 0.867 dist 0.063 (16.9s)
+    [seed 0] H=12 B ens_b0p0        success 0.900 dist 0.061 (50.1s)
+    [seed 0] H=12 B ens_b1p0        success 0.900 dist 0.068 (49.7s)
+    [seed 0] H=12 B true_sim        success 1.000 dist 0.019 (0.9s)
+    [seed 0] H=12 B random          success 0.033 dist 0.463 (0.0s)
+    [seed 0] H=12 B frozen_A        success 0.733 dist 0.099 (15.9s)
+    [seed 0] H=12 B joint_oracle    success 0.900 dist 0.071 (15.4s)
+  [seed 0] total 339.1s
+  [seed 1] academy 5.0s
+  [seed 1] models ready 23.9s (quad lam=1.0, tanh lam=1.0)
+    [seed 1] member feature seed 777 lambda=3  val residual MSE 0.03555
+    [seed 1] member feature seed 778 lambda=3  val residual MSE 0.03522
+    [seed 1] member feature seed 779 lambda=3  val residual MSE 0.03573
+  [seed 1] Exp-6 single write vs ensemble member 0: lambda=3 max|dM|=0.00e+00
+  [seed 1] diag A/B h12 rollout MSE: single 1.488/1.176  ens_mean 0.847/0.797  oracle 0.831/0.589
+    [seed 1] H=12 A written_single  success 0.633 dist 0.094 (17.4s)
+    [seed 1] H=12 A ens_b0p0        success 0.600 dist 0.108 (49.7s)
+    [seed 1] H=12 A ens_b1p0        success 0.567 dist 0.111 (50.3s)
+    [seed 1] H=12 A true_sim        success 1.000 dist 0.015 (1.0s)
+    [seed 1] H=12 A random          success 0.033 dist 0.498 (0.0s)
+    [seed 1] H=12 A frozen_A        success 0.700 dist 0.112 (16.0s)
+    [seed 1] H=12 A joint_oracle    success 0.500 dist 0.142 (14.4s)
+    [seed 1] H=12 B written_single  success 0.933 dist 0.055 (16.8s)
+    [seed 1] H=12 B ens_b0p0        success 0.867 dist 0.067 (50.0s)
+    [seed 1] H=12 B ens_b1p0        success 0.867 dist 0.078 (50.0s)
+    [seed 1] H=12 B true_sim        success 1.000 dist 0.020 (1.0s)
+    [seed 1] H=12 B random          success 0.067 dist 0.492 (0.0s)
+    [seed 1] H=12 B frozen_A        success 0.900 dist 0.078 (18.8s)
+    [seed 1] H=12 B joint_oracle    success 0.800 dist 0.073 (15.0s)
+  [seed 1] total 326.6s
+  [seed 2] academy 10.7s
+  [seed 2] models ready 31.4s (quad lam=1.0, tanh lam=1.0)
+    [seed 2] member feature seed 777 lambda=3  val residual MSE 0.03934
+    [seed 2] member feature seed 778 lambda=3  val residual MSE 0.03903
+    [seed 2] member feature seed 779 lambda=3  val residual MSE 0.03912
+  [seed 2] Exp-6 single write vs ensemble member 0: lambda=3 max|dM|=0.00e+00
+  [seed 2] diag A/B h12 rollout MSE: single 1.214/1.269  ens_mean 0.906/0.995  oracle 0.828/0.596
+    [seed 2] H=12 A written_single  success 0.600 dist 0.105 (17.7s)
+    [seed 2] H=12 A ens_b0p0        success 0.667 dist 0.103 (51.9s)
+    [seed 2] H=12 A ens_b1p0        success 0.633 dist 0.109 (53.3s)
+    [seed 2] H=12 A true_sim        success 1.000 dist 0.014 (1.0s)
+    [seed 2] H=12 A random          success 0.000 dist 0.416 (0.0s)
+    [seed 2] H=12 A frozen_A        success 0.500 dist 0.134 (15.8s)
+    [seed 2] H=12 A joint_oracle    success 0.533 dist 0.118 (15.8s)
+    [seed 2] H=12 B written_single  success 0.733 dist 0.092 (19.7s)
+    [seed 2] H=12 B ens_b0p0        success 0.833 dist 0.080 (51.9s)
+    [seed 2] H=12 B ens_b1p0        success 0.867 dist 0.092 (51.5s)
+    [seed 2] H=12 B true_sim        success 1.000 dist 0.018 (1.0s)
+    [seed 2] H=12 B random          success 0.033 dist 0.403 (0.0s)
+    [seed 2] H=12 B frozen_A        success 0.733 dist 0.114 (15.1s)
+    [seed 2] H=12 B joint_oracle    success 0.833 dist 0.074 (14.9s)
+  [seed 2] total 343.2s
+
+================ Atelier W — Experiment 9: Ensemble of written world models + pessimistic CEM ================
+K=3 members [777, 778, 779]; lambda=3.0; episodes=30; seeds=[0, 1, 2]
+
+Predictive diagnostics (test rollouts, mean over seeds):
+  A frozen_A       h1=0.012 h4=0.335 h8=1.224 h12=1.368 h16=1.657
+  A written_single h1=0.012 h4=0.245 h8=0.903 h12=1.433 h16=1.615
+  A ens_mean       h1=0.010 h4=0.208 h8=0.660 h12=0.926 h16=1.166
+  A joint_oracle   h1=0.008 h4=0.168 h8=0.538 h12=0.881 h16=1.168
+  A ens_spread     h1=0.0476 h4=0.0558 h8=0.0571 h12=0.0575
+  B frozen_A       h1=0.080 h4=1.008 h8=1.605 h12=1.716 h16=1.760
+  B written_single h1=0.042 h4=0.470 h8=0.970 h12=1.235 h16=1.351
+  B ens_mean       h1=0.039 h4=0.436 h8=0.838 h12=1.147 h16=1.181
+  B joint_oracle   h1=0.016 h4=0.208 h8=0.453 h12=0.611 h16=0.701
+  B ens_spread     h1=0.0563 h4=0.0706 h8=0.0720 h12=0.0692
+
+-- planning horizon H = 12, running cost --
+  A: written_single=0.63±0.03  ens_b0p0=0.71±0.14  ens_b1p0=0.64±0.08  true_sim=1.00±0.00  random=0.01±0.02  frozen_A=0.61±0.10  joint_oracle=0.57±0.09
+  B: written_single=0.84±0.10  ens_b0p0=0.87±0.03  ens_b1p0=0.88±0.02  true_sim=1.00±0.00  random=0.04±0.02  frozen_A=0.79±0.10  joint_oracle=0.84±0.05
+
+result: /Users/dblab/Development/just-shooting-the-shits/Atelier W — The Written Hand/results/written_ensemble_report.json
