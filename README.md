@@ -39,6 +39,8 @@ The first experiment asked whether room learning after the Academy can be **a cl
 
 **Experiment 7 — closed-loop control on the sequential A→B→C stream with the online key — is in.** One 9-chunk stream (3 cycles × A 12 → B 12 → C 12 episodes; 108 episodes/seed, 14 CEM steps each, running-cost H = 8, no labels) shows the surprise-keyed controller tracking the shifted regimes: goal-reaching **B 0.90 / C 0.87** vs frozen_A 0.81 / 0.80, final distance B 0.058–0.063 vs 0.104 and C 0.065 vs 0.087 (better in every seed), and the key switches within an episode (own writes: first correct hypothesis after **8.2** transitions on average). **But the old regime pays:** on A the key selects write hypotheses whose one-step prediction error is lower than `P_A`'s yet which control worse, so A success drops to **0.74 vs 0.81**; overall it is 0.836 vs 0.802 frozen and 0.855 / 0.852 for the label oracles. Prediction-optimal selection is not control-optimal selection.
 
+**Experiment 8 — choosing a world model for control — is in, and it is sober.** Four selection rules over the anchored write hypotheses (one-step surprise, horizon-matched 8-step rollout error, a P_A-surprise guard, an episode-level control-outcome bandit) all land at **0.836–0.849** overall success on the 9-chunk A→B→C stream vs **0.802** frozen_A and **0.855** label oracle (3 seeds, true_sim 1.00). The **control-outcome bandit** is the only rule that lifts old-regime A to oracle level (**0.81 vs 0.74** one-step), but it pays on B (0.85 vs 0.90); the **8-step key** has the best mean (**0.849**) yet is seed-driven (0.954 / 0.769 / 0.824); the **surprise guard** leaks because P_A's A-validation EWMA is heavy-tailed (above the 1.5× mean threshold on 7–11% of A-val steps) and C sits above it 93–94% of the time, so it spends ~80% of steps in write mode and A stays 0.74. By mean final distance the one-step (0.069) and 8-step (0.070) keys do beat the oracle (0.077). A fresh-episode control leaderboard says the **hypotheses, not the key, are the ceiling**: anchored writes beat P_A on every regime for seeds 0–1 (A: anchored-C 0.854 vs P_A 0.771; B: anchored-B 0.917 vs 0.729; C: anchored-B 0.917 vs 0.834) — the Exp 7 A-chunk deficit was episode-sample specific.
+
 ---
 
 ## Experiment 1 — The Written Hand
@@ -138,6 +140,9 @@ Atelier W — The Written Hand/
 │   ├── make_figure_longhorizon.py         ← Experiment 6 figure
 │   ├── written_stream_control.py          ← Experiment 7 (3 seeds; closed-loop A→B→C stream, online/oracle key)
 │   ├── make_figure_stream_control.py      ← Experiment 7 figure
+│   ├── written_key_rules.py               ← Experiment 8 (3 seeds; four selection rules for control: 1-step, 8-step, guard, bandit)
+│   ├── written_key_rules_probe.py         ← guard-envelope + fresh control-leaderboard probe (seeds 0–1)
+│   ├── make_figure_key_rules.py           ← Experiment 8 figure
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
 │   ├── make_figure_control.py             ← Experiment 3 figure
@@ -176,7 +181,12 @@ Atelier W — The Written Hand/
     ├── written_stream_control_report.json
     ├── written_stream_control_summary.csv
     ├── run_stream_control_3seeds.log
-    └── fig_written_stream_control.png
+    ├── fig_written_stream_control.png
+    ├── written_key_rules_report.json
+    ├── written_key_rules_summary.csv
+    ├── written_key_rules_probe.log
+    ├── run_key_rules_3seeds.log
+    └── fig_written_key_rules.png
 ```
 
 ### Run it
@@ -597,6 +607,102 @@ Outputs: `results/written_stream_control_report.json`, `results/written_stream_c
 
 ---
 
+## Experiment 8 — Choosing a model for control: prediction keys, a surprise guard, and a control-outcome bandit
+
+*Script:* `experiments/written_key_rules.py` · 3 seeds · ~15.7 min on MPS · probe: `experiments/written_key_rules_probe.py` · figure: `experiments/make_figure_key_rules.py`.
+Experiment 7 closed the loop on the A→B→C stream with an online key over anchored writes chosen by one-step prediction error. It gained on B and C but lost on A (0.74 vs 0.81 frozen), so the obvious question: what should a controller key on when there are no labels?
+
+### Method
+
+Same stream and planner as Experiment 7: 3 cycles × (A 12 eps → B 12 → C 12), **108 episodes/seed**, 14 steps each, 3 seeds; running-cost CEM (H = 8, S = 128, 10 iters, top-16); anchored write family (`P_A`, `P_A + φM_B`, `P_A + φM_C`, λ = 3). The key rules all produce a choice among the same three hypotheses at every control step (bandit: per episode), scored causally on the stream:
+
+- **`key_one_step`** — EWMA (α = 0.2) of each hypothesis' 1-step prediction error (Exp 7 rule, neutral zero init; ties → P_A). Per-chunk success matches Exp 7's `online_anchored` exactly, with one chunk-0 episode different: overall 0.836 both, final distance 0.069 vs 0.074.
+- **`key_h8`** — EWMA of each hypothesis' **8-step rollout error** over the actions actually executed (horizon-matched to the planner); updates only at steps 9–14 of each episode; neutral init.
+- **`key_guard`** — P_A by default; switch to the lowest-error write only while P_A's slow EWMA surprise (α = 0.05) exceeds its Academy-validation envelope: enter > 1.5× A-val mean 1-step error, exit < 1.1× (per seed: 0.0407 / 0.0299, 0.0352 / 0.0258, 0.0435 / 0.0319).
+- **`key_bandit`** — episode-level control-outcome bandit: ε-greedy (0.15) over hypotheses with EWMA (α = 0.5) of **realised probe-space running cost** (mean squared probe-position error to goal over the 14 executed steps); the first three arms are tried first.
+- Baselines: `frozen_A`, `oracle_anchored` (label key: A → P_A, B → B-write, C → C-write), `true_sim`, `random`.
+
+### Results (3 seeds, 108 episodes/seed; mean ± std over seeds)
+
+**Goal-reaching success and mean final distance:**
+
+| Arm | Overall | A | B | C | Mean final dist |
+|---|---:|---:|---:|---:|---:|
+| frozen_A | 0.802 ± 0.023 | 0.81 ± 0.10 | 0.81 ± 0.07 | 0.80 ± 0.06 | 0.099 ± 0.007 |
+| key_one_step | 0.836 ± 0.057 | 0.74 ± 0.12 | 0.90 ± 0.08 | 0.87 ± 0.06 | **0.069 ± 0.007** |
+| key_h8 | **0.849 ± 0.095** | 0.78 ± 0.17 | **0.93 ± 0.03** | 0.84 ± 0.12 | 0.070 ± 0.007 |
+| key_guard | 0.840 ± 0.075 | 0.74 ± 0.13 | 0.90 ± 0.08 | 0.88 ± 0.07 | 0.077 ± 0.011 |
+| key_bandit | 0.840 ± 0.028 | **0.81 ± 0.08** | 0.85 ± 0.06 | 0.86 ± 0.05 | 0.078 ± 0.001 |
+| oracle_anchored | 0.855 ± 0.069 | 0.81 ± 0.10 | 0.88 ± 0.06 | 0.88 ± 0.10 | 0.077 ± 0.014 |
+| true_sim | 1.000 | 1.00 | 1.00 | 1.00 | 0.012 |
+| random | 0.037 ± 0.019 | 0.01 | 0.04 | 0.06 | 0.478 |
+
+**Mean final true distance by regime (lower is better):**
+
+| Arm | A | B | C | Overall |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.107 ± 0.031 | 0.104 ± 0.034 | 0.087 ± 0.008 | 0.099 ± 0.007 |
+| key_one_step | **0.083 ± 0.024** | **0.058 ± 0.014** | 0.065 ± 0.004 | **0.069 ± 0.007** |
+| key_h8 | **0.083 ± 0.020** | **0.058 ± 0.011** | 0.068 ± 0.009 | 0.070 ± 0.007 |
+| key_guard | 0.107 ± 0.034 | 0.059 ± 0.013 | 0.064 ± 0.004 | 0.077 ± 0.011 |
+| key_bandit | 0.090 ± 0.014 | 0.078 ± 0.018 | 0.066 ± 0.002 | 0.078 ± 0.001 |
+| oracle_anchored | 0.107 ± 0.031 | 0.062 ± 0.013 | **0.062 ± 0.011** | 0.077 ± 0.014 |
+| true_sim | 0.008 | 0.016 | 0.011 | 0.012 |
+
+**What the rules actually choose, and their operating stats:**
+
+| Rule | Overall key acc (step) | Chosen hypothesis on A / B / C (% steps) | Notes |
+|---|---:|---|---|
+| key_one_step | 0.47 ± 0.01 | A 1 · B 2 · C 97 / A 0 · B 94 · C 6 / A 0 · B 54 · C 46 | per-seed 0.898 / 0.787 / 0.824 |
+| key_h8 | 0.39 ± 0.03 | A 23 · B 24 · C 52 / A 7 · B 55 · C 38 / A 13 · B 50 · C 37 | per-seed 0.954 / 0.769 / 0.824; switches often |
+| key_guard | 0.64 ± 0.02 | A 53 · B 2 · C 46 / A 2 · B 93 · C 5 / A 2 · B 53 · C 45 | 3–7 entries/seed; **79–85% of steps in write mode** |
+| key_bandit | 0.42 ± 0.07 | A 23 · B 39 · C 38 / A 11 · B 53 · C 36 / A 6 · B 44 · C 49 | explore 10–20 eps/seed; per-seed 0.870 / 0.815 / 0.833 |
+| oracle_anchored | 1.00 | A 100 / B 100 / C 100 | per-seed 0.935 / 0.815 / 0.815 |
+
+**Probe 1 — why the surprise guard leaks** (`written_key_rules_probe.py`; P_A 1-step EWMA α = 0.05):
+
+| Seed | A-val mean 1-step P_A error | Enter threshold (1.5×) | A-val frac > enter | C-val frac > enter | B-val frac > enter | A-val frac < exit (1.1×) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 0.0271 | 0.0407 | 0.109 | 0.941 | 0.987 | 0.761 |
+| 1 | 0.0235 | 0.0352 | 0.071 | 0.929 | 0.975 | 0.735 |
+
+The A-validation EWMA is heavy-tailed (seed 0 q90/q95/q99 = 0.042 / 0.059 / 0.074), so a threshold above the A mean is crossed on 7–11% of in-distribution steps while C sits above it 93–94% of the time: the envelope does not separate "A with a surprise spike" from "C".
+
+**Probe 2 — fresh-episode control leaderboard** (24 fresh episodes per cell, seeds 0–1; success):
+
+| Regime | Seed | P_A | anchored-B | anchored-C |
+|---|---|---:|---:|---:|
+| A | 0 | 0.833 | 0.833 | 0.917 |
+| A | 1 | 0.708 | 0.667 | 0.792 |
+| B | 0 | 0.750 | 0.875 | 0.792 |
+| B | 1 | 0.708 | 0.958 | 0.833 |
+| C | 0 | 0.875 | 0.917 | 0.917 |
+| C | 1 | 0.792 | 0.917 | 0.833 |
+
+On fresh episodes the anchored writes beat P_A everywhere (mean over seeds 0–1: A anchored-C 0.854 vs 0.771; B anchored-B 0.917 vs 0.729; C anchored-B 0.917 vs 0.834). The A-chunk deficit of Exp 7/8 came from those specific episodes: on seed 1's A-chunk episodes anchored-C scored 21/36 vs 27/36 for P_A. Best-per-regime success would average ≈ 0.89, above the label oracle's 0.855 — but no label-free rule knows that.
+
+![Experiment 8 figure](results/fig_written_key_rules.png)
+
+### What it says
+
+1. **No selection rule fixes the stream; all four rules cluster just above frozen_A and below the label oracle.** Overall success 0.836–0.849 vs frozen 0.802 and oracle 0.855 (true_sim 1.00); spread ≤ 0.013, well inside seed noise (per-seed std 0.03–0.10). The oracle itself is only +0.053 over frozen.
+2. **Each rule has its own failure mode.** One-step surprise: strong B/C (0.90 / 0.87), weak A (0.74, −0.065 vs frozen; per-seed −0.08 / −0.14 / +0.03). Horizon-matched 8-step: best mean (0.849) and best B (0.93), but seed-0 driven (0.954 / 0.769 / 0.824) and weaker on C (0.84, dist 0.068 vs 0.065). Guard: leaks (see probe 1), spends 79–85% of steps in write mode, A stays 0.74, distance 0.077. Control-outcome bandit: the only rule that lifts A thresholded success to 0.81 (= frozen / oracle) — control-aware selection works where it was designed to — but exploration (10–20 episodes/seed) and noisy episode costs cost it on B (0.85 vs 0.90, distance 0.078 vs 0.058); overall 0.840 ± 0.028, the most consistent rule.
+3. **The metrics disagree, so “best” depends on the scoreboard.** By success: oracle 0.855 > keys 0.836–0.849 > frozen 0.802. By mean final distance: one-step 0.069 and 8-step 0.070 beat the oracle 0.077 and frozen 0.099 — one-step even has better A distance than frozen (0.083 vs 0.107) while its A thresholded success is lower (0.74 vs 0.81). The 0.12 success threshold is coarse; report distances with success.
+4. **The hypotheses, not the key, are the ceiling.** On fresh episodes anchored writes beat P_A on every regime (probe 2), and the per-regime best arm would average ≈ 0.89 — yet every causal rule is stuck around 0.84 because prediction error, P_A-surprise envelopes and single-episode costs are all noisy proxies for "which model controls best here". Exp 7's "A penalty" is episode-sample specific, not a stable property of the writes.
+5. **Caveats.** Toy puck world; 3 seeds; one stream (3 × 12 eps/chunk), α = 0.2, one planner budget (H = 8, S = 128, 10 iters, top-16); anchored write family only; guard thresholds (1.5× / 1.1×) and bandit hyperparameters (ε = 0.15, EWMA α = 0.5 on probe running cost) were fixed a priori, not tuned; per-regime n = 108 episodes/arm (36/seed) so seed stds are large; all rules remain far below true_sim 1.00 (planner exploitation / compounding error, Exp 6).
+
+### Run it
+
+```bash
+../atelier/.venv/bin/python experiments/written_key_rules.py --seeds 0 1 2
+../atelier/.venv/bin/python experiments/written_key_rules_probe.py
+../atelier/.venv/bin/python experiments/make_figure_key_rules.py
+```
+
+Outputs: `results/written_key_rules_report.json`, `results/written_key_rules_summary.csv`, `results/written_key_rules_probe.log`, `results/run_key_rules_3seeds.log`, `results/fig_written_key_rules.png`.
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -607,10 +713,10 @@ Outputs: `results/written_stream_control_report.json`, `results/written_stream_c
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A in prediction with the online surprise key (Exp 5), longer-horizon control properly posed (Exp 6), and now **closed-loop control on the sequential stream** (Exp 7: online keyed control B 0.90 / C 0.87 vs frozen 0.81 / 0.80, final distance better in every seed, switching within an episode; overall 0.836 vs 0.802 because prediction-optimal selection mis-picks on A — 0.74 vs 0.81).
+Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A in prediction with the online surprise key (Exp 5), longer-horizon control properly posed (Exp 6), closed-loop control on the sequential stream (Exp 7), and now **model selection for control** (Exp 8: four key rules land at 0.836–0.849 vs frozen 0.802 and label oracle 0.855; bandit fixes A success 0.81 vs 0.74 but pays on B; guard leaks; fresh leaderboard says anchored writes beat P_A on all regimes, so the hypotheses are the ceiling).
 
 1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain “gap avoided”.
-2. **A control-aware key** — Exp 7 shows selecting hypotheses by one-step prediction error is not control-optimal: it picks writes on A and loses 0.07 success there. Select by receding-horizon planning cost / validation success, or gate writes with an old-regime guard; does online control then beat frozen_A overall?
+2. **Selection is not the bottleneck — hypotheses and signal are.** Exp 8 keys cluster below the label oracle (0.855) while a perfect per-regime pick among the same hypotheses would average ≈ 0.89. Try better hypotheses (writes fitted or ensembled for control, not one-step prediction) or control-aware signals with more bandwidth (longer chunks / dedicated validation episodes).
 3. **The H = 12 gap** — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint oracle whose rollouts are twice as accurate as the write's. Try ensembles / uncertainty-penalised CEM / truncated effective horizon to stop planner exploitation.
 4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
 5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.

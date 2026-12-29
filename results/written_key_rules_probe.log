@@ -1,0 +1,44 @@
+
+===== seed 0 =====
+guard envelope: A-val mean 1-step P_A error = 0.0271  (enter > 0.0407, exit < 0.0299)
+  A-val EWMA q50/75/90/95/99 = [0.0228 0.0295 0.0422 0.0586 0.074 ]
+  A-val: EWMA q50=0.0228  frac>enter=0.109  frac<exit=0.761
+  B-val: EWMA q50=0.0995  frac>enter=0.987  frac<exit=0.007
+  C-val: EWMA q50=0.0600  frac>enter=0.941  frac<exit=0.012
+  leaderboard regime A  P_A     success 0.833  dist 0.086  (11.1s)
+  leaderboard regime A  anch_B  success 0.833  dist 0.079  (13.6s)
+  leaderboard regime A  anch_C  success 0.917  dist 0.066  (12.9s)
+  leaderboard regime B  P_A     success 0.750  dist 0.087  (10.5s)
+  leaderboard regime B  anch_B  success 0.875  dist 0.065  (13.3s)
+  leaderboard regime B  anch_C  success 0.792  dist 0.073  (14.1s)
+  leaderboard regime C  P_A     success 0.875  dist 0.067  (9.7s)
+  leaderboard regime C  anch_B  success 0.917  dist 0.056  (12.5s)
+  leaderboard regime C  anch_C  success 0.917  dist 0.066  (12.0s)
+seed 0 leaderboard rows = regimes, cols = P_A / anch_B / anch_C (success):
+  A: 0.833  0.833  0.917   dist: 0.086  0.079  0.066
+  B: 0.750  0.875  0.792   dist: 0.087  0.065  0.073
+  C: 0.875  0.917  0.917   dist: 0.067  0.056  0.066
+seed 0 probe time 161.8s
+
+===== seed 1 =====
+guard envelope: A-val mean 1-step P_A error = 0.0235  (enter > 0.0352, exit < 0.0258)
+  A-val EWMA q50/75/90/95/99 = [0.0215 0.0262 0.0331 0.0376 0.058 ]
+  A-val: EWMA q50=0.0215  frac>enter=0.071  frac<exit=0.735
+  B-val: EWMA q50=0.1076  frac>enter=0.975  frac<exit=0.013
+  C-val: EWMA q50=0.0510  frac>enter=0.929  frac<exit=0.020
+  leaderboard regime A  P_A     success 0.708  dist 0.164  (9.5s)
+  leaderboard regime A  anch_B  success 0.667  dist 0.098  (10.5s)
+  leaderboard regime A  anch_C  success 0.792  dist 0.076  (10.3s)
+  leaderboard regime B  P_A     success 0.708  dist 0.143  (8.0s)
+  leaderboard regime B  anch_B  success 0.958  dist 0.063  (9.9s)
+  leaderboard regime B  anch_C  success 0.833  dist 0.065  (10.0s)
+  leaderboard regime C  P_A     success 0.792  dist 0.155  (8.2s)
+  leaderboard regime C  anch_B  success 0.917  dist 0.057  (9.9s)
+  leaderboard regime C  anch_C  success 0.833  dist 0.065  (11.8s)
+seed 1 leaderboard rows = regimes, cols = P_A / anch_B / anch_C (success):
+  A: 0.708  0.667  0.792   dist: 0.164  0.098  0.076
+  B: 0.708  0.958  0.833   dist: 0.143  0.063  0.065
+  C: 0.792  0.917  0.833   dist: 0.155  0.057  0.065
+seed 1 probe time 120.7s
+
+total 282.6s

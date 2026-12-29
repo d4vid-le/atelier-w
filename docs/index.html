@@ -218,6 +218,8 @@
     / naive 0.77 / oracle 0.94, A 0.76 vs 0.68; H=12 all learned models plateau (~0.84 B, ~0.6 A; true_sim 1.00).<br>
     Exp 7 (control on the A→B→C stream, online key): B <span style="color:#8ef0aa">0.90</span> / C 0.87 vs frozen 0.81 / 0.80,
     but A 0.74 vs 0.81; overall 0.836 vs 0.802 (label oracle 0.855) — prediction-optimal key mis-picks on A.<br>
+    Exp 8 (choosing a model for control): 1-step 0.836 / 8-step 0.849 / guard 0.840 / bandit 0.840 vs frozen 0.802,
+    oracle 0.855, true 1.00; bandit fixes A (0.81 vs 0.74) but pays on B; guard leaks; hypotheses are the ceiling.<br>
     Press ① to freeze the Eye + Slow Hand, then write rooms in closed form.
   </div>
 
@@ -881,16 +883,115 @@
     </div>
   </section>
 
+  <!-- ============================================================ keyrules -->
+  <section class="band" id="keyrules">
+    <div class="wrap">
+      <div class="kicker">12 · Experiment 8 — choosing a model for control</div>
+      <h2 class="big">No key rule beats the label oracle — and the hypotheses, not the key, are the ceiling.</h2>
+      <p class="sub">
+        Experiment 7 keyed on one-step prediction error and lost on the old regime A. This experiment pits four causal selection
+        rules over the same anchored write hypotheses (A = <code>P<sub>A</sub></code>, B / C = <code>P<sub>A</sub> + φM<sub>B,C</sub></code>,
+        λ = 3) on the same 9-chunk A→B→C stream (3 cycles × 12 eps, 108 episodes/seed, 14 CEM steps, running-cost H = 8,
+        S = 128, 10 iters, top-16, <b>3 seeds, no labels</b>):
+        <b>1-step key</b> (EWMA α = 0.2 of 1-step error — Exp 7 rule, neutral init),
+        <b>8-step key</b> (EWMA of the 8-step rollout error over executed actions — horizon-matched),
+        <b>guard key</b> (P_A unless its slow EWMA surprise leaves the Academy A-validation envelope: enter &gt; 1.5× mean, exit &lt; 1.1×),
+        <b>bandit key</b> (episode-level ε-greedy bandit, ε = 0.15, on realised probe-space running cost, EWMA α = 0.5).
+        Baselines: frozen_A, label oracle (A → P_A, B → B-write, C → C-write), true_sim, random.
+      </p>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>A · Goal-reaching success (final true distance &lt; 0.12) and mean final distance — 108 episodes/arm/regime, 3 seeds; mean ± std over seeds</caption>
+          <thead><tr><th>Arm</th><th class="num">Overall</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Mean final dist</th></tr></thead>
+          <tbody>
+            <tr><td class="name">frozen_A</td><td class="num">0.802 ± 0.023</td><td class="num">0.81 ± 0.10</td><td class="num">0.81 ± 0.07</td><td class="num">0.80 ± 0.06</td><td class="num">0.099 ± 0.007</td></tr>
+            <tr><td class="name">key_one_step</td><td class="num">0.836 ± 0.057</td><td class="num bad">0.74 ± 0.12</td><td class="num">0.90 ± 0.08</td><td class="num">0.87 ± 0.06</td><td class="num good">0.069 ± 0.007</td></tr>
+            <tr><td class="name">key_h8</td><td class="num">0.849 ± 0.095</td><td class="num">0.78 ± 0.17</td><td class="num good">0.93 ± 0.03</td><td class="num">0.84 ± 0.12</td><td class="num good">0.070 ± 0.007</td></tr>
+            <tr><td class="name">key_guard</td><td class="num">0.840 ± 0.075</td><td class="num bad">0.74 ± 0.13</td><td class="num">0.90 ± 0.08</td><td class="num">0.88 ± 0.07</td><td class="num">0.077 ± 0.011</td></tr>
+            <tr><td class="name">key_bandit</td><td class="num">0.840 ± 0.028</td><td class="num good">0.81 ± 0.08</td><td class="num">0.85 ± 0.06</td><td class="num">0.86 ± 0.05</td><td class="num">0.078 ± 0.001</td></tr>
+            <tr><td class="name">oracle_anchored</td><td class="num">0.855 ± 0.069</td><td class="num">0.81 ± 0.10</td><td class="num">0.88 ± 0.06</td><td class="num">0.88 ± 0.10</td><td class="num">0.077 ± 0.014</td></tr>
+            <tr><td class="name">true_sim</td><td class="num">1.000</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.012</td></tr>
+            <tr><td class="name">random</td><td class="num">0.037 ± 0.019</td><td class="num">0.01</td><td class="num">0.04</td><td class="num">0.06</td><td class="num">0.478</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>B · What each rule actually chooses (fraction of control steps, by true regime) and its operating stats</caption>
+          <thead><tr><th>Rule</th><th class="num">Key acc</th><th class="num">on A: picks</th><th class="num">on B: picks</th><th class="num">on C: picks</th><th>Operating stats (per seed)</th></tr></thead>
+          <tbody>
+            <tr><td class="name">key_one_step</td><td class="num">0.47 ± 0.01</td><td class="num">C 97% · B 2% · A 1%</td><td class="num">B 94% · C 6%</td><td class="num">B 54% · C 46%</td><td>overall 0.898 / 0.787 / 0.824</td></tr>
+            <tr><td class="name">key_h8</td><td class="num">0.39 ± 0.03</td><td class="num">C 52% · B 24% · A 23%</td><td class="num">B 55% · C 38% · A 7%</td><td class="num">B 50% · C 37% · A 13%</td><td>overall 0.954 / 0.769 / 0.824; switches often</td></tr>
+            <tr><td class="name">key_guard</td><td class="num">0.64 ± 0.02</td><td class="num">A 53% · C 46% · B 2%</td><td class="num">B 93% · C 5% · A 2%</td><td class="num">B 53% · C 45% · A 2%</td><td>3–7 entries/seed; <b>79–85% of steps in write mode</b></td></tr>
+            <tr><td class="name">key_bandit</td><td class="num">0.42 ± 0.07</td><td class="num">B 39% · C 38% · A 23%</td><td class="num">B 53% · C 36% · A 11%</td><td class="num">C 49% · B 44% · A 6%</td><td>explore 10–20 eps/seed; overall 0.870 / 0.815 / 0.833</td></tr>
+            <tr><td class="name">oracle_anchored</td><td class="num">1.00</td><td class="num">A 100%</td><td class="num">B 100%</td><td class="num">C 100%</td><td>label oracle; overall 0.935 / 0.815 / 0.815</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="validation-table">
+          <caption>C · Probe: fresh-episode control leaderboard (24 fresh episodes/cell, seeds 0–1; success) — anchored writes beat P_A on every regime</caption>
+          <thead><tr><th>Regime</th><th class="num">Seed 0: P_A / anch-B / anch-C</th><th class="num">Seed 1: P_A / anch-B / anch-C</th><th class="num">Mean: P_A / anch-B / anch-C</th></tr></thead>
+          <tbody>
+            <tr><td class="name">A</td><td class="num">0.833 / 0.833 / <b>0.917</b></td><td class="num">0.708 / 0.667 / <b>0.792</b></td><td class="num">0.771 / 0.750 / <b>0.854</b></td></tr>
+            <tr><td class="name">B</td><td class="num">0.750 / <b>0.875</b> / 0.792</td><td class="num">0.708 / <b>0.958</b> / 0.833</td><td class="num">0.729 / <b>0.917</b> / 0.812</td></tr>
+            <tr><td class="name">C</td><td class="num">0.875 / <b>0.917</b> / <b>0.917</b></td><td class="num">0.792 / <b>0.917</b> / 0.833</td><td class="num">0.834 / <b>0.917</b> / 0.875</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:4px;font-size:12.5px">
+        Guard leak (probe): P_A's A-validation EWMA (α = 0.05) has q90/q95/q99 = 0.042 / 0.059 / 0.074 (seed 0 mean 0.0271),
+        so the 1.5× mean entry threshold is crossed on <b>7–11% of in-distribution A steps</b>, while C sits above it 93–94%
+        of the time — the envelope cannot separate an A surprise spike from C. On seed 1's A-chunk episodes anchored-C scored
+        21/36 vs 27/36 for P_A (the Exp 7 deficit); on fresh episodes it wins (0.854 vs 0.771 mean).
+      </p>
+
+      <figure class="fig">
+        <img src="./assets/fig_written_key_rules.png" alt="Experiment 8: overall success per rule, success by regime, and success by chunk along the A-B-C stream">
+        <figcaption><b>Experiment 8 — choosing a model for control (3 seeds).</b> Left: overall success — all four key rules sit between
+        frozen 0.802 and the label oracle 0.855 (true_sim 1.00). Middle: by regime — one-step wins B/C but loses A; the bandit is the only
+        rule that lifts A to 0.81; the 8-step key has the best B (0.93). Right: chunk by chunk over the three A→B→C cycles.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card tone-cyan"><h3>1 · Four rules, one narrow band</h3>
+          <p>Overall success: one-step 0.836, 8-step <b>0.849</b>, guard 0.840, bandit 0.840 — vs frozen_A 0.802 and label oracle
+          <b>0.855</b> (true_sim 1.00). The spread is ≤ 0.013, inside seed noise (per-seed std 0.03–0.10). By mean final distance the
+          keys do better: one-step <b>0.069</b> and 8-step 0.070 beat the oracle 0.077 and frozen 0.099 — the success threshold 0.12
+          and the distance disagree (one-step A: distance 0.083 vs 0.107 frozen, yet success 0.74 vs 0.81).</p></div>
+        <div class="card tone-amber"><h3>2 · Each rule has its own failure mode</h3>
+          <p><b>One-step</b>: strong B 0.90 / C 0.87, weak A 0.74 (per-seed −0.08 / −0.14 / +0.03 vs frozen). <b>8-step</b>: best
+          mean 0.849 and best B 0.93, but seed-0 driven (0.954 / 0.769 / 0.824) and weaker on C 0.84. <b>Guard</b>: leaks — P_A's
+          A-val EWMA crosses 1.5× mean on 7–11% of A steps while C sits above it 93–94% of the time, so 79–85% of steps are spent in
+          write mode and A stays 0.74. <b>Bandit</b>: the only rule that lifts A success to 0.81 (= frozen / oracle) — control-aware
+          selection works where designed — but exploration (10–20 eps/seed) and noisy episode costs cost it on B (0.85 vs 0.90;
+          distance 0.078 vs 0.058).</p></div>
+        <div class="card tone-green"><h3>3 · The hypotheses, not the key, are the ceiling</h3>
+          <p>Fresh-episode leaderboard (24 fresh episodes/cell, seeds 0–1): anchored writes beat P_A on every regime — A anchored-C
+          <b>0.854</b> vs P_A 0.771; B anchored-B <b>0.917</b> vs 0.729; C anchored-B <b>0.917</b> vs 0.834. A perfect per-regime pick
+          among these same hypotheses would average ≈ 0.89, above the label oracle's 0.855 — but no causal rule knows that. Exp 7's
+          "A penalty" came from those specific A-chunk episodes (seed 1: anchored-C 21/36 vs P_A 27/36), not from a stable property
+          of the writes.</p></div>
+        <div class="card"><h3>4 · Caveats</h3>
+          <p>Toy puck world; 3 seeds; one stream (3 × 12 eps/chunk), α = 0.2, one planner budget (H = 8, S = 128, 10 iters, top-16);
+          anchored write family only; guard thresholds (1.5× / 1.1×) and bandit hyperparameters (ε = 0.15, EWMA α = 0.5 on probe
+          running cost) fixed a priori, not tuned; per-regime n = 108 eps/arm (36/seed), so seed stds are large; all rules remain far
+          below true_sim 1.00 (planner exploitation / compounding error, Exp 6).</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="next">
     <div class="wrap">
-      <div class="kicker">12 · Where the branch goes next</div>
-      <h2 class="big">A control-aware key — then the H = 12 gap, the vision world and the action rung.</h2>
+      <div class="kicker">13 · Where the branch goes next</div>
+      <h2 class="big">Selection is not the bottleneck — better hypotheses, the H = 12 gap, the vision world, the action rung.</h2>
       <ol class="next">
         <li><b>Fix the Studio's scoreboard.</b> Add <code>slow_hand_only</code> to every retention table; report
           all-domain and newest-room MSE next to old-domain “gap avoided”.</li>
-        <li><b>A control-aware key</b> — Experiment 7 shows selecting hypotheses by one-step prediction error is not control-optimal:
-          it picks writes on A and loses 0.07 success there. Select by receding-horizon planning cost / validation success, or gate
-          writes with an old-regime guard; does online control then beat frozen_A overall?</li>
+        <li><b>Selection is not the bottleneck — hypotheses and signal are.</b> Exp 8 keys cluster below the label oracle (0.855)
+          while a perfect per-regime pick among the same hypotheses would average ≈ 0.89. Try better hypotheses (writes fitted or
+          ensembled for control, not one-step prediction) or control-aware signals with more bandwidth (longer chunks / dedicated
+          validation episodes).</li>
         <li><b>The H = 12 gap</b> — every learned model plateaus at 0.84 (B) and 0.57–0.63 (A) while true_sim is 1.00, even the joint
           oracle whose rollouts are twice as accurate as the write's; try ensembles / uncertainty-penalised CEM / truncated effective
           horizon to stop planner exploitation.</li>
@@ -901,8 +1002,8 @@
       <p class="sub" style="margin-top:22px;font-size:13px">
         Code: <code>experiments/written_hand.py</code> (Exp 1) · <code>written_dynamics.py</code> (Exp 2) ·
         <code>written_control.py</code> (Exp 3) · <code>written_coherence.py</code> (Exp 4) · <code>written_sequence.py</code> (Exp 5) ·
-        <code>written_longhorizon.py</code> (Exp 6) · <code>written_stream_control.py</code> (Exp 7) + probes · results in
-        <code>results/written_*_report.json</code>.
+        <code>written_longhorizon.py</code> (Exp 6) · <code>written_stream_control.py</code> (Exp 7) · <code>written_key_rules.py</code> (Exp 8)
+        + probes · results in <code>results/written_*_report.json</code>.
       </p>
     </div>
   </section>
