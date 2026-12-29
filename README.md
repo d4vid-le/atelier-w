@@ -15,7 +15,7 @@
 
 ## Status
 
-**Frozen at tag `exp9-frozen` (Experiments 1–9).** Details and tables for every experiment stay in the sections below; the second-reviewer feedback and the next plan live in [`docs/feedback/feedback.md`](docs/feedback/feedback.md).
+**Frozen Experiments 1–9 at tag `exp9-frozen`; Phase 0 consolidation and the Pre-10A pre-registered control audit are in (2026-12-29).** Details and tables for every experiment stay in the sections below; the second-reviewer feedback lives in [`docs/feedback/feedback.md`](docs/feedback/feedback.md); the Pre-10A pre-registration in [`experiments/prereg_control_audit.md`](experiments/prereg_control_audit.md).
 
 | # | Experiment (frozen record) | Headline |
 |---|---|---|
@@ -28,8 +28,9 @@
 | 7 | Control on the sequential stream | Online key: B 0.90 / C 0.87 vs frozen 0.81 / 0.80, A 0.74 vs 0.81; overall 0.836 vs 0.802 (label oracle 0.855). |
 | 8 | Choosing a model for control | 1-step 0.836, 8-step 0.849, guard 0.840, bandit 0.840 vs frozen 0.802 / oracle 0.855; fresh leaderboard: hypotheses, not the key, are the ceiling. |
 | 9 | Ensemble + pessimism at H = 12 | 3-write ensemble rollouts A 1.43 → 0.93 / B 1.24 → 1.15; control A 0.71 / B 0.88 (seed-dependent); H = 12 gap stays open. |
+| Pre-10A | Pre-registered control audit (5 seeds × 64 fresh test episodes/regime; primary = mean final distance) | anchored write beats frozen_A on B by −0.041 (H = 8) / −0.029 (H = 12) mean distance (CIs exclude 0), beats 1-pass SGD, ties 12-epoch SGD within the 0.010 smallest effect, ties/beats the label oracle; true_sim 1.00; optimism gap 0.10–0.49 grows with H. |
 
-**Method policy from Phase 0 onward** (second-reviewer feedback, 2026-12-29): primary endpoint = **mean final distance**; success @ 0.12 secondary; 5–10 seeds and 60+ fresh episodes per cell for any confirmatory claim; fixed episode pools (`atelier_w/pools.py`: validation 300–363, test 1000–1063); paired deltas + bootstrap CIs; label **and** hindsight oracles; read-state **and** write-state memory reported; all new code imports the tested `atelier_w` package; frozen Experiments 1–9 are verified by `reproduce.py` (unchanged scripts, checksummed artifacts, tag `exp9-frozen`).
+**Method policy from Phase 0 onward** (second-reviewer feedback, 2026-12-29): primary endpoint = **mean final distance**; success @ 0.12 secondary; 5–10 seeds and 60+ fresh episodes per cell for any confirmatory claim; fixed episode pools (`atelier_w/pools.py`: validation 300–363, test 1000–1063); paired deltas + bootstrap CIs; label **and** hindsight oracles; read-state **and** write-state memory reported; all new code imports the tested `atelier_w` package; frozen Experiments 1–9 are verified by `reproduce.py` (unchanged scripts, checksummed artifacts, tag `exp9-frozen`). **Pre-10A is the first experiment run under this policy** (pre-registered before any test-pool run; see the Pre-10A section below).
 
 ---
 
@@ -177,6 +178,10 @@ Atelier W — The Written Hand/
 │   ├── written_ensemble.py                ← Experiment 9 (3 seeds; K=3 written-hand ensemble + pessimistic CEM at H=12)
 │   ├── written_ensemble_probe.py          ← beta-sweep probe (seed 0, 12 fresh episodes)
 │   ├── make_figure_ensemble.py            ← Experiment 9 figure
+│   ├── prereg_control_audit.md            ← Pre-10A pre-registration (committed before any test-pool run)
+│   ├── written_control_audit.py           ← Pre-10A audit + optimism-gap logging + merge/CI analysis
+│   ├── control_audit_probe.py             ← noise + horizon probes (validation pool)
+│   ├── make_figure_control_audit.py       ← Pre-10A figure
 │   ├── make_figure.py                     ← Experiment 1 figure
 │   ├── make_figure_dynamics.py            ← Experiment 2 figure
 │   ├── make_figure_control.py             ← Experiment 3 figure
@@ -225,7 +230,13 @@ Atelier W — The Written Hand/
     ├── written_ensemble_summary.csv
     ├── written_ensemble_probe.log
     ├── run_ensemble_3seeds.log
-    └── fig_written_ensemble.png
+    ├── fig_written_ensemble.png
+    ├── control_audit_report.json
+    ├── control_audit_summary.csv
+    ├── control_audit_probe.log
+    ├── control_audit_adapter_probe.log
+    ├── run_control_audit.log
+    └── fig_control_audit.png
 ```
 
 ### Run it
@@ -815,6 +826,119 @@ Outputs: `results/written_ensemble_report.json`, `results/written_ensemble_summa
 
 ---
 
+## Pre-10A — pre-registered control audit + optimism-gap diagnosis (5 seeds × 64 fresh episodes)
+
+*Pre-registration:* [`experiments/prereg_control_audit.md`](experiments/prereg_control_audit.md) (committed `fe8dda1`, **before any test-pool run**) · *Code:* `experiments/written_control_audit.py` · *Probe:* `experiments/control_audit_probe.py` · *Figure:* `experiments/make_figure_control_audit.py` · 5 seeds (0–4), **64 fresh test episodes per regime per seed** (pool indices 1000–1063; 320 episodes/arm/regime), H = 8 and H = 12 at the same CEM budget (S = 128, 10 iters, top-16, running stage cost), CPU.
+
+**Primary endpoint = mean final true distance to goal** (pre-registered; lower is better); success @ 0.12 secondary. Cells below are means over 5 seeds (per-seed std and raw aggregates in `results/control_audit_report.json` / `_summary.csv`). Paired deltas are per-seed and per-episode paired; 95% bootstrap CIs (10,000 resamples).
+
+### Results — primary and secondary endpoints
+
+| Arm | H=8 · A dist (succ) | H=8 · B dist (succ) | H=12 · A dist (succ) | H=12 · B dist (succ) |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.1037 (0.747) | 0.0953 (0.819) | 0.1101 (0.659) | 0.0948 (0.803) |
+| own (B-only write) | 0.1037 (0.747) | 0.0535 (0.934) | 0.1101 (0.659) | 0.0669 (0.869) |
+| **anchored (B+A write)** | **0.0715 (0.834)** | **0.0542 (0.931)** | **0.0880 (0.766)** | **0.0661 (0.859)** |
+| naive_B_1pass | 0.1105 (0.609) | 0.0924 (0.744) | 0.1285 (0.412) | 0.1133 (0.575) |
+| naive_B_12ep | 0.0959 (0.684) | 0.0639 (0.884) | 0.1155 (0.550) | 0.0748 (0.841) |
+| joint_unkeyed | 0.0762 (0.812) | 0.0591 (0.881) | 0.0901 (0.731) | 0.0702 (0.831) |
+| joint_oracle (label key) | 0.0737 (0.822) | 0.0637 (0.875) | 0.0887 (0.734) | 0.0711 (0.825) |
+| adapter_B (Adam, matched) | 0.1037 (0.747) | 0.0829 (0.787) | 0.1101 (0.659) | 0.0961 (0.716) |
+| adapter_BA (Adam, matched) | 0.0865 (0.766) | 0.0730 (0.859) | 0.1075 (0.628) | 0.0832 (0.800) |
+| true_sim | 0.0077 (1.000) | 0.0139 (1.000) | 0.0142 (1.000) | 0.0214 (1.000) |
+| random | 0.4918 (0.022) | 0.4938 (0.028) | 0.4918 (0.022) | 0.4938 (0.028) |
+| *oracle: val_best* | 0.0715 (0.834) | 0.0546 (0.931) | 0.0880 (0.766) | 0.0644 (0.887) |
+| *oracle: hindsight_regime* | 0.0715 (0.834) | 0.0535 (0.934) | 0.0880 (0.766) | 0.0661 (0.859) |
+| *oracle: hindsight_episode* | 0.0563 (0.938) | 0.0364 (0.997) | 0.0696 (0.909) | 0.0421 (0.991) |
+
+Oracles over the write-family hypotheses `{frozen_A, own, anchored}` (see prereg for definitions): `val_best` chooses on the validation pool (anchored 5/5 seeds on A; anchored on seeds 0–1 and own on seeds 2–4 on B), `hindsight_regime` is the post-hoc test-best hypothesis per regime, `hindsight_episode` is the per-episode best of the three (post-hoc descriptive upper bound). `joint_oracle` is the label-key oracle.
+
+**Paired deltas — primary mean final distance (negative = first arm better); success deltas for context:**
+
+| H | Regime | Comparison | Δ mean dist | 95% CI (seeds) | 95% CI (episodes) | Δ success [CI seeds] |
+|---|---|---|---|---:|---:|---:|
+| 8 | B | anchored − frozen_A | −0.0411 | [−0.0520, −0.0299] | [−0.0539, −0.0294] | +0.113 [+0.047, +0.169] |
+| 8 | B | own − frozen_A | −0.0418 | [−0.0542, −0.0269] | [−0.0548, −0.0302] | +0.116 [+0.022, +0.178] |
+| 8 | B | anchored − naive_B_1pass | −0.0382 | [−0.0449, −0.0308] | [−0.0454, −0.0312] | +0.188 [+0.103, +0.266] |
+| 8 | B | anchored − naive_B_12ep | −0.0097 | [−0.0138, −0.0055] | [−0.0145, −0.0048] | +0.047 [+0.019, +0.081] |
+| 8 | B | anchored − adapter_BA | −0.0188 | [−0.0265, −0.0079] | [−0.0266, −0.0120] | +0.072 [+0.009, +0.134] |
+| 8 | B | own − adapter_B | −0.0293 | [−0.0386, −0.0204] | [−0.0354, −0.0234] | +0.147 [+0.066, +0.228] |
+| 8 | B | anchored − joint_oracle | −0.0095 | [−0.0160, −0.0030] | [−0.0155, −0.0035] | +0.056 [+0.025, +0.081] |
+| 8 | A | anchored − frozen_A | −0.0322 | [−0.0416, −0.0229] | [−0.0439, −0.0215] | +0.087 [+0.009, +0.150] |
+| 8 | A | anchored − naive_B_1pass | −0.0390 | [−0.0430, −0.0334] | [−0.0457, −0.0323] | +0.225 [+0.184, +0.266] |
+| 8 | A | anchored − naive_B_12ep | −0.0244 | [−0.0309, −0.0188] | [−0.0304, −0.0186] | +0.150 [+0.087, +0.194] |
+| 8 | A | anchored − joint_oracle | −0.0022 | [−0.0047, +0.0011] | [−0.0090, +0.0045] | +0.013 [−0.037, +0.062] |
+| 12 | B | anchored − frozen_A | −0.0287 | [−0.0429, −0.0185] | [−0.0397, −0.0184] | +0.056 [+0.013, +0.100] |
+| 12 | B | anchored − naive_B_1pass | −0.0472 | [−0.0558, −0.0374] | [−0.0546, −0.0401] | +0.284 [+0.206, +0.350] |
+| 12 | B | anchored − naive_B_12ep | −0.0087 | [−0.0139, −0.0035] | [−0.0146, −0.0027] | +0.019 [−0.019, +0.062] |
+| 12 | B | anchored − adapter_BA | −0.0171 | [−0.0269, −0.0076] | [−0.0251, −0.0095] | +0.059 [+0.022, +0.097] |
+| 12 | B | anchored − joint_oracle | −0.0050 | [−0.0162, +0.0029] | [−0.0117, +0.0016] | +0.034 [−0.037, +0.131] |
+| 12 | A | anchored − frozen_A | −0.0220 | [−0.0286, −0.0124] | [−0.0324, −0.0122] | +0.106 [+0.016, +0.181] |
+| 12 | A | anchored − naive_B_12ep | −0.0275 | [−0.0399, −0.0150] | [−0.0347, −0.0203] | +0.216 [+0.113, +0.322] |
+| 12 | A | anchored − joint_oracle | −0.0007 | [−0.0106, +0.0085] | [−0.0081, +0.0067] | +0.031 [−0.044, +0.106] |
+
+**Pre-registered decision:** the mechanism criterion (anchored beats frozen_A **and** naive_B_1pass on B at H = 8 on mean final distance with CI excluding 0 and |Δ| ≥ 0.010; true_sim ≈ 1.00; checked at H = 12 too) is **met** (−0.0411 vs frozen, −0.0382 vs 1-pass, both CIs far from 0; H = 12 −0.0287 / −0.0472). The pre-registered seed-extension rule (CI includes 0 while point estimate ≥ smallest effect) was **not triggered**, so no seeds 5–9 were added. Differences of −0.0097 / −0.0087 (vs 12-epoch SGD on B) and −0.0095 (vs joint_oracle on B, H = 8) are below the declared 0.010 smallest effect and are reported as "below smallest effect" even though some CIs exclude zero.
+
+### Optimism gap — realised minus predicted plan cost (positive = planner optimistic)
+
+At every step, the chosen CEM plan (elite-mean H-step action sequence) was rolled out open-loop under the true simulator (`C_real_plan`) and compared with the model's own predicted running cost (`C_pred`); `true_sim` has gap 0 by construction.
+
+| Arm | H=8 · A | H=8 · B | H=12 · A | H=12 · B |
+|---|---:|---:|---:|---:|
+| frozen_A | 0.181 | 0.263 | 0.330 | 0.491 |
+| own | 0.181 | 0.083 | 0.330 | 0.201 |
+| anchored | 0.131 | 0.097 | 0.237 | 0.214 |
+| naive_B_1pass | 0.210 | 0.215 | 0.366 | 0.424 |
+| naive_B_12ep | 0.217 | 0.107 | 0.375 | 0.208 |
+| joint_unkeyed | 0.146 | 0.095 | 0.265 | 0.218 |
+| joint_oracle | 0.096 | 0.199 | 0.186 | 0.375 |
+| adapter_B | 0.181 | 0.205 | 0.330 | 0.427 |
+| adapter_BA | 0.178 | 0.194 | 0.350 | 0.412 |
+| true_sim | 0.000 | 0.000 | 0.000 | 0.000 |
+
+- **Every learned arm is optimistic** (87–97% of steps have `C_real_plan > C_pred`); gap grows from H = 8 to H = 12 for every arm, and is larger on failed episodes than on successful ones (e.g. anchored B H = 12: 0.284 vs 0.202; frozen_A B H = 12: 0.707 vs 0.438; own B H = 8: 0.124 vs 0.080).
+- **Where along the horizon the plan fails** (H = 12, regime B, per-step squared goal distance, averages over steps/seeds): anchored predicted 0.034 → 0.004 (steps 5–7) → 0.018 (step 12), while realised is 0.015 (step 3) → 0.026 (step 7) → 0.038 (step 9) → 0.052 (step 12). Frozen_A predicts 0.011 at step 12 and realises 0.087. Plans look excellent mid-horizon and fail late.
+- **Closed-loop gap** (`C_real_actual − C_pred`, actual next-H trajectory cost): much smaller — for the writes on B it is ≈ 0 or negative (own −0.001 at H = 8, anchored −0.007; H = 12 −0.033 / −0.048) because re-planning recovers; for frozen_A B it is +0.115 (H = 8) / +0.125 (H = 12), adapters +0.03–0.06, joint_oracle +0.017 (H = 8) / +0.055 (H = 12).
+
+### Probe (validation pool, seed 0 — exploratory)
+
+- **Horizon sweep, anchored write (12 validation episodes 300–311):** success 0.83–0.92 across H = 2…12 on A/B with mean final distance 0.037–0.058; the optimism gap grows monotonically with horizon — A: 0.018 (H2) → 0.043 (H4) → 0.074 (H6) → 0.117 (H8) → 0.166 (H10) → 0.181 (H12); B: 0.002 → 0.024 → 0.046 → 0.108 → 0.192 → 0.242. `true_sim` gap 0.000 at every H (success 1.00).
+- **Additive-noise probe:** CEM on the true simulator with i.i.d. Gaussian position noise σ on the planner's predicted positions (σ = 0, 0.02, 0.05, 0.1, 0.2) stays at success 1.00 and makes the planner **pessimistic** in cost space (predicted cost inflated by ≈ 2σ² per step; gap negative, −0.63/−0.95 at σ = 0.2 for H = 8/12). Generic additive noise does not reproduce planner optimism — the gap comes from **structured, state-dependent model error**.
+
+### Memory, compute and the gradient adapter
+
+- **Read state `M`:** 2115 × 32 × 4 B = **270,720 B** (264 KB). **Write state `A = ΦᵀΦ`:** 2115² × 4 B = **17.9 MB float32** (per write; the anchored write also retains the A-regime rows/statistics). Features: 66 standardized inputs → 2048 tanh units + bias; 66×2048 feature matmul per prediction. Writes are recompiled from the record in one solve (`M = solve(A + λI, B)`); λ = 3 (own and anchored) and γ (own 0.75, anchored 0.75–1.0) chosen on validation only.
+- **Wall-clock per episode** (64-episode cells, CPU 2 threads/process, 5 seeds in parallel): anchored 1.06 s, own 0.65 s, adapter_B / adapter_BA 0.63 / 1.03 s, frozen_A and SGD/joint predictors 0.20 s, true_sim 0.03 s. Model build (Academy on CPU + encodings + all baselines) ≈ 50–60 s per seed.
+- **Matched-parameter Adam adapters (`adapter_B`, `adapter_BA`):** same 67,680-parameter linear residual head on the same tanh features and same rows, trained by Adam (12 epochs, batch 256, lr chosen on validation). They **underfit**: validation one-step residual MSE 0.077–0.085 (B) / 0.055–0.057 (BA) vs ridge 0.046–0.050 / 0.037–0.038; control final distances 0.083 (B H = 8) / 0.073 (BA) vs anchored 0.054. A post-hoc diagnostic (`results/control_audit_adapter_probe.log`, seed 0, MPS) shows Adam is still far from the ridge optimum after 12 epochs (val MSE 0.081 vs ridge 0.048); even 400 epochs reach 0.054 and 21–32% parameter distance at lr 1e-3/3e-3. So this arm measures a **compute-limited gradient fit**, not the best achievable gradient adapter — it does not by itself show closed-form beats gradient descent.
+
+![Pre-10A figure](results/fig_control_audit.png)
+
+### What it says
+
+1. **The pre-registered mechanism check passes, cleanly, at 5 seeds × 64 fresh episodes.** On the shifted dynamics B, the anchored write beats `frozen_A` by **−0.0411** mean final distance at H = 8 (−0.0287 at H = 12) and 1-pass SGD by **−0.0382** (−0.0472 at H = 12), with seed- and episode-level 95% CIs excluding 0; success +0.113 / +0.056 vs frozen. On the old regime A it also beats `frozen_A` (−0.0322 at H = 8, −0.0220 at H = 12) and 1-pass SGD; `own` is the pure B-only mechanism (identical to `frozen_A` on A by construction) and ties `anchored` on B (H = 8 Δ = +0.0007, CI spans 0; H = 12 −0.0008, spans 0). `true_sim` stays 1.00.
+2. **Against the other baselines.** `anchored` beats 12-epoch SGD decisively on A (−0.0244 H = 8, −0.0275 H = 12; success +0.150 / +0.216) and is **slightly better but below the 0.010 smallest effect on B** (−0.0097 / −0.0087; success +0.047 / +0.019). It **ties or beats the 60-epoch label-key oracle `joint_oracle`**: on A Δ −0.0022 (H = 8) / −0.0007 (H = 12), both CIs span 0; on B −0.0095 (H = 8, CI excludes 0 but below 0.010) / −0.0050 (H = 12, CI spans 0). `joint_oracle`'s A distance (0.0737 / 0.0887) is far better than frozen_A's — label-conditioning on A+B improves A control too.
+3. **Against the write-family oracles.** `val_best` selects `anchored` on A for all 5 seeds and `anchored`/`own` on B, and its test result equals `anchored`'s; per-episode hindsight over `{frozen_A, own, anchored}` reaches 0.0563 / 0.0364 (H = 8 A/B) and 0.0696 / 0.0421 (H = 12) with success 0.91–0.997 — so even a perfect selector among the three write-family hypotheses leaves a gap to `true_sim` (0.008–0.021; 1.00). The hypotheses, not the key, remain the ceiling.
+4. **Planner exploitation is now measured, not assumed.** Every learned model shows a positive optimism gap on its own chosen plans (0.08–0.49), growing with H and larger on failed episodes; the gap profile is late-horizon (plans look near-perfect mid-horizon and drift late); additive i.i.d. prediction noise does not reproduce it. The best model (`anchored`) has one of the smallest gaps but still 0.21 on B at H = 12 — and its closed-loop gap is ≈ 0, so re-planning neutralises much of the per-plan optimism.
+5. **The matched gradient adapter underfits** (12-epoch Adam, val MSE ~1.6× ridge, worse control); the diagnostic shows slow convergence, so the gradient-baseline comparison is only against a compute-limited Adam fit, not the best gradient solution for the same linear head.
+6. **Caveats.** Single affine puck, 32×32 greyscale, frozen encoder; 5 seeds; 64 fresh test episodes per regime (320 total); λ/γ/lr chosen on validation pools; H = 8 and 12 only; the optimism-gap metric is plan open-loop cost vs predicted cost (closed-loop gap is reported too and is smaller); adapter hyperparameters fixed by prereg (12 epochs, lr ∈ {1e-3, 3e-3}); `own` is by construction identical to frozen_A on A so its A rows are not independent evidence.
+
+### Run it
+
+```bash
+# one process per seed (parallel, CPU; ~22–30 min wall clock for 5 seeds)
+for sd in 0 1 2 3 4; do
+  ../atelier/.venv/bin/python experiments/written_control_audit.py --seeds $sd --pool test --episodes 64 \
+      --results results/control_audit --threads 2 > results/control_audit/seed${sd}.log 2>&1 &
+done; wait
+../atelier/.venv/bin/python experiments/written_control_audit.py --merge --results results/control_audit --out-dir results
+../atelier/.venv/bin/python experiments/control_audit_probe.py
+../atelier/.venv/bin/python experiments/make_figure_control_audit.py
+```
+
+Outputs: `results/control_audit_report.json` (aggregates, oracles, paired stats, optimism gap, per-seed metadata), `results/control_audit_summary.csv`, `results/run_control_audit.log`, `results/control_audit_probe.log`, `results/control_audit_adapter_probe.log`, `results/fig_control_audit.png` (per-seed raw JSONs and logs in `results/control_audit/`, gitignored).
+
+---
+
 ## The bet (as it was stated before the run)
 
 > **The Written Hand.** After the Academy the Eye and the Slow Hand S are frozen. Learning a room is a closed-form associative write of the residual `r = L − S(e)` into a fast matrix `M`, one pass, zero epochs, zero replay; `z = S(e) + M φ(e)`. **Bar (post Step 9/11):** match or beat **0.59 MB mixup prototypes (0.0133)** and **0.14 MB k-center+mixup (0.0140)** at ≤ bytes, 5 seeds; falsifier: low-rank `M` up to r=64 can't match.
@@ -825,13 +949,12 @@ Outputs: `results/written_ensemble_report.json`, `results/written_ensemble_summa
 
 ## What's next for Atelier W
 
-Done: static aesthetic residuals resist closed-form writes (Exp 1 + probes); written dynamics is one-step positive (Exp 2), short-horizon control positive (Exp 3), rollout-coherent with shrinkage + anchoring (Exp 4), survives sequential drift A→B→C→A in prediction with the online surprise key (Exp 5), longer-horizon control properly posed (Exp 6), closed-loop control on the sequential stream (Exp 7), model-selection rules compared (Exp 8: all keys 0.836–0.849 vs frozen 0.802 and label oracle 0.855; hypotheses are the ceiling), and now **an ensemble of written hands + pessimistic CEM at H = 12** (Exp 9: 12-step rollouts A 1.43→0.93 / B 1.24→1.15; control A 0.71 vs single 0.63, B 0.88 vs 0.84; still far below true_sim 1.00; β ≥ 2 hurts).
+Done: Experiments 1–9 (frozen at `exp9-frozen`); Phase 0 consolidation (package, golden tests, `reproduce.py`, fixed pools); **Pre-10A pre-registered control audit** (5 seeds × 64 fresh test episodes/regime: anchored write beats `frozen_A` on B by −0.041 H = 8 / −0.029 H = 12 mean final distance with CIs excluding 0, beats 1-pass SGD, ties 12-epoch SGD and the label oracle within the 0.010 smallest-effect rule, true_sim 1.00; optimism gap 0.10–0.49 measured and grows with H).
 
-1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain “gap avoided”.
-2. **What actually breaks the H = 12 wall?** Ensembling improved 12-step rollouts (A 1.43→0.93, B 1.24→1.15) but control only reached 0.71 (A) / 0.88 (B) vs true_sim 1.00 — and the ensemble controls better than the joint oracle despite far worse rollouts. Try support / trust-region constraints on planned latent trajectories, better-calibrated uncertainty (bootstrap + feature diversity, learned variance), a truncated effective horizon (H = 8 single write already reached 0.90 B / 0.76 A), or planning in probe/goal space.
-3. **Better hypotheses** — Exp 8's ceiling: writes fitted or ensembled for control rather than one-step prediction; control-aware signals with more bandwidth (longer chunks / dedicated validation episodes) on the stream.
-4. **Pixel-space vision world model** (moving-plate / LeWM / 360°-JEPA + SADL) and a **visual nuisance shift** — the write cannot fix a changed encoder; the Eye must adapt (good views / transport prediction).
-5. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
+1. **Fix the Studio's scoreboard.** Add `slow_hand_only` to every retention table; report all-domain and newest-room MSE next to the old-domain “gap avoided”. (Mainline debt from Exp 1, still open.)
+2. **Pre-10B — planner-gap repair.** Now that the optimism gap is measured (plan open-loop cost vs predicted: 0.10–0.49 on B, growing with H, larger on failures), test on the same pre-registered harness: a **diverse, calibrated ensemble** (own + anchored + trained predictor + bootstrap members; variance calibrated on validation) with **risk-averse CEM** (min-over-members / CVaR), trust-region / action-smoothness regularisation, or a truncated effective horizon; report optimism gap and primary mean final distance before/after. Keep the negative if it stays negative.
+3. **Experiment 10 — scale up out of the toy (the reviewer's main directive):** 64×64 RGB, two bodies (agent + passive body), nonlinear dynamics (speed-dependent drag, restitution, disc–disc collisions), ≥1,000 train / 150 val / 150 test episodes, d = 256 encoder + 512-wide predictor (~1.5M params), cached latents, pre-registered primary = mean final distance; arms own/anchored writes + γ, 1-pass/12-epoch SGD, joint unkeyed/oracle, matched adapter, oracles, true_sim; **visual-shift boundary test** (dynamics A, appearance changed; latent write should fail, encoder adaptation should help).
+4. **Then the action rung (U4).** INTACT-style intent→action law over an archived goal latent; CEM as verifier only.
 
 ## Links
 

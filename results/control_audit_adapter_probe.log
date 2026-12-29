@@ -1,0 +1,21 @@
+# Post-pre-registration diagnostic (exploratory): Adam matched-parameter adapter convergence on seed 0.
+# Seed 0, MPS, validation B one-step residual MSE vs epochs; ridge (own, lambda=3) reference. Not part of confirmatory claims.
+seed 0: ridge own lambda=3  B-val one-step residual MSE = 0.04838  ||M||=18.74
+lr=0.001:
+  epochs  12: B-val MSE 0.08092  rel_dist_to_ridge 0.943
+  epochs  50: B-val MSE 0.06638  rel_dist_to_ridge 0.819
+  epochs 100: B-val MSE 0.05969  rel_dist_to_ridge 0.703
+  epochs 200: B-val MSE 0.05669  rel_dist_to_ridge 0.536
+  epochs 400: B-val MSE 0.05442  rel_dist_to_ridge 0.323
+lr=0.003:
+  epochs  12: B-val MSE 0.08531  rel_dist_to_ridge 0.914
+  epochs  50: B-val MSE 0.07299  rel_dist_to_ridge 0.720
+  epochs 100: B-val MSE 0.06930  rel_dist_to_ridge 0.555
+  epochs 200: B-val MSE 0.06797  rel_dist_to_ridge 0.349
+  epochs 400: B-val MSE 0.06217  rel_dist_to_ridge 0.208
+lr=0.01:
+  epochs  12: B-val MSE 0.09969  rel_dist_to_ridge 0.901
+  epochs  50: B-val MSE 0.11292  rel_dist_to_ridge 0.643
+  epochs 100: B-val MSE 0.11968  rel_dist_to_ridge 0.448
+  epochs 200: B-val MSE 0.12349  rel_dist_to_ridge 0.272
+  epochs 400: B-val MSE 0.10147  rel_dist_to_ridge 0.339

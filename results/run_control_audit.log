@@ -1,0 +1,281 @@
+=== Pre-10A control audit — per-seed logs (5 seeds, test pool indices 1000..1063, CPU, S=128 iters=10 topk=16) ===
+
+########## seed 0 ##########
+[control_audit] seed 0 pool=test episodes=64 threads=2
+  [seed 0] academy + encode 83.8s
+  [seed 0] SGD predictors 6.7s
+  [seed 0] adapters 1.6s (lr_B=0.001, lr_BA=0.001)
+  [seed 0] lam own/anch=3/3  gamma own/anch=0.75/0.75  adapter lr=0.001/0.001  build 97.9s
+  [seed 0] validation H=8 A: frozen_A 0.097 own 0.097 anchored 0.050
+  [seed 0] validation H=8 B: frozen_A 0.079 own 0.042 anchored 0.036
+  [seed 0] validation H=12 A: frozen_A 0.095 own 0.095 anchored 0.066
+  [seed 0] validation H=12 B: frozen_A 0.088 own 0.047 anchored 0.045
+  [seed 0] H=8 A frozen_A       dist 0.090 succ 0.781 gap 0.148 (10.3s)
+  [seed 0] H=8 A own            dist 0.090 succ 0.781 gap 0.148 (10.5s)
+  [seed 0] H=8 A anchored       dist 0.052 succ 0.953 gap 0.110 (55.5s)
+  [seed 0] H=8 A naive_B_1pass  dist 0.092 succ 0.750 gap 0.204 (10.0s)
+  [seed 0] H=8 A naive_B_12ep   dist 0.088 succ 0.797 gap 0.216 (10.0s)
+  [seed 0] H=8 A joint_unkeyed  dist 0.055 succ 0.922 gap 0.133 (10.0s)
+  [seed 0] H=8 A joint_oracle   dist 0.048 succ 0.953 gap 0.067 (10.4s)
+  [seed 0] H=8 A adapter_B      dist 0.090 succ 0.781 gap 0.148 (9.9s)
+  [seed 0] H=8 A adapter_BA     dist 0.063 succ 0.906 gap 0.124 (51.2s)
+  [seed 0] H=8 A true_sim       dist 0.008 succ 1.000 gap 0.000 (1.6s)
+  [seed 0] H=8 A random         dist 0.513 succ 0.031 (0.0s)
+  [seed 0] H=8 B frozen_A       dist 0.077 succ 0.891 gap 0.227 (9.8s)
+  [seed 0] H=8 B own            dist 0.043 succ 1.000 gap 0.073 (56.3s)
+  [seed 0] H=8 B anchored       dist 0.047 succ 0.984 gap 0.090 (57.8s)
+  [seed 0] H=8 B naive_B_1pass  dist 0.072 succ 0.875 gap 0.197 (10.6s)
+  [seed 0] H=8 B naive_B_12ep   dist 0.057 succ 0.922 gap 0.093 (10.4s)
+  [seed 0] H=8 B joint_unkeyed  dist 0.038 succ 1.000 gap 0.078 (10.4s)
+  [seed 0] H=8 B joint_oracle   dist 0.046 succ 0.922 gap 0.179 (11.0s)
+  [seed 0] H=8 B adapter_B      dist 0.062 succ 0.953 gap 0.174 (53.5s)
+  [seed 0] H=8 B adapter_BA     dist 0.045 succ 0.984 gap 0.140 (53.6s)
+  [seed 0] H=8 B true_sim       dist 0.014 succ 1.000 gap 0.000 (1.6s)
+  [seed 0] H=8 B random         dist 0.503 succ 0.016 (0.0s)
+  [seed 0] H=12 A frozen_A       dist 0.088 succ 0.781 gap 0.281 (14.9s)
+  [seed 0] H=12 A own            dist 0.088 succ 0.781 gap 0.281 (15.1s)
+  [seed 0] H=12 A anchored       dist 0.062 succ 0.938 gap 0.196 (78.4s)
+  [seed 0] H=12 A naive_B_1pass  dist 0.113 succ 0.531 gap 0.341 (15.1s)
+  [seed 0] H=12 A naive_B_12ep   dist 0.110 succ 0.547 gap 0.355 (15.1s)
+  [seed 0] H=12 A joint_unkeyed  dist 0.067 succ 0.891 gap 0.233 (15.0s)
+  [seed 0] H=12 A joint_oracle   dist 0.069 succ 0.844 gap 0.147 (15.2s)
+  [seed 0] H=12 A adapter_B      dist 0.088 succ 0.781 gap 0.281 (14.6s)
+  [seed 0] H=12 A adapter_BA     dist 0.077 succ 0.844 gap 0.251 (74.2s)
+  [seed 0] H=12 A true_sim       dist 0.014 succ 1.000 gap 0.000 (2.3s)
+  [seed 0] H=12 A random         dist 0.513 succ 0.031 (0.0s)
+  [seed 0] H=12 B frozen_A       dist 0.077 succ 0.891 gap 0.444 (15.2s)
+  [seed 0] H=12 B own            dist 0.051 succ 0.953 gap 0.183 (81.4s)
+  [seed 0] H=12 B anchored       dist 0.053 succ 0.953 gap 0.207 (82.9s)
+  [seed 0] H=12 B naive_B_1pass  dist 0.100 succ 0.609 gap 0.401 (15.9s)
+  [seed 0] H=12 B naive_B_12ep   dist 0.067 succ 0.859 gap 0.147 (15.0s)
+  [seed 0] H=12 B joint_unkeyed  dist 0.045 succ 0.969 gap 0.189 (14.8s)
+  [seed 0] H=12 B joint_oracle   dist 0.058 succ 0.891 gap 0.353 (15.1s)
+  [seed 0] H=12 B adapter_B      dist 0.075 succ 0.891 gap 0.356 (76.1s)
+  [seed 0] H=12 B adapter_BA     dist 0.054 succ 0.938 gap 0.372 (84.1s)
+  [seed 0] H=12 B true_sim       dist 0.021 succ 1.000 gap 0.000 (2.3s)
+  [seed 0] H=12 B random         dist 0.503 succ 0.016 (0.0s)
+  [seed 0] total 1711.9s -> results/control_audit/control_audit_seed0.json
+
+########## seed 1 ##########
+[control_audit] seed 1 pool=test episodes=64 threads=2
+  [seed 1] academy + encode 83.2s
+  [seed 1] SGD predictors 6.8s
+  [seed 1] adapters 1.4s (lr_B=0.001, lr_BA=0.001)
+  [seed 1] lam own/anch=3/3  gamma own/anch=0.75/0.75  adapter lr=0.001/0.001  build 97.0s
+  [seed 1] validation H=8 A: frozen_A 0.091 own 0.091 anchored 0.054
+  [seed 1] validation H=8 B: frozen_A 0.128 own 0.049 anchored 0.048
+  [seed 1] validation H=12 A: frozen_A 0.089 own 0.089 anchored 0.083
+  [seed 1] validation H=12 B: frozen_A 0.132 own 0.058 anchored 0.053
+  [seed 1] H=8 A frozen_A       dist 0.093 succ 0.750 gap 0.177 (10.8s)
+  [seed 1] H=8 A own            dist 0.093 succ 0.750 gap 0.177 (10.7s)
+  [seed 1] H=8 A anchored       dist 0.076 succ 0.828 gap 0.132 (51.4s)
+  [seed 1] H=8 A naive_B_1pass  dist 0.118 succ 0.547 gap 0.200 (10.2s)
+  [seed 1] H=8 A naive_B_12ep   dist 0.099 succ 0.672 gap 0.222 (10.2s)
+  [seed 1] H=8 A joint_unkeyed  dist 0.076 succ 0.828 gap 0.147 (9.6s)
+  [seed 1] H=8 A joint_oracle   dist 0.081 succ 0.766 gap 0.100 (9.9s)
+  [seed 1] H=8 A adapter_B      dist 0.093 succ 0.750 gap 0.177 (10.1s)
+  [seed 1] H=8 A adapter_BA     dist 0.087 succ 0.734 gap 0.175 (56.4s)
+  [seed 1] H=8 A true_sim       dist 0.008 succ 1.000 gap 0.000 (1.6s)
+  [seed 1] H=8 A random         dist 0.484 succ 0.000 (0.0s)
+  [seed 1] H=8 B frozen_A       dist 0.104 succ 0.766 gap 0.263 (10.8s)
+  [seed 1] H=8 B own            dist 0.050 succ 0.938 gap 0.084 (58.0s)
+  [seed 1] H=8 B anchored       dist 0.052 succ 0.938 gap 0.093 (54.0s)
+  [seed 1] H=8 B naive_B_1pass  dist 0.094 succ 0.703 gap 0.201 (11.0s)
+  [seed 1] H=8 B naive_B_12ep   dist 0.062 succ 0.922 gap 0.110 (11.1s)
+  [seed 1] H=8 B joint_unkeyed  dist 0.064 succ 0.844 gap 0.093 (10.5s)
+  [seed 1] H=8 B joint_oracle   dist 0.069 succ 0.844 gap 0.177 (10.3s)
+  [seed 1] H=8 B adapter_B      dist 0.096 succ 0.656 gap 0.216 (53.7s)
+  [seed 1] H=8 B adapter_BA     dist 0.081 succ 0.766 gap 0.188 (53.3s)
+  [seed 1] H=8 B true_sim       dist 0.014 succ 1.000 gap 0.000 (1.6s)
+  [seed 1] H=8 B random         dist 0.488 succ 0.047 (0.0s)
+  [seed 1] H=12 A frozen_A       dist 0.114 succ 0.578 gap 0.362 (15.2s)
+  [seed 1] H=12 A own            dist 0.114 succ 0.578 gap 0.362 (15.1s)
+  [seed 1] H=12 A anchored       dist 0.083 succ 0.797 gap 0.212 (77.7s)
+  [seed 1] H=12 A naive_B_1pass  dist 0.126 succ 0.422 gap 0.324 (14.7s)
+  [seed 1] H=12 A naive_B_12ep   dist 0.122 succ 0.469 gap 0.405 (14.7s)
+  [seed 1] H=12 A joint_unkeyed  dist 0.089 succ 0.688 gap 0.250 (14.3s)
+  [seed 1] H=12 A joint_oracle   dist 0.101 succ 0.641 gap 0.203 (14.8s)
+  [seed 1] H=12 A adapter_B      dist 0.114 succ 0.578 gap 0.362 (14.6s)
+  [seed 1] H=12 A adapter_BA     dist 0.106 succ 0.609 gap 0.295 (80.3s)
+  [seed 1] H=12 A true_sim       dist 0.014 succ 1.000 gap 0.000 (2.3s)
+  [seed 1] H=12 A random         dist 0.484 succ 0.000 (0.0s)
+  [seed 1] H=12 B frozen_A       dist 0.113 succ 0.797 gap 0.523 (15.7s)
+  [seed 1] H=12 B own            dist 0.072 succ 0.797 gap 0.196 (82.4s)
+  [seed 1] H=12 B anchored       dist 0.058 succ 0.891 gap 0.169 (80.2s)
+  [seed 1] H=12 B naive_B_1pass  dist 0.114 succ 0.547 gap 0.332 (14.7s)
+  [seed 1] H=12 B naive_B_12ep   dist 0.072 succ 0.891 gap 0.242 (15.1s)
+  [seed 1] H=12 B joint_unkeyed  dist 0.072 succ 0.797 gap 0.198 (14.4s)
+  [seed 1] H=12 B joint_oracle   dist 0.083 succ 0.688 gap 0.397 (14.9s)
+  [seed 1] H=12 B adapter_B      dist 0.111 succ 0.562 gap 0.407 (82.8s)
+  [seed 1] H=12 B adapter_BA     dist 0.093 succ 0.766 gap 0.346 (74.5s)
+  [seed 1] H=12 B true_sim       dist 0.020 succ 1.000 gap 0.000 (2.3s)
+  [seed 1] H=12 B random         dist 0.488 succ 0.047 (0.0s)
+  [seed 1] total 1761.1s -> results/control_audit/control_audit_seed1.json
+
+########## seed 2 ##########
+[control_audit] seed 2 pool=test episodes=64 threads=2
+  [seed 2] academy + encode 82.9s
+  [seed 2] SGD predictors 6.9s
+  [seed 2] adapters 1.5s (lr_B=0.001, lr_BA=0.001)
+  [seed 2] lam own/anch=3/3  gamma own/anch=0.75/1  adapter lr=0.001/0.001  build 96.7s
+  [seed 2] validation H=8 A: frozen_A 0.170 own 0.170 anchored 0.095
+  [seed 2] validation H=8 B: frozen_A 0.148 own 0.060 anchored 0.062
+  [seed 2] validation H=12 A: frozen_A 0.168 own 0.168 anchored 0.103
+  [seed 2] validation H=12 B: frozen_A 0.127 own 0.072 anchored 0.078
+  [seed 2] H=8 A frozen_A       dist 0.130 succ 0.656 gap 0.206 (12.2s)
+  [seed 2] H=8 A own            dist 0.130 succ 0.656 gap 0.206 (12.2s)
+  [seed 2] H=8 A anchored       dist 0.082 succ 0.812 gap 0.127 (58.8s)
+  [seed 2] H=8 A naive_B_1pass  dist 0.111 succ 0.656 gap 0.201 (11.6s)
+  [seed 2] H=8 A naive_B_12ep   dist 0.101 succ 0.594 gap 0.209 (11.6s)
+  [seed 2] H=8 A joint_unkeyed  dist 0.081 succ 0.766 gap 0.160 (11.5s)
+  [seed 2] H=8 A joint_oracle   dist 0.085 succ 0.719 gap 0.115 (12.6s)
+  [seed 2] H=8 A adapter_B      dist 0.130 succ 0.656 gap 0.206 (11.7s)
+  [seed 2] H=8 A adapter_BA     dist 0.100 succ 0.719 gap 0.192 (61.7s)
+  [seed 2] H=8 A true_sim       dist 0.008 succ 1.000 gap 0.000 (1.7s)
+  [seed 2] H=8 A random         dist 0.466 succ 0.016 (0.0s)
+  [seed 2] H=8 B frozen_A       dist 0.116 succ 0.750 gap 0.266 (11.6s)
+  [seed 2] H=8 B own            dist 0.058 succ 0.922 gap 0.079 (56.4s)
+  [seed 2] H=8 B anchored       dist 0.062 succ 0.875 gap 0.088 (54.8s)
+  [seed 2] H=8 B naive_B_1pass  dist 0.094 succ 0.828 gap 0.195 (10.2s)
+  [seed 2] H=8 B naive_B_12ep   dist 0.070 succ 0.859 gap 0.104 (10.2s)
+  [seed 2] H=8 B joint_unkeyed  dist 0.061 succ 0.859 gap 0.097 (10.3s)
+  [seed 2] H=8 B joint_oracle   dist 0.063 succ 0.875 gap 0.209 (10.6s)
+  [seed 2] H=8 B adapter_B      dist 0.083 succ 0.812 gap 0.212 (54.1s)
+  [seed 2] H=8 B adapter_BA     dist 0.080 succ 0.891 gap 0.200 (53.6s)
+  [seed 2] H=8 B true_sim       dist 0.013 succ 1.000 gap 0.000 (1.6s)
+  [seed 2] H=8 B random         dist 0.474 succ 0.016 (0.0s)
+  [seed 2] H=12 A frozen_A       dist 0.130 succ 0.609 gap 0.317 (15.1s)
+  [seed 2] H=12 A own            dist 0.130 succ 0.609 gap 0.317 (15.2s)
+  [seed 2] H=12 A anchored       dist 0.105 succ 0.719 gap 0.210 (76.7s)
+  [seed 2] H=12 A naive_B_1pass  dist 0.143 succ 0.297 gap 0.368 (14.5s)
+  [seed 2] H=12 A naive_B_12ep   dist 0.114 succ 0.609 gap 0.334 (14.4s)
+  [seed 2] H=12 A joint_unkeyed  dist 0.099 succ 0.672 gap 0.292 (14.7s)
+  [seed 2] H=12 A joint_oracle   dist 0.097 succ 0.688 gap 0.210 (15.7s)
+  [seed 2] H=12 A adapter_B      dist 0.130 succ 0.609 gap 0.317 (15.2s)
+  [seed 2] H=12 A adapter_BA     dist 0.121 succ 0.578 gap 0.395 (81.7s)
+  [seed 2] H=12 A true_sim       dist 0.013 succ 1.000 gap 0.000 (2.3s)
+  [seed 2] H=12 A random         dist 0.466 succ 0.016 (0.0s)
+  [seed 2] H=12 B frozen_A       dist 0.109 succ 0.656 gap 0.455 (15.4s)
+  [seed 2] H=12 B own            dist 0.071 succ 0.875 gap 0.182 (83.4s)
+  [seed 2] H=12 B anchored       dist 0.080 succ 0.781 gap 0.177 (77.9s)
+  [seed 2] H=12 B naive_B_1pass  dist 0.108 succ 0.625 gap 0.387 (14.6s)
+  [seed 2] H=12 B naive_B_12ep   dist 0.082 succ 0.812 gap 0.186 (14.6s)
+  [seed 2] H=12 B joint_unkeyed  dist 0.077 succ 0.781 gap 0.227 (14.9s)
+  [seed 2] H=12 B joint_oracle   dist 0.080 succ 0.781 gap 0.346 (16.4s)
+  [seed 2] H=12 B adapter_B      dist 0.097 succ 0.734 gap 0.441 (84.6s)
+  [seed 2] H=12 B adapter_BA     dist 0.093 succ 0.734 gap 0.429 (66.9s)
+  [seed 2] H=12 B true_sim       dist 0.022 succ 1.000 gap 0.000 (2.0s)
+  [seed 2] H=12 B random         dist 0.474 succ 0.016 (0.0s)
+  [seed 2] total 1782.6s -> results/control_audit/control_audit_seed2.json
+
+########## seed 3 ##########
+[control_audit] seed 3 pool=test episodes=64 threads=2
+  [seed 3] academy + encode 83.2s
+  [seed 3] SGD predictors 6.8s
+  [seed 3] adapters 1.5s (lr_B=0.001, lr_BA=0.001)
+  [seed 3] lam own/anch=3/3  gamma own/anch=0.75/1  adapter lr=0.001/0.001  build 97.5s
+  [seed 3] validation H=8 A: frozen_A 0.074 own 0.074 anchored 0.069
+  [seed 3] validation H=8 B: frozen_A 0.073 own 0.051 anchored 0.057
+  [seed 3] validation H=12 A: frozen_A 0.093 own 0.093 anchored 0.092
+  [seed 3] validation H=12 B: frozen_A 0.068 own 0.067 anchored 0.070
+  [seed 3] H=8 A frozen_A       dist 0.104 succ 0.812 gap 0.211 (10.2s)
+  [seed 3] H=8 A own            dist 0.104 succ 0.812 gap 0.211 (11.0s)
+  [seed 3] H=8 A anchored       dist 0.080 succ 0.750 gap 0.153 (55.5s)
+  [seed 3] H=8 A naive_B_1pass  dist 0.118 succ 0.547 gap 0.231 (10.1s)
+  [seed 3] H=8 A naive_B_12ep   dist 0.096 succ 0.719 gap 0.221 (10.1s)
+  [seed 3] H=8 A joint_unkeyed  dist 0.077 succ 0.859 gap 0.138 (10.1s)
+  [seed 3] H=8 A joint_oracle   dist 0.081 succ 0.812 gap 0.101 (10.5s)
+  [seed 3] H=8 A adapter_B      dist 0.104 succ 0.812 gap 0.211 (10.0s)
+  [seed 3] H=8 A adapter_BA     dist 0.093 succ 0.719 gap 0.211 (51.4s)
+  [seed 3] H=8 A true_sim       dist 0.007 succ 1.000 gap 0.000 (1.7s)
+  [seed 3] H=8 A random         dist 0.494 succ 0.031 (0.0s)
+  [seed 3] H=8 B frozen_A       dist 0.079 succ 0.922 gap 0.264 (9.5s)
+  [seed 3] H=8 B own            dist 0.065 succ 0.859 gap 0.082 (57.2s)
+  [seed 3] H=8 B anchored       dist 0.058 succ 0.906 gap 0.099 (58.0s)
+  [seed 3] H=8 B naive_B_1pass  dist 0.103 succ 0.641 gap 0.235 (10.6s)
+  [seed 3] H=8 B naive_B_12ep   dist 0.074 succ 0.797 gap 0.103 (10.5s)
+  [seed 3] H=8 B joint_unkeyed  dist 0.055 succ 0.953 gap 0.080 (10.6s)
+  [seed 3] H=8 B joint_oracle   dist 0.074 succ 0.859 gap 0.228 (11.3s)
+  [seed 3] H=8 B adapter_B      dist 0.084 succ 0.797 gap 0.200 (53.5s)
+  [seed 3] H=8 B adapter_BA     dist 0.080 succ 0.828 gap 0.225 (54.3s)
+  [seed 3] H=8 B true_sim       dist 0.013 succ 1.000 gap 0.000 (1.6s)
+  [seed 3] H=8 B random         dist 0.499 succ 0.016 (0.0s)
+  [seed 3] H=12 A frozen_A       dist 0.110 succ 0.703 gap 0.336 (15.1s)
+  [seed 3] H=12 A own            dist 0.110 succ 0.703 gap 0.336 (15.4s)
+  [seed 3] H=12 A anchored       dist 0.106 succ 0.641 gap 0.314 (79.0s)
+  [seed 3] H=12 A naive_B_1pass  dist 0.137 succ 0.391 gap 0.421 (15.2s)
+  [seed 3] H=12 A naive_B_12ep   dist 0.121 succ 0.547 gap 0.389 (15.3s)
+  [seed 3] H=12 A joint_unkeyed  dist 0.086 succ 0.797 gap 0.256 (15.1s)
+  [seed 3] H=12 A joint_oracle   dist 0.093 succ 0.734 gap 0.196 (15.3s)
+  [seed 3] H=12 A adapter_B      dist 0.110 succ 0.703 gap 0.336 (14.8s)
+  [seed 3] H=12 A adapter_BA     dist 0.120 succ 0.531 gap 0.420 (75.7s)
+  [seed 3] H=12 A true_sim       dist 0.015 succ 1.000 gap 0.000 (2.3s)
+  [seed 3] H=12 A random         dist 0.494 succ 0.031 (0.0s)
+  [seed 3] H=12 B frozen_A       dist 0.083 succ 0.844 gap 0.503 (15.6s)
+  [seed 3] H=12 B own            dist 0.074 succ 0.859 gap 0.213 (82.0s)
+  [seed 3] H=12 B anchored       dist 0.068 succ 0.859 gap 0.242 (83.5s)
+  [seed 3] H=12 B naive_B_1pass  dist 0.128 succ 0.500 gap 0.527 (15.5s)
+  [seed 3] H=12 B naive_B_12ep   dist 0.080 succ 0.812 gap 0.196 (15.2s)
+  [seed 3] H=12 B joint_unkeyed  dist 0.072 succ 0.891 gap 0.190 (14.9s)
+  [seed 3] H=12 B joint_oracle   dist 0.070 succ 0.875 gap 0.406 (15.4s)
+  [seed 3] H=12 B adapter_B      dist 0.099 succ 0.734 gap 0.456 (77.3s)
+  [seed 3] H=12 B adapter_BA     dist 0.090 succ 0.844 gap 0.470 (83.9s)
+  [seed 3] H=12 B true_sim       dist 0.022 succ 1.000 gap 0.000 (2.2s)
+  [seed 3] H=12 B random         dist 0.499 succ 0.016 (0.0s)
+  [seed 3] total 1724.1s -> results/control_audit/control_audit_seed3.json
+
+########## seed 4 ##########
+[control_audit] seed 4 pool=test episodes=64 threads=2
+  [seed 4] academy + encode 86.7s
+  [seed 4] SGD predictors 7.7s
+  [seed 4] adapters 1.5s (lr_B=0.001, lr_BA=0.001)
+  [seed 4] lam own/anch=3/3  gamma own/anch=0.75/0.75  adapter lr=0.001/0.001  build 99.7s
+  [seed 4] validation H=8 A: frozen_A 0.093 own 0.093 anchored 0.062
+  [seed 4] validation H=8 B: frozen_A 0.103 own 0.040 anchored 0.052
+  [seed 4] validation H=12 A: frozen_A 0.120 own 0.120 anchored 0.077
+  [seed 4] validation H=12 B: frozen_A 0.105 own 0.050 anchored 0.052
+  [seed 4] H=8 A frozen_A       dist 0.102 succ 0.734 gap 0.166 (12.3s)
+  [seed 4] H=8 A own            dist 0.102 succ 0.734 gap 0.166 (11.8s)
+  [seed 4] H=8 A anchored       dist 0.069 succ 0.828 gap 0.130 (59.0s)
+  [seed 4] H=8 A naive_B_1pass  dist 0.113 succ 0.547 gap 0.211 (11.6s)
+  [seed 4] H=8 A naive_B_12ep   dist 0.096 succ 0.641 gap 0.219 (11.6s)
+  [seed 4] H=8 A joint_unkeyed  dist 0.092 succ 0.688 gap 0.152 (12.0s)
+  [seed 4] H=8 A joint_oracle   dist 0.073 succ 0.859 gap 0.095 (12.3s)
+  [seed 4] H=8 A adapter_B      dist 0.102 succ 0.734 gap 0.166 (11.7s)
+  [seed 4] H=8 A adapter_BA     dist 0.090 succ 0.750 gap 0.189 (62.1s)
+  [seed 4] H=8 A true_sim       dist 0.007 succ 1.000 gap 0.000 (1.7s)
+  [seed 4] H=8 A random         dist 0.502 succ 0.031 (0.0s)
+  [seed 4] H=8 B frozen_A       dist 0.100 succ 0.766 gap 0.294 (11.2s)
+  [seed 4] H=8 B own            dist 0.051 succ 0.953 gap 0.098 (56.3s)
+  [seed 4] H=8 B anchored       dist 0.053 succ 0.953 gap 0.114 (54.9s)
+  [seed 4] H=8 B naive_B_1pass  dist 0.099 succ 0.672 gap 0.247 (10.1s)
+  [seed 4] H=8 B naive_B_12ep   dist 0.055 succ 0.922 gap 0.127 (10.3s)
+  [seed 4] H=8 B joint_unkeyed  dist 0.078 succ 0.750 gap 0.127 (10.3s)
+  [seed 4] H=8 B joint_oracle   dist 0.067 succ 0.875 gap 0.200 (10.9s)
+  [seed 4] H=8 B adapter_B      dist 0.089 succ 0.719 gap 0.222 (54.2s)
+  [seed 4] H=8 B adapter_BA     dist 0.079 succ 0.828 gap 0.216 (53.7s)
+  [seed 4] H=8 B true_sim       dist 0.015 succ 1.000 gap 0.000 (1.6s)
+  [seed 4] H=8 B random         dist 0.505 succ 0.047 (0.0s)
+  [seed 4] H=12 A frozen_A       dist 0.108 succ 0.625 gap 0.354 (15.3s)
+  [seed 4] H=12 A own            dist 0.108 succ 0.625 gap 0.354 (15.3s)
+  [seed 4] H=12 A anchored       dist 0.084 succ 0.734 gap 0.255 (76.9s)
+  [seed 4] H=12 A naive_B_1pass  dist 0.125 succ 0.422 gap 0.375 (14.5s)
+  [seed 4] H=12 A naive_B_12ep   dist 0.111 succ 0.578 gap 0.395 (14.6s)
+  [seed 4] H=12 A joint_unkeyed  dist 0.109 succ 0.609 gap 0.296 (14.9s)
+  [seed 4] H=12 A joint_oracle   dist 0.084 succ 0.766 gap 0.176 (16.0s)
+  [seed 4] H=12 A adapter_B      dist 0.108 succ 0.625 gap 0.354 (15.3s)
+  [seed 4] H=12 A adapter_BA     dist 0.113 succ 0.578 gap 0.388 (82.2s)
+  [seed 4] H=12 A true_sim       dist 0.014 succ 1.000 gap 0.000 (2.2s)
+  [seed 4] H=12 A random         dist 0.502 succ 0.031 (0.0s)
+  [seed 4] H=12 B frozen_A       dist 0.092 succ 0.828 gap 0.528 (15.5s)
+  [seed 4] H=12 B own            dist 0.067 succ 0.859 gap 0.229 (83.7s)
+  [seed 4] H=12 B anchored       dist 0.071 succ 0.812 gap 0.272 (77.9s)
+  [seed 4] H=12 B naive_B_1pass  dist 0.116 succ 0.594 gap 0.475 (14.6s)
+  [seed 4] H=12 B naive_B_12ep   dist 0.072 succ 0.828 gap 0.271 (14.7s)
+  [seed 4] H=12 B joint_unkeyed  dist 0.086 succ 0.719 gap 0.288 (15.3s)
+  [seed 4] H=12 B joint_oracle   dist 0.064 succ 0.891 gap 0.375 (16.4s)
+  [seed 4] H=12 B adapter_B      dist 0.099 succ 0.656 gap 0.476 (84.1s)
+  [seed 4] H=12 B adapter_BA     dist 0.086 succ 0.719 gap 0.442 (64.5s)
+  [seed 4] H=12 B true_sim       dist 0.022 succ 1.000 gap 0.000 (2.0s)
+  [seed 4] H=12 B random         dist 0.505 succ 0.047 (0.0s)
+  [seed 4] total 1787.2s -> results/control_audit/control_audit_seed4.json

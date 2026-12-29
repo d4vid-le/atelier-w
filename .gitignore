@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .DS_Store
 results/*_partial.json
+results/control_audit/
+results/_pilot_audit/
